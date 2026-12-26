@@ -2236,7 +2236,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const panel = document.getElementById('ringkasKonsumsiPanel');
     const tblWrap = document.getElementById('tableContainer');
     if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
-    if (tblWrap) tblWrap.classList.add('hidden');
+    if (tblWrap) tblWrap.classList.remove('hidden');
     panel.classList.remove('hidden');
 
     const data = hitungRingkasKonsumsi(rows || []);
@@ -2525,7 +2525,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       ? `${activeStats.countBelum} rekap berstatus TF (Sudah diambil: ${formatRupiahLedger(activeStats.totalSudah)})`
       : `${data.grandCountBelum} rekap berstatus TF di 3 kelompok`;
 
-    if (tblWrap) tblWrap.classList.add('hidden');
+    if (tblWrap) tblWrap.classList.remove('hidden');
     panel.classList.remove('hidden');
     panel.innerHTML = `
       <div class="ringkas-head">
@@ -2563,6 +2563,73 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
 
     const header = rows[0], headerBg = bgRows[0] || [], pengIdx = hasPeng ? header.length - 1 : -1;
+
+    if (currentSheet === 'DATA TF INFAQ KONSUMSI') {
+      const dataTf = hitungTfBelumDiambil(rows);
+      const byKey = {};
+      dataTf.sections.forEach(s => { byKey[s.key] = s; });
+      const kStats = byKey.KONSUMSI || { key: 'KONSUMSI', label: 'Konsumsi', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+      const iStats = byKey.INFAQ || { key: 'INFAQ', label: 'Infaq', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+      const tStats = byKey.TABUNGAN || { key: 'TABUNGAN', label: 'Tabungan', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+
+      const activeSec =
+        activeTfSubTab === 'INFAQ' ? iStats :
+        activeTfSubTab === 'TABUNGAN' ? tStats :
+        activeTfSubTab === 'SEMUA' ? null : kStats;
+
+      const listSecs = activeSec ? [activeSec] : [kStats, iStats, tStats];
+      const tfSubBar = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn btn-sm ${activeTfSubTab === 'KONSUMSI' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('KONSUMSI')">TF KONSUMSI (${formatRupiahLedger(kStats.totalBelum)})</button>
+          <button type="button" class="btn btn-sm ${activeTfSubTab === 'INFAQ' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('INFAQ')">TF INFAQ (${formatRupiahLedger(iStats.totalBelum)})</button>
+          <button type="button" class="btn btn-sm ${activeTfSubTab === 'TABUNGAN' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('TABUNGAN')">TF TABUNGAN (${formatRupiahLedger(tStats.totalBelum)})</button>
+          <button type="button" class="btn btn-sm ${activeTfSubTab === 'SEMUA' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('SEMUA')">SEMUA (${formatRupiahLedger(dataTf.grandTotalBelum)})</button>
+        </div>
+      `;
+
+      let html = tfSubBar;
+      listSecs.forEach(sec => {
+        const bodyRows = sec.items.length
+          ? sec.items.map(it => `
+              <tr>
+                <td class="ctr">${escapeHtml(it.no)}</td>
+                <td class="ctr">${escapeHtml(it.harTgl)}</td>
+                <td class="col-ket">${escapeHtml(it.rekap)} <span style="font-size:10px;color:#92400e;font-weight:700;">(${escapeHtml(it.status)})</span></td>
+                <td class="num">${formatRupiahLedger(it.nominal)}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Tidak ada TF belum diambil pada kelompok ${escapeHtml(sec.label)}.</td></tr>`;
+
+        html += `
+          <div style="margin-bottom:10px;">
+            <table class="data-tbl ledger-fit">
+              <thead>
+                <tr>
+                  <th colspan="4" style="background:#064e2b;color:#fffbe0;text-align:left;">KELOMPOK ${escapeHtml(sec.label.toUpperCase())} — TF BELUM DIAMBIL (${sec.countBelum} item)</th>
+                </tr>
+                <tr>
+                  <th class="ctr" style="width:54px;">NO</th>
+                  <th class="ctr" style="width:92px;">HARI / TGL</th>
+                  <th class="col-ket">KETERANGAN</th>
+                  <th class="num" style="width:120px;">NOMINAL</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3"><strong>TOTAL TF BELUM DIAMBIL — ${escapeHtml(sec.label.toUpperCase())}</strong></td>
+                  <td class="num"><strong>${formatRupiahLedger(sec.totalBelum)}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      renderTfBelumDiambilBanner(rows);
+      return;
+    }
 
     if (LEDGER_SHEETS.has(currentSheet)) {
       const map = deteksiKolomLedger(rows);
