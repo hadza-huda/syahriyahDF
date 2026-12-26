@@ -582,7 +582,7 @@
             <button class="btn btn-sm btn-outline rk-flt" data-grp="PUTRI 03" onclick="setRekapGroup('PUTRI 03', this)">Putri 03</button>
             <button class="btn btn-sm btn-outline rk-flt" data-grp="TOTAL" onclick="setRekapGroup('TOTAL', this)">Rekap Total</button>
           </div>
-          <input type="text" id="rekapPeriode" value="BULAN INI • 1448 H" style="width:190px; padding:6px 8px; font-size:12px;" placeholder="Label periode..." />
+          <input type="text" id="rekapPeriode" value="10.12.2026" style="width:160px; padding:6px 8px; font-size:12px;" placeholder="Tanggal / periode..." />
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button class="btn btn-sm" onclick="cetakRekapPNG(aktifRekapGroup, 'download')">Unduh PNG Kelompok Aktif</button>
@@ -1049,27 +1049,68 @@
 
   function buildRekapCaptureNode(rows, labelGroup) {
     const periode = (document.getElementById('rekapPeriode')?.value || '').trim();
-    const logoSrc = document.querySelector('.asset-logo')?.src || './logo.png';
-    const box = document.createElement('div');
-    box.style.cssText = 'position:fixed; left:-9999px; top:0; width:960px; background:#fff; padding:18px; border:2px solid #0d8a4b; color:#111;';
+    const rawDate = document.getElementById('inpTanggal')?.value || '';
+    const tglLabel = periode || (rawDate ? rawDate.split('-').reverse().join('.') : (document.getElementById('pvTgl')?.textContent || ''));
+    const header = rows[0] || [];
+    const body = rows.slice(1);
 
-    const tblRows = rows.map((r, idx) => {
-      const tag = idx === 0 ? 'th' : 'td';
-      const bg = idx === 0 ? 'background:#0d8a4b;color:#fff;' : (idx % 2 === 0 ? 'background:#eef7f1;' : 'background:#fff;');
-      const cells = r.map(c => `<${tag} style="border:1px solid #374151;padding:5px 7px;font-size:11px;${bg}">${c ?? ''}</${tag}>`).join('');
+    const monthHeaders = new Set([
+      'SYAWAL', "DZ. QA'DAH", 'DZ QA DAH', 'DZ. HIJJAH', 'DZ. HIJAH',
+      'MUHARRAM', 'SHAFAR', 'RB. AWAL', 'RB. AKHIR', 'JM. AWAL',
+      'JM. AKHIR', 'RAJAB', "SYA'BAN", 'SYABAN', 'RAMADLAN', 'RAMADHAN'
+    ]);
+
+    const box = document.createElement('div');
+    box.style.cssText = [
+      'position:fixed; left:-9999px; top:0; width:740px; background:#fff;',
+      'padding:8px 10px 10px; color:#111; font-family:Arial,sans-serif;'
+    ].join('');
+
+    const thHtml = header.map((h, colIdx) => {
+      const text = String(h ?? '').trim();
+      const norm = text.toUpperCase();
+      const isMonth = monthHeaders.has(norm);
+      const isNama = colIdx === 2 || /NAMA/i.test(norm);
+      const isNoOrNim = colIdx === 0 || colIdx === 1;
+
+      if (isMonth) {
+        return `<th style="border:1px solid #333;background:#d9d9d9;color:#000;width:30px;height:86px;padding:2px;vertical-align:bottom;font-size:10px;font-weight:700;">
+          <div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;line-height:1;">${text}</div>
+        </th>`;
+      }
+      const w = isNoOrNim ? 'width:38px;' : (isNama ? 'width:210px;' : 'width:82px;');
+      const align = isNoOrNim ? 'center' : (isNama ? 'left' : 'center');
+      return `<th style="border:1px solid #333;background:#d9d9d9;color:#000;${w}height:86px;padding:4px 5px;vertical-align:middle;text-align:${align};font-size:10.5px;font-weight:700;white-space:normal;line-height:1.15;">${text}</th>`;
+    }).join('');
+
+    const tbHtml = body.map((r, rowIdx) => {
+      const rowText = r.map(c => String(c ?? '').trim()).join(' ').toUpperCase();
+      const isInactive = /\b(KELUAR|BOYONG|STOP|NONAKTIF|PINDAH)\b/.test(rowText);
+      const rowBg = isInactive ? '#ea5b5b' : (rowIdx % 2 === 1 ? '#f2f2f2' : '#ffffff');
+
+      const cells = header.map((_, colIdx) => {
+        const val = r[colIdx] ?? '';
+        const strVal = String(val).trim();
+        const isNoOrNim = colIdx === 0 || colIdx === 1;
+        const isNama = colIdx === 2;
+        const align = isNama ? 'left' : 'center';
+        const fontWeight = (isInactive || isNoOrNim) ? '700' : '500';
+        const cellBg = (!isInactive && /^\d+$/.test(strVal) && Number(strVal) === 265) ? '#ffff00' : rowBg;
+
+        return `<td style="border:1px solid #555;background:${cellBg};color:#111;padding:2px 4px;font-size:10px;font-weight:${fontWeight};text-align:${align};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${isNama ? '210px' : '82px'};">${strVal}</td>`;
+      }).join('');
+
       return `<tr>${cells}</tr>`;
     }).join('');
 
     box.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0d8a4b;padding-bottom:10px;margin-bottom:12px;">
-        <img src="${logoSrc}" style="width:48px;height:48px;object-fit:contain;" />
-        <div>
-          <div style="font-size:16px;font-weight:800;color:#0d8a4b;">REKAP BULANAN SYAHRIYAH — ${labelGroup}</div>
-          <div style="font-size:12px;color:#374151;">Ma'had Al Islam Darul Falah • ${periode}</div>
-        </div>
-      </div>
-      <table style="width:100%;border-collapse:collapse;">${tblRows}</table>
+      <div style="font-size:11px;font-weight:700;margin-bottom:3px;color:#000;">${tglLabel} • ${labelGroup}</div>
+      <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+        <thead><tr>${thHtml}</tr></thead>
+        <tbody>${tbHtml}</tbody>
+      </table>
     `;
+
     document.body.appendChild(box);
     return box;
   }
