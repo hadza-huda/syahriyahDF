@@ -142,25 +142,9 @@
       padding: 8px 4px;
     }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
-
-    /* Grid 3 kolom proporsional agar Bismillah pas di tengah */
-    .kw-header {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
+    .kw-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
     .kw-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .kw-logo { width: 56px; height: 56px; object-fit: contain; flex-shrink: 0; }
-    .kw-bismillah {
-      height: 58px;
-      max-width: 175px;
-      width: auto;
-      object-fit: contain;
-      display: block;
-      margin: 0 4px;
-    }
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
     .kw-title-box .badge-df {
       display: inline-block; background: #0d8a4b; color: #fff;
@@ -298,7 +282,6 @@
                 <p>Pilangbangu, Sepat, Masaran, Sragen</p>
               </div>
             </div>
-            <img class="kw-bismillah asset-bismillah" src="./bismillah.png" alt="Bismillah" />
             <div class="kw-header-right">
               <div class="kw-tgl-row">Tanggal: <span class="val" id="pvTgl">01.12.2026</span></div>
               <div class="kw-badge-bukti">BUKTI PEMBAYARAN</div>
@@ -386,7 +369,6 @@
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRM6deFHWoisEjqYUcvjhCQYqkL2myLZ8EbDxXf-5Ob7yZvsaWa9d-aV1WiZ3i_R3n/exec';
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
-  const BISMILLAH_SOURCES = ['./bismillah.png', './bismillah.jpg', './bismillah.webp', './kaligrafi.png'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
 
   function pasangFallbackGambar(selector, sources) {
@@ -401,7 +383,6 @@
     });
   }
   pasangFallbackGambar('.asset-logo', LOGO_SOURCES);
-  pasangFallbackGambar('.asset-bismillah', BISMILLAH_SOURCES);
   pasangFallbackGambar('.asset-ttd', TTD_SOURCES);
 
   const BULAN_HIJRIYAH = [
