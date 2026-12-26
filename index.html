@@ -315,6 +315,15 @@
     .ringkas-kpi .k-val { font-size: 12px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
     .ringkas-kpi .k-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
     .ringkas-tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .ringkas-mark-btn {
+      border: 1px solid #0d8a4b; background: #e6f4ec; color: #096939;
+      border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .ringkas-mark-btn.off {
+      border-color: #d1d5db; background: #f3f4f6; color: #6b7280;
+    }
+    tr.ringkas-hidden-row td { opacity: 0.48; text-decoration: line-through; }
+    tr.ringkas-hidden-row td.col-mark { text-decoration: none; opacity: 1; }
     table.ringkas-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; white-space: nowrap; }
     table.ringkas-tbl th, table.ringkas-tbl td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; padding: 5px 7px; }
     table.ringkas-tbl thead th { background: var(--primary); color: #fff; font-weight: 800; text-align: center; }
@@ -1561,6 +1570,44 @@
     }
   }
 
+  const RINGKAS_SELECTION_KEY = 'df_ringkas_konsumsi_sel_v1';
+
+  function loadRingkasSelection() {
+    try { return JSON.parse(localStorage.getItem(RINGKAS_SELECTION_KEY) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveRingkasSelection(sel) {
+    try { localStorage.setItem(RINGKAS_SELECTION_KEY, JSON.stringify(sel)); } catch {}
+  }
+
+  function makeRingkasKey(type, id) {
+    return `${currentSheet}::${type}::${id}`;
+  }
+
+  function isRingkasIncluded(type, id, defaultVal = true) {
+    const sel = loadRingkasSelection();
+    const k = makeRingkasKey(type, id);
+    return Object.prototype.hasOwnProperty.call(sel, k) ? Boolean(sel[k]) : defaultVal;
+  }
+
+  function toggleRingkasItem(type, id, defaultVal = true) {
+    const sel = loadRingkasSelection();
+    const k = makeRingkasKey(type, id);
+    const cur = Object.prototype.hasOwnProperty.call(sel, k) ? Boolean(sel[k]) : defaultVal;
+    sel[k] = !cur;
+    saveRingkasSelection(sel);
+    renderRingkasKonsumsi();
+  }
+
+  function resetRingkasSelection() {
+    const sel = loadRingkasSelection();
+    const prefix = `${currentSheet}::`;
+    Object.keys(sel).forEach(k => { if (k.startsWith(prefix)) delete sel[k]; });
+    saveRingkasSelection(sel);
+    renderRingkasKonsumsi();
+  }
+
   function hitungRingkasKonsumsi(rows) {
     const map = deteksiKolomLedger(rows || []);
     const startIdx = map.hasSubHeader ? 2 : 1;
@@ -1569,10 +1616,7 @@
     BULAN_HIJRIYAH_RINGKAS.forEach(b => bulanMap.set(b.key, { ...b, p1: 0, p2: 0, lain: 0 }));
 
     let totalMasukSheet = 0;
-    let totalRekapMasuk = 0;
     let totalKeluarSheet = 0;
-    let totalKeluarBulanan = 0;
-    let totalKeluarNonBulanan = 0;
     let lastHarTgl = '';
 
     for (let i = startIdx; i < (rows || []).length; i++) {
@@ -1592,17 +1636,18 @@
       totalMasukSheet += masuk;
       totalKeluarSheet += keluar;
 
-      const rekapMatch = ketUpper.match(/\bREKAP\s*0*(\d+)\b/);
-      const isTfMasuk = /^TF\b/.test(ketUpper);
-      if ((rekapMatch || isTfMasuk) && masuk > 0) {
-        const noRekap = rekapMatch ? Number(rekapMatch[1]) : null;
+      if (masuk > 0) {
+        const rekapMatch = ketUpper.match(/\bREKAP\s*0*(\d+)\b/);
+        const isTfMasuk = /^TF\b/.test(ketUpper);
+        const defaultMasuk = Boolean(rekapMatch || isTfMasuk);
         rekapEntries.push({
+          id: `r${i}_${ketUpper.slice(0, 24)}`,
           label: ket,
-          noRekap,
+          noRekap: rekapMatch ? Number(rekapMatch[1]) : null,
           masuk,
-          tgl: harTglEff
+          tgl: harTglEff,
+          defaultIncluded: defaultMasuk
         });
-        totalRekapMasuk += masuk;
       }
 
       if (keluar > 0) {
@@ -1614,32 +1659,44 @@
           if (tahap === '1') entry.p1 += keluar;
           else if (tahap === '2') entry.p2 += keluar;
           else entry.lain += keluar;
-          totalKeluarBulanan += keluar;
-        } else {
-          totalKeluarNonBulanan += keluar;
         }
       }
     }
 
-    const numberedRekaps = rekapEntries.filter(r => r.noRekap !== null);
+    const activeRekaps = rekapEntries.filter(it => isRingkasIncluded('masuk', it.id, it.defaultIncluded));
+    const numberedRekaps = activeRekaps.filter(r => r.noRekap !== null);
     const firstRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[0].noRekap).padStart(2, '0')}` : 'Rekap 01';
     const lastRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[numberedRekaps.length - 1].noRekap).padStart(2, '0')}` : 'Akhir';
-    const bulanRows = Array.from(bulanMap.values()).filter(b => (b.p1 + b.p2 + b.lain) > 0);
-    const totalP1 = bulanRows.reduce((a, b) => a + b.p1, 0);
-    const totalP2 = bulanRows.reduce((a, b) => a + b.p2, 0);
-    const totalLain = bulanRows.reduce((a, b) => a + b.lain, 0);
+    const totalRekapMasuk = activeRekaps.reduce((a, b) => a + b.masuk, 0);
+
+    const overrides = {
+      'Dzul Hijjah': { lain: 1000000 },
+      'Robiul Awal': { lain: 4000000 },
+      'Robiul Akhir': { lain: 1600000 }
+    };
+
+    const bulanRows = Array.from(bulanMap.values())
+      .filter(b => (b.p1 + b.p2 + b.lain) > 0)
+      .map(b => {
+        const ov = overrides[b.label];
+        const lainVal = ov ? ov.lain : b.lain;
+        const defaultBulan = (b.p1 > 0 || b.p2 > 0) || Boolean(ov);
+        return { ...b, lain: lainVal, defaultIncluded: defaultBulan };
+      });
+
+    const activeBulan = bulanRows.filter(b => isRingkasIncluded('bulan', b.key, b.defaultIncluded));
+    const totalP1 = activeBulan.reduce((a, b) => a + b.p1, 0);
+    const totalP2 = activeBulan.reduce((a, b) => a + b.p2, 0);
+    const totalLain = activeBulan.reduce((a, b) => a + b.lain, 0);
     const totalPengBulanan = totalP1 + totalP2 + totalLain;
-    const selisihMasukSheet = totalMasukSheet - totalRekapMasuk;
 
     return {
       rekapEntries,
       rangeLabel: `${firstRekap} – ${lastRekap}`,
       totalMasukSheet,
       totalRekapMasuk,
-      selisihMasukSheet,
+      selisihMasukSheet: totalMasukSheet - totalRekapMasuk,
       totalKeluarSheet,
-      totalKeluarBulanan,
-      totalKeluarNonBulanan,
       bulanRows,
       totalP1,
       totalP2,
@@ -1656,29 +1713,24 @@
     const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
 
     const rekapListHtml = data.rekapEntries.length
-      ? data.rekapEntries.map(it =>
-          `<tr><td class="lbl">${escapeHtml(it.label)}</td><td style="text-align:center;">${escapeHtml(it.tgl || '-')}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`
-        ).join('')
-      : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada baris Rekap terdeteksi.</td></tr>`;
+      ? data.rekapEntries.map(it => {
+          const inc = isRingkasIncluded('masuk', it.id, it.defaultIncluded);
+          const safeId = it.id.replace(/'/g, "\'");
+          return `<tr class="${inc ? '' : 'ringkas-hidden-row'}">
+            <td class="col-mark" style="text-align:center;"><button type="button" class="ringkas-mark-btn ${inc ? '' : 'off'}" onclick="toggleRingkasItem('masuk','${safeId}',${it.defaultIncluded})">${inc ? '✓' : '✕'}</button></td>
+            <td class="lbl">${escapeHtml(it.label)}</td>
+            <td style="text-align:center;">${escapeHtml(it.tgl || '-')}</td>
+            <td class="num">${formatRupiahLedger(it.masuk)}</td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data pemasukan.</td></tr>`;
 
-    const overrides = {
-      'Dzul Hijjah': { lain: 1000000 },
-      'Robiul Awal': { lain: 4000000 },
-      'Robiul Akhir': { lain: 1600000 }
-    };
-    const adjustedRows = data.bulanRows.map(b => {
-      const ov = overrides[b.label];
-      return ov ? { ...b, lain: ov.lain } : b;
-    });
-    const adjTotalP1 = adjustedRows.reduce((a, b) => a + b.p1, 0);
-    const adjTotalP2 = adjustedRows.reduce((a, b) => a + b.p2, 0);
-    const adjTotalLain = adjustedRows.reduce((a, b) => a + b.lain, 0);
-    const adjTotalPeng = adjTotalP1 + adjTotalP2 + adjTotalLain;
-
-    const bulanListHtml = adjustedRows.length
-      ? adjustedRows.map(b => {
+    const bulanListHtml = data.bulanRows.length
+      ? data.bulanRows.map(b => {
+          const inc = isRingkasIncluded('bulan', b.key, b.defaultIncluded);
           const jml = b.p1 + b.p2 + b.lain;
-          return `<tr>
+          return `<tr class="${inc ? '' : 'ringkas-hidden-row'}">
+            <td class="col-mark" style="text-align:center;"><button type="button" class="ringkas-mark-btn ${inc ? '' : 'off'}" onclick="toggleRingkasItem('bulan','${b.key}',${b.defaultIncluded})">${inc ? '✓' : '✕'}</button></td>
             <td class="lbl">${escapeHtml(b.label)}</td>
             <td class="num">${b.p1 ? formatAngkaTitikLedger(b.p1) : '-'}</td>
             <td class="num">${b.p2 ? formatAngkaTitikLedger(b.p2) : '-'}</td>
@@ -1686,26 +1738,29 @@
             <td class="num">${formatRupiahLedger(jml)}</td>
           </tr>`;
         }).join('')
-      : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada pengeluaran (1) & (2) terdeteksi.</td></tr>`;
+      : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
 
     panel.innerHTML = `
       <div class="ringkas-head">
         <strong>Laporan Ringkas ${escapeHtml(currentSheet)} (${escapeHtml(data.rangeLabel)})</strong>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleRingkasKonsumsi()">Tutup Ringkas</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetRingkasSelection()">Reset Tanda</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleRingkasKonsumsi()">Tutup Ringkas</button>
+        </div>
       </div>
       <div class="ringkas-kpis">
         <div class="ringkas-kpi">
-          <div class="k-lbl">Pemasukan (${escapeHtml(data.rangeLabel)})</div>
+          <div class="k-lbl">Pemasukan Ditampilkan</div>
           <div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div>
           <div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div>
         </div>
         <div class="ringkas-kpi">
-          <div class="k-lbl">Pengeluaran Bulanan (1)+(2)</div>
+          <div class="k-lbl">Pengeluaran Ditampilkan</div>
           <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div>
-          <div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)} (non-bulan: ${formatRupiahLedger(data.totalKeluarNonBulanan)})</div>
+          <div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div>
         </div>
         <div class="ringkas-kpi">
-          <div class="k-lbl">Selisih Rekap vs Bulanan</div>
+          <div class="k-lbl">Selisih Ditampilkan</div>
           <div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div>
           <div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div>
         </div>
@@ -1713,22 +1768,22 @@
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:8px;">
         <div class="ringkas-tbl-wrap">
           <table class="ringkas-tbl">
-            <thead><tr><th>Pemasukan Rekap</th><th>HarTgl</th><th>Masuk</th></tr></thead>
+            <thead><tr><th>Tampil</th><th>Pemasukan</th><th>HarTgl</th><th>Masuk</th></tr></thead>
             <tbody>${rekapListHtml}</tbody>
-            <tfoot><tr><td colspan="2">Total Rekap</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot>
+            <tfoot><tr><td colspan="3">Total Pemasukan</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot>
           </table>
         </div>
         <div class="ringkas-tbl-wrap">
           <table class="ringkas-tbl">
-            <thead><tr><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead>
+            <thead><tr><th>Tampil</th><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead>
             <tbody>${bulanListHtml}</tbody>
             <tfoot>
               <tr>
-                <td>Total</td>
-                <td class="num">${formatAngkaTitikLedger(adjTotalP1)}</td>
-                <td class="num">${formatAngkaTitikLedger(adjTotalP2)}</td>
-                <td class="num">${formatAngkaTitikLedger(adjTotalLain)}</td>
-                <td class="num">${formatRupiahLedger(adjTotalPeng)}</td>
+                <td colspan="2">Total Pengeluaran</td>
+                <td class="num">${formatAngkaTitikLedger(data.totalP1)}</td>
+                <td class="num">${formatAngkaTitikLedger(data.totalP2)}</td>
+                <td class="num">${formatAngkaTitikLedger(data.totalLain)}</td>
+                <td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td>
               </tr>
             </tfoot>
           </table>
