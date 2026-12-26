@@ -205,7 +205,7 @@
     /* ===== TOOLBAR COMPACT (SATU BARIS MENU + CARI) ===== */
     .toolbar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .toolbar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-    .toolbar-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toolbar-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .year-badge {
       display: inline-block;
       background: var(--primary);
@@ -215,6 +215,17 @@
       padding: 2px 8px;
       border-radius: 5px;
       letter-spacing: 0.3px;
+    }
+    .akhir-badge {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.2px;
     }
     .toolbar-one-line {
       display: flex;
@@ -238,7 +249,7 @@
     /* ===== RINGKASAN LEDGER ===== */
     .rekap-ledger-summary {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 8px;
     }
@@ -249,14 +260,15 @@
       padding: 6px 9px;
     }
     .ledger-stat .lbl { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .ledger-stat .val { font-size: 13px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ledger-stat .val { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ledger-stat.out .val { color: #b91c1c; }
-    .ledger-stat.meta .val { color: #1f2937; font-size: 12px; }
     @media (max-width: 720px) {
-      .rekap-ledger-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .rekap-ledger-summary { gap: 5px; }
+      .ledger-stat { padding: 5px 7px; }
+      .ledger-stat .val { font-size: 11px; }
     }
 
-    .table-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--border); border-radius: 6px; position: relative; -webkit-overflow-scrolling: touch; }
+    .table-wrap { overflow: auto; max-height: 72vh; border: 1px solid var(--border); border-radius: 6px; position: relative; -webkit-overflow-scrolling: touch; }
     table.data-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; }
     table.data-tbl th, table.data-tbl td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
     table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 3; font-weight: 800; }
@@ -265,7 +277,7 @@
 
     table.data-tbl.ledger-fit { table-layout: auto; width: max-content; min-width: 100%; white-space: nowrap; font-size: 11px; }
     table.data-tbl.ledger-fit th, table.data-tbl.ledger-fit td { padding: 4px 7px; line-height: 1.25; }
-    table.data-tbl.ledger-fit th.col-ket, table.data-tbl.ledger-fit td.col-ket { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    table.data-tbl.ledger-fit th.col-ket, table.data-tbl.ledger-fit td.col-ket { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
     table.data-tbl.ledger-fit th.num, table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     table.data-tbl.ledger-fit th.ctr, table.data-tbl.ledger-fit td.ctr { text-align: center; font-weight: 700; }
 
@@ -629,6 +641,7 @@
           <div class="toolbar-title-wrap">
             <strong id="sheetTitle" style="color:var(--primary); font-size:13.5px;">Memuat...</strong>
             <span class="year-badge hidden" id="sheetYearBadge"></span>
+            <span class="akhir-badge hidden" id="sheetAkhirBadge"></span>
           </div>
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
@@ -657,10 +670,6 @@
         <div class="ledger-stat">
           <div class="lbl">Saldo Akhir</div>
           <div class="val" id="sumSaldoAkhir">Rp 0</div>
-        </div>
-        <div class="ledger-stat meta">
-          <div class="lbl">Tanggal Akhir</div>
-          <div class="val" id="sumTanggalAkhir">-</div>
         </div>
       </div>
 
@@ -734,6 +743,11 @@
     'PENGELUARAN INFAQ',
     'DATA TABUNGAN',
     'PEMBAYARAN BANGUNAN'
+  ]);
+
+  const LEDGER_HAR_TGL_SHEETS = new Set([
+    'PENGELUARAN KONSUMSI',
+    'PENGELUARAN INFAQ'
   ]);
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
@@ -1259,7 +1273,7 @@
       .catch(err => { syncEl.textContent = `Gagal (${formatJam()})`; if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`; });
   }
 
-  /* ===== LEDGER: PISAH TAHUN KE BADGE ATAS, HILANGKAN HEADER DObel & FORMAT TITIK ===== */
+  /* ===== LEDGER: TAHUN 1447-1448, BADGE AKHIR, HARTGL SINGKAT & FORMAT TITIK ===== */
   function isLabelTahun(val) {
     const s = String(val ?? '').trim();
     return /\b(tahun|thn|ta)\b/i.test(s) || /\b\d{4}\s*[-/]\s*\d{4}\b/.test(s) || /\b14\d{2}\s*[-/]\s*14\d{2}\b/.test(s);
@@ -1273,6 +1287,32 @@
       }
     }
     return '';
+  }
+
+  function singkatHari3Huruf(rawHari) {
+    const h = String(rawHari || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    if (!h) return '';
+    if (h.startsWith('SEN')) return 'SEN';
+    if (h.startsWith('SEL')) return 'SEL';
+    if (h.startsWith('RAB')) return 'RAB';
+    if (h.startsWith('KAM')) return 'KAM';
+    if (h.startsWith('JUM')) return 'JUM';
+    if (h.startsWith('SAB')) return 'SAB';
+    if (h.startsWith('AHA') || h.startsWith('MIN')) return 'AHA';
+    return h.slice(0, 3);
+  }
+
+  function formatHarTglSingkat(raw) {
+    const s = String(raw ?? '').trim();
+    if (!s) return '';
+    const tglMatch = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+    const tglShort = tglMatch
+      ? `${tglMatch[1].padStart(2, '0')}.${tglMatch[2].padStart(2, '0')}.${tglMatch[3].slice(-2)}`
+      : '';
+    const hariPart = tglMatch ? s.slice(0, tglMatch.index).trim() : s;
+    const hariShort = singkatHari3Huruf(hariPart);
+    if (hariShort && tglShort) return `${hariShort} ${tglShort}`;
+    return hariShort || tglShort || s;
   }
 
   function parseNominalLedger(raw) {
@@ -1354,13 +1394,21 @@
   function updateLedgerSummary(rows) {
     const bar = document.getElementById('ledgerSummaryBar');
     const badge = document.getElementById('sheetYearBadge');
+    const akhirBadge = document.getElementById('sheetAkhirBadge');
     const isLedger = LEDGER_SHEETS.has(currentSheet);
+    const isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
     bar.classList.toggle('hidden', !isLedger);
 
-    const tahun = isLedger ? ekstrakTahunLedger(rows) : '';
+    const tahun = isHarTglSheet ? 'Tahun 1447-1448' : (isLedger ? ekstrakTahunLedger(rows) : '');
     if (badge) {
       badge.textContent = tahun;
       badge.classList.toggle('hidden', !tahun);
+    }
+
+    const tglAkhir = isHarTglSheet ? ekstrakTanggalTerakhir(rows) : '';
+    if (akhirBadge) {
+      akhirBadge.textContent = tglAkhir && tglAkhir !== '-' ? `Akhir ${tglAkhir}` : '';
+      akhirBadge.classList.toggle('hidden', !akhirBadge.textContent);
     }
 
     if (!isLedger || !rows || rows.length < 2) return;
@@ -1381,7 +1429,6 @@
     document.getElementById('sumUangMasuk').textContent = formatRupiahLedger(totalMasuk);
     document.getElementById('sumUangKeluar').textContent = formatRupiahLedger(totalKeluar);
     document.getElementById('sumSaldoAkhir').textContent = formatRupiahLedger(saldoTerakhir !== null ? saldoTerakhir : (totalMasuk - totalKeluar));
-    document.getElementById('sumTanggalAkhir').textContent = ekstrakTanggalTerakhir(rows);
   }
 
   /* ===== WARNA & REKAP BULANAN ===== */
@@ -1681,13 +1728,14 @@
 
     if (LEDGER_SHEETS.has(currentSheet)) {
       const map = deteksiKolomLedger(rows);
+      const isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
       const cols = [
-        { key: 'no',     label: 'No',         cls: 'ctr' },
-        { key: 'id',     label: 'NIM / Hari', cls: 'ctr' },
-        { key: 'nama',   label: 'Keterangan', cls: 'col-ket' },
-        { key: 'masuk',  label: 'Masuk',      cls: 'num' },
-        { key: 'keluar', label: 'Keluar',     cls: 'num' },
-        { key: 'saldo',  label: 'Saldo',      cls: 'num' }
+        { key: 'no',     label: 'No',                             cls: 'ctr' },
+        { key: 'id',     label: isHarTglSheet ? 'HarTgl' : 'NIM / Hari', cls: 'ctr' },
+        { key: 'nama',   label: 'Keterangan',                     cls: 'col-ket' },
+        { key: 'masuk',  label: 'Masuk',                          cls: 'num' },
+        { key: 'keluar', label: 'Keluar',                         cls: 'num' },
+        { key: 'saldo',  label: 'Saldo',                          cls: 'num' }
       ];
       let html = '<table class="data-tbl ledger-fit"><thead><tr>';
       cols.forEach(c => { html += `<th class="${c.cls}">${escapeHtml(c.label)}</th>`; });
@@ -1700,7 +1748,10 @@
         html += '<tr>';
         cols.forEach(c => {
           const idx = map[c.key], rawVal = r[idx] ?? '';
-          const val = (c.key === 'no' && isLabelTahun(rawVal)) ? '' : ((c.key === 'masuk' || c.key === 'keluar' || c.key === 'saldo') ? formatSelLedger(rawVal) : rawVal);
+          let val = rawVal;
+          if (c.key === 'no' && isLabelTahun(rawVal)) val = '';
+          else if (c.key === 'id' && isHarTglSheet) val = formatHarTglSingkat(rawVal);
+          else if (c.key === 'masuk' || c.key === 'keluar' || c.key === 'saldo') val = formatSelLedger(rawVal);
           const bg = normalisasiBgHex(bgRow[idx]);
           html += `<td class="${c.cls}"${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
         });
