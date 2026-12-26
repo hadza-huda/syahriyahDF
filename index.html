@@ -105,12 +105,12 @@
     }
     .islamic-menu-shell {
       flex: 1; min-height: 0;
-      display: flex; flex-direction: column; gap: 8px; padding: 10px;
-      border-radius: 14px; border: 1.5px solid rgba(212, 175, 55, 0.72);
-      background: rgba(8, 46, 28, 0.24);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      display: flex; flex-direction: column; gap: 6px; padding: 7px;
+      border-radius: 12px; border: 2px solid #d4af37;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 248, 220, 0.96), rgba(247, 241, 219, 0.98) 65%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.06) 0 10px, transparent 10px 20px);
+      box-shadow: 0 8px 24px rgba(10, 61, 36, 0.14);
       overflow: hidden;
     }
     .islamic-hero {
@@ -204,18 +204,14 @@
 
     
     .islamic-panel {
-      background: rgba(255, 255, 255, 0.34) !important;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(212, 175, 55, 0.65) !important;
-      border-radius: 12px !important;
-      padding: 8px !important;
+      background: rgba(255, 252, 240, 0.92) !important;
+      border: 1.5px solid #dfc062 !important;
+      border-radius: 10px !important;
+      padding: 5px !important;
     }
     .islamic-panel-head {
       justify-content: center !important;
       text-align: center !important;
-      color: #fffbe6 !important;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
       opacity: 1 !important;
     }
     .islamic-btn {
@@ -224,15 +220,18 @@
       justify-content: center !important;
       text-align: center !important;
       gap: 6px !important;
-      background: rgba(255, 255, 255, 0.96) !important;
-      color: #064e2b !important;
-      border: 1.5px solid #d4af37 !important;
-      font-weight: 700 !important;
+      background: linear-gradient(180deg, rgba(201, 59, 59, 0.56) 0%, rgba(156, 31, 34, 0.62) 55%, rgba(117, 18, 21, 0.68) 100%) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #ffffff !important;
+      border: 1.5px solid rgba(226, 190, 79, 0.92) !important;
+      font-weight: 800 !important;
       opacity: 1 !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     }
     .islamic-btn:hover {
-      background: #ffffff !important;
+      background: linear-gradient(180deg, rgba(201, 59, 59, 0.78) 0%, rgba(156, 31, 34, 0.84) 55%, rgba(117, 18, 21, 0.9) 100%) !important;
       transform: translateY(-1px);
     }
     .islamic-btn span,
