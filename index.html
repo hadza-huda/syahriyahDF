@@ -73,166 +73,95 @@
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    main { padding: 8px; max-width: 1160px; margin: 0 auto; }
+    main { padding: 8px; max-width: 1240px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px; }
 
-    /* ===== DASHBOARD MENU UTAMA ===== */
-    #view-menu {
-      height: calc(100dvh - 96px);
-      display: flex;
-      flex-direction: column;
+    /* ===== DASHBOARD MENU UTAMA (TEMA ISLAMI EMAS & MARUN) ===== */
+    #view-menu { min-height: calc(100dvh - 96px); display: flex; flex-direction: column; }
+    .islamic-menu-shell {
+      flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 12px;
+      border-radius: 14px; border: 2px solid #d4af37;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 248, 220, 0.96), rgba(247, 241, 219, 0.98) 65%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.06) 0 10px, transparent 10px 20px);
+      box-shadow: 0 8px 24px rgba(10, 61, 36, 0.14);
+      position: relative; overflow: hidden;
     }
-    .dash-frame {
-      flex: 1;
-      display: flex;
-      background: #e66100;
-      padding: 7px;
-      border-radius: 6px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.16);
-      overflow: hidden;
+    .islamic-hero {
+      position: relative; border-radius: 12px; border: 2px solid #e0be52;
+      background: linear-gradient(135deg, #064e2b 0%, #0d8a4b 55%, #156b43 100%);
+      padding: 14px 16px; display: grid; grid-template-columns: 74px 1fr 74px;
+      align-items: center; gap: 12px; color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 150, 0.45), 0 4px 12px rgba(0, 0, 0, 0.16);
     }
-    .dash-inner {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      background: #92d050;
-      padding: 7px 8px;
-      border: 2px solid #c95400;
-      overflow: hidden;
+    .islamic-hero-logo {
+      width: 68px; height: 68px; border-radius: 50%; background: #fff; padding: 4px;
+      object-fit: contain; border: 2px solid #f3d26b; margin: 0 auto;
     }
-    .dash-banner {
-      background: #ffff00;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 2px;
-      flex-shrink: 0;
+    .islamic-hero-badge-right {
+      width: 68px; height: 68px; border-radius: 14px;
+      border: 1.5px solid rgba(243, 210, 107, 0.75); background: rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 32px;
     }
-    .dash-banner img.dash-logo { width: 48px; height: 48px; object-fit: contain; }
-    .dash-banner-title { text-align: center; min-width: 0; }
-    .dash-banner-title h2 {
-      margin: 0; font-size: 16px; font-weight: 800; color: #000;
-      font-family: Georgia, 'Times New Roman', serif; line-height: 1.2;
+    .islamic-hero-center { text-align: center; }
+    .islamic-hero-center h2 {
+      margin: 0; font-size: clamp(14px, 2.2vw, 22px); font-weight: 900;
+      letter-spacing: 0.4px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); line-height: 1.2;
     }
-    .dash-banner-title p { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #111; }
-    .dash-banner img.dash-utlubu { height: 44px; max-width: 190px; object-fit: contain; }
-
-    .dash-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: 1fr;
-      gap: 8px;
-      align-content: stretch;
-      min-height: 0;
+    .islamic-hero-sub {
+      margin-top: 6px; display: inline-block; padding: 4px 14px; border-radius: 999px;
+      background: linear-gradient(180deg, #fce588 0%, #d4a62a 100%); color: #2b1d00;
+      font-size: clamp(10px, 1.3vw, 12px); font-weight: 900; letter-spacing: 0.5px; border: 1px solid #fff3bd;
     }
-    .dash-panel {
-      background: #4b8ea1;
-      border: 2px solid #163640;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      height: 100%;
-      min-height: 0;
+    .islamic-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px; align-content: start;
     }
-    .dash-arrow {
-      flex-shrink: 0;
-      background: #ff0000;
-      color: #fff;
-      font-weight: 800;
-      font-size: 11px;
-      text-align: center;
-      padding: 5px 12px 5px 6px;
-      letter-spacing: 0.4px;
-      border: 1.5px solid #fff;
-      clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
-      text-transform: uppercase;
+    .islamic-panel {
+      background: rgba(255, 252, 240, 0.92); border: 1.5px solid #dfc062;
+      border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 3px 10px rgba(0, 0, 0, 0.06);
     }
-    .dash-btn {
-      flex: 1 1 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-      background: linear-gradient(180deg, #d07875 0%, #b44e4a 52%, #8e3532 100%);
-      color: #fff;
-      border: 1px solid #6b2421;
-      border-radius: 5px;
-      padding: 8px 6px;
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.4), 0 2px 3px rgba(0,0,0,0.28);
-      text-transform: uppercase;
-      line-height: 1.2;
+    .islamic-panel-head {
+      background: linear-gradient(180deg, #129452 0%, #075b32 100%); border: 1.5px solid #f0cf65;
+      border-radius: 999px; padding: 6px 12px; display: flex; align-items: center;
+      justify-content: center; gap: 8px; color: #fff; font-weight: 900; font-size: 13px;
+      letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+    .islamic-btn {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      border-radius: 999px; border: 2px solid #e2be4f;
+      background: linear-gradient(180deg, #c93b3b 0%, #9c1f22 55%, #751215 100%);
+      color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.4px;
+      text-transform: uppercase; cursor: pointer;
+      box-shadow: inset 0 1.5px 1px rgba(255, 225, 190, 0.45), 0 3px 7px rgba(60, 5, 8, 0.25);
       transition: transform 0.08s ease, filter 0.12s ease;
     }
-    .dash-btn:hover { filter: brightness(1.08); }
-    .dash-btn:active { transform: translateY(1px); }
-
-    .dash-bottom {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      align-items: stretch;
-      flex-shrink: 0;
+    .islamic-btn:hover { filter: brightness(1.08); }
+    .islamic-btn:active { transform: translateY(1px); }
+    .islamic-btn-ico {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(180deg, #fff4c2 0%, #d4a62a 100%); color: #5d1214;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+      flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
     }
-    .dash-note {
-      background: #e29592;
-      border: 1.5px solid #1f1f1f;
-      padding: 5px 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #111;
-      line-height: 1.3;
+    .islamic-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 10px; background: #075b32; color: #fef3c7;
+      font-size: 11px; font-weight: 600; border: 1px solid #d4af37;
     }
-    .dash-info-box {
-      background: #ffcc00;
-      border: 1.5px solid #111;
-      padding: 5px 8px;
-      font-size: 10.5px;
-      font-style: italic;
-      font-weight: 600;
-      color: #111;
-      line-height: 1.3;
-      text-align: right;
-    }
-
-    @media (max-width: 700px) {
-      main { padding: 6px; }
-      #view-menu { height: calc(100dvh - 86px); }
-      .dash-frame { padding: 5px; }
-      .dash-inner { padding: 5px; gap: 5px; }
-      .dash-banner { grid-template-columns: auto 1fr; padding: 4px 6px; gap: 6px; }
-      .dash-banner img.dash-logo { width: 34px; height: 34px; }
-      .dash-banner img.dash-utlubu { display: none; }
-      .dash-banner-title h2 { font-size: 11.5px; }
-      .dash-banner-title p { font-size: 9px; }
-      .dash-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-auto-rows: 1fr;
-        gap: 6px;
-        align-content: stretch;
-      }
-      .dash-panel { padding: 5px; gap: 5px; border-width: 1.5px; height: 100%; }
-      .dash-arrow { font-size: 10px; padding: 4px 10px 4px 5px; }
-      .dash-btn { padding: 6px 5px; font-size: 10.5px; }
-      .dash-bottom { grid-template-columns: 1fr 1fr; gap: 5px; }
-      .dash-note, .dash-info-box { font-size: 8.5px; padding: 4px 5px; line-height: 1.25; }
+    @media (max-width: 720px) {
+      .islamic-hero { grid-template-columns: 52px 1fr; padding: 10px; gap: 8px; }
+      .islamic-hero-logo { width: 50px; height: 50px; }
+      .islamic-hero-badge-right { display: none; }
+      .islamic-grid { grid-template-columns: 1fr; gap: 10px; }
+      .islamic-btn { padding: 9px 12px; font-size: 12px; }
     }
 
     /* ===== TOOLBAR & TABLE ===== */
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
     .toolbar-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input[type="text"], input[type="number"], input[type="date"], select {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; width: 100%;
-    }
+    input[type="text"], input[type="number"], input[type="date"], select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; width: 100%; }
     .search-box { width: 220px; max-width: 100%; }
     .interval-select { width: auto; min-width: 110px; }
     .sync-badge { font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -258,89 +187,35 @@
     table.data-tbl.freeze-cols tbody td:nth-child(3) { position: sticky; left: 120px; min-width: 190px; box-shadow: 2px 0 4px rgba(0,0,0,0.08); }
     table.data-tbl.freeze-cols tbody td:nth-child(1),
     table.data-tbl.freeze-cols tbody td:nth-child(2),
-    table.data-tbl.freeze-cols tbody td:nth-child(3) { z-index: 2; background: #ffffff; }
-    table.data-tbl.freeze-cols tbody tr:nth-child(even) td:nth-child(1),
-    table.data-tbl.freeze-cols tbody tr:nth-child(even) td:nth-child(2),
-    table.data-tbl.freeze-cols tbody tr:nth-child(even) td:nth-child(3) { background: #f3f6f4; }
+    table.data-tbl.freeze-cols tbody td:nth-child(3) { z-index: 2; }
     table.data-tbl.freeze-cols thead th:nth-child(1),
     table.data-tbl.freeze-cols thead th:nth-child(2),
     table.data-tbl.freeze-cols thead th:nth-child(3) { z-index: 5; background: var(--primary-dark); }
 
-    /* ===== REKAP BULANAN FULL-FIT (NO HORIZONTAL SCROLL) ===== */
-    .rekap-scroll {
-      width: 100%;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fff;
-    }
-    .rekap-stage {
-      position: relative;
-      width: 100%;
-    }
-    .rekap-sheet {
-      width: 1060px;
-      transform-origin: top left;
-      background: #fff;
-    }
-    .rekap-sheet .table-wrap {
-      border: none;
-      border-radius: 0;
-      max-height: 70vh;
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
-    table.rekap-fit-tbl {
-      width: 1060px;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 10.5px;
-    }
-    table.rekap-fit-tbl th, table.rekap-fit-tbl td {
-      border-right: 1px solid #d1d5db;
-      border-bottom: 1px solid #d1d5db;
-      padding: 4px 3px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    table.rekap-fit-tbl thead th {
-      position: sticky;
-      top: 0;
-      background: var(--primary-dark);
-      color: #fff;
-      z-index: 3;
-      text-align: center;
-      font-size: 10px;
-    }
-    table.rekap-fit-tbl thead th.col-nama,
-    table.rekap-fit-tbl td.col-nama {
-      text-align: left;
-      padding-left: 5px;
-    }
-    table.rekap-fit-tbl td.col-no,
-    table.rekap-fit-tbl td.col-nim,
-    table.rekap-fit-tbl td.col-bln {
-      text-align: center;
-    }
-    table.rekap-fit-tbl tbody tr:nth-child(even) td { background: #f8faf9; }
-    table.rekap-fit-tbl tbody tr:nth-child(odd) td { background: #ffffff; }
+    /* ===== REKAP BULANAN FULL-FIT (SAMPAI INFAQ PENGEMBANGAN) ===== */
+    .rekap-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11px; margin-bottom: 8px; }
+    .legend-chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); }
+    .legend-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #999; display: inline-block; }
+
+    .rekap-scroll { width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .rekap-stage { position: relative; width: 100%; }
+    .rekap-sheet { width: 1180px; transform-origin: top left; background: #fff; }
+    .rekap-sheet .table-wrap { border: none; border-radius: 0; max-height: 70vh; overflow-x: hidden; overflow-y: auto; }
+    table.rekap-fit-tbl { width: 1180px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 10px; }
+    table.rekap-fit-tbl th, table.rekap-fit-tbl td { border-right: 1px solid #555; border-bottom: 1px solid #555; padding: 3px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    table.rekap-fit-tbl thead th { position: sticky; top: 0; background: #e5e7eb; color: #111; z-index: 3; text-align: center; font-size: 9.5px; font-weight: 700; }
+    table.rekap-fit-tbl thead th.col-nama, table.rekap-fit-tbl td.col-nama { text-align: left; padding-left: 5px; }
+    table.rekap-fit-tbl td.col-no, table.rekap-fit-tbl td.col-nim, table.rekap-fit-tbl td.col-bln, table.rekap-fit-tbl td.col-peng { text-align: center; }
+    table.rekap-fit-tbl th.gap-before, table.rekap-fit-tbl td.gap-before { border-left: 6px solid #fff; }
+    table.rekap-fit-tbl tbody tr.row-keluar td { background: #ff0000 !important; color: #000000; font-weight: 700; }
+    table.rekap-fit-tbl tbody tr.row-keluar td.gap-before { border-left-color: #fff; }
 
     /* ===== FORM KWITANSI & AUTO-FIT PREVIEW ===== */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
     .autocomplete-wrap { position: relative; }
-    .autocomplete-list {
-      position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
-      max-height: 220px; overflow-y: auto; background: #fff;
-      border: 1px solid var(--primary); border-top: none;
-      border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.14);
-    }
-    .autocomplete-item {
-      padding: 8px 10px; font-size: 12px; cursor: pointer;
-      border-bottom: 1px solid #eef2f7; display: flex; gap: 8px; align-items: baseline;
-    }
+    .autocomplete-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; max-height: 220px; overflow-y: auto; background: #fff; border: 1px solid var(--primary); border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.14); }
+    .autocomplete-item { padding: 8px 10px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #eef2f7; display: flex; gap: 8px; align-items: baseline; }
     .autocomplete-item:last-child { border-bottom: none; }
     .autocomplete-item:hover, .autocomplete-item.active { background: var(--accent); }
     .autocomplete-nim { font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
@@ -352,45 +227,19 @@
     .item-row { display: grid; grid-template-columns: 1.3fr 1.5fr 0.8fr 0.8fr 0.8fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
     @media (max-width: 720px) { .item-row { grid-template-columns: 1fr 1fr; } }
 
-    .kw-scroll {
-      width: 100%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      padding: 6px 0 10px;
-    }
-    .kw-stage {
-      position: relative;
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-    }
-    #kwitansi-preview {
-      display: flex; width: 780px; min-width: 780px; transform-origin: top left;
-      border: 2px solid #0d8a4b; background: #fff; color: #000;
-    }
-    .kw-strip {
-      width: 48px; background: #0d8a4b; color: #fff; display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden; flex-shrink: 0;
-    }
-    .kw-strip span {
-      display: inline-block; transform: rotate(-90deg); transform-origin: center center;
-      white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: 6px; line-height: 1;
-    }
+    .kw-scroll { width: 100%; overflow: hidden; display: flex; justify-content: center; padding: 6px 0 10px; }
+    .kw-stage { position: relative; width: 100%; max-width: 780px; margin: 0 auto; }
+    #kwitansi-preview { display: flex; width: 780px; min-width: 780px; transform-origin: top left; border: 2px solid #0d8a4b; background: #fff; color: #000; }
+    .kw-strip { width: 48px; background: #0d8a4b; color: #fff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
+    .kw-strip span { display: inline-block; transform: rotate(-90deg); transform-origin: center center; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: 6px; line-height: 1; }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
     .kw-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px; margin-bottom: 6px; }
     .kw-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .kw-logo { width: 56px; height: 56px; object-fit: contain; flex-shrink: 0; }
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
-    .kw-title-box .badge-df {
-      display: inline-block; background: #0d8a4b; color: #fff; font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; letter-spacing: 0.5px;
-    }
+    .kw-title-box .badge-df { display: inline-block; background: #0d8a4b; color: #fff; font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; letter-spacing: 0.5px; }
     .kw-title-box p { margin: 0; font-size: 11px; color: #0d8a4b; font-style: italic; font-weight: 700; }
-    .kw-bismillah-txt {
-      direction: rtl; text-align: center; color: #0d8a4b;
-      font-family: 'KaligrafiDF', 'Amiri', serif; font-size: 26px; font-weight: 700; line-height: 1.45;
-      padding-top: 2px; white-space: nowrap; user-select: none;
-    }
+    .kw-bismillah-txt { direction: rtl; text-align: center; color: #0d8a4b; font-family: 'KaligrafiDF', 'Amiri', serif; font-size: 26px; font-weight: 700; line-height: 1.45; padding-top: 2px; white-space: nowrap; user-select: none; }
     .kw-header-right { text-align: right; white-space: nowrap; }
     .kw-tgl-row { font-size: 12px; font-weight: 700; color: #0d8a4b; margin-bottom: 6px; }
     .kw-tgl-row span.val { color: #000; margin-left: 10px; }
@@ -422,34 +271,16 @@
     .kw-signs { display: flex; gap: 22px; text-align: center; }
     .kw-sign-box { position: relative; width: 126px; color: #0d8a4b; font-weight: 600; }
     .kw-sign-box img.ttd { position: relative; display: block; margin: 2px auto -18px; height: 54px; z-index: 2; pointer-events: none; }
-    .stempel-biru {
-      position: absolute; left: 50%; top: 8px; width: 98px; height: 98px;
-      transform: translateX(-50%) rotate(-12deg); opacity: 0.8; z-index: 1; pointer-events: none;
-      object-fit: contain;
-    }
+    .stempel-biru { position: absolute; left: 50%; top: 8px; width: 98px; height: 98px; transform: translateX(-50%) rotate(-12deg); opacity: 0.8; z-index: 1; pointer-events: none; object-fit: contain; }
     .stempel-biru.hidden { display: none !important; }
     .kw-sign-space { height: 22px; }
     .kw-sign-name { color: #000; font-weight: 500; font-size: 11px; position: relative; z-index: 3; }
 
     /* ===== KARTU SYAHRIYAH BULANAN ===== */
-    .kartu-toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      background: #f6fbf8; border: 1px solid #d1fae5; border-radius: 8px;
-      padding: 10px; margin-bottom: 12px;
-    }
-    .kartu-scroll {
-      width: 100%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      padding: 6px 0 12px;
-    }
+    .kartu-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f6fbf8; border: 1px solid #d1fae5; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+    .kartu-scroll { width: 100%; overflow: hidden; display: flex; justify-content: center; padding: 6px 0 12px; }
     .kartu-stage { position: relative; width: 100%; max-width: 720px; margin: 0 auto; }
-    .kartu-sheet {
-      width: 720px; min-width: 720px; transform-origin: top left;
-      background: #fff; padding: 18px 22px 16px; color: #000;
-      border: 1px solid #e5e7eb; font-family: Arial, 'Segoe UI', sans-serif;
-    }
+    .kartu-sheet { width: 720px; min-width: 720px; transform-origin: top left; background: #fff; padding: 18px 22px 16px; color: #000; border: 1px solid #e5e7eb; font-family: Arial, 'Segoe UI', sans-serif; }
     .kartu-sheet.kartu-putra { background: #eefaf2; border-color: #a7d9b8; }
     .kartu-sheet.kartu-putra table.kartu-tbl th { background: #dff3e6; }
     .kartu-sheet.kartu-putra tr.paid-row td { background: #e1f5e8; }
@@ -525,56 +356,48 @@
 <main>
   <!-- DASHBOARD MENU UTAMA -->
   <section id="view-menu">
-    <div class="dash-frame">
-      <div class="dash-inner">
-        <div class="dash-banner">
-          <img class="dash-logo asset-logo" src="./logo.png" alt="Logo Darul Falah" />
-          <div class="dash-banner-title">
-            <h2>FORM SYAHRIYAH SANTRI MA'HAD AL ISLAM DARUL FALAH</h2>
-            <p>PILANGBANGU, SEPAT, MASARAN, SRAGEN</p>
-          </div>
-          <img class="dash-utlubu" src="./utlubu.png" alt="Uthlubul Ilma" onerror="this.style.display='none'" />
+    <div class="islamic-menu-shell">
+      <div class="islamic-hero">
+        <img class="islamic-hero-logo asset-logo" src="./logo.png" alt="Logo Darul Falah" />
+        <div class="islamic-hero-center">
+          <h2>FORM SYAHRIYAH SANTRI<br/>MA'HAD AL ISLAM DARUL FALAH</h2>
+          <div class="islamic-hero-sub">PILANGBANGU, SEPAT, MASARAN, SRAGEN</div>
+        </div>
+        <div class="islamic-hero-badge-right" aria-hidden="true">🕌</div>
+      </div>
+
+      <div class="islamic-grid">
+        <div class="islamic-panel">
+          <div class="islamic-panel-head"><span>💼</span><span>PEMBAYARAN</span></div>
+          <button class="islamic-btn" onclick="openTab('KWITANSI')"><span class="islamic-btn-ico">🧾</span><span>KWITANSI</span></button>
+          <button class="islamic-btn" onclick="openTab('Sheet4')"><span class="islamic-btn-ico">📖</span><span>DATA BUKU</span></button>
+          <button class="islamic-btn" onclick="openTab('DATA REKAP')"><span class="islamic-btn-ico">📊</span><span>DATA REKAP</span></button>
         </div>
 
-        <div class="dash-grid">
-          <div class="dash-panel">
-            <div class="dash-arrow">PEMBAYARAN</div>
-            <button class="dash-btn" onclick="openTab('KWITANSI')">KWITANSI</button>
-            <button class="dash-btn" onclick="openTab('Sheet4')">DATA BUKU</button>
-            <button class="dash-btn" onclick="openTab('DATA REKAP')">DATA REKAP</button>
-          </div>
-
-          <div class="dash-panel">
-            <div class="dash-arrow">RINCIAN</div>
-            <button class="dash-btn" onclick="openTab('PENGELUARAN KONSUMSI')">REKAP KONSUMSI</button>
-            <button class="dash-btn" onclick="openTab('PENGELUARAN INFAQ')">REKAP INFAQ</button>
-            <button class="dash-btn" onclick="openTab('DATA TABUNGAN')">REKAP TABUNGAN</button>
-          </div>
-
-          <div class="dash-panel">
-            <div class="dash-arrow">REKAPITULASI</div>
-            <button class="dash-btn" onclick="openTab('REKAP BULANAN')">REKAP BULANAN</button>
-            <button class="dash-btn" onclick="openTab('PEMBAYARAN BANGUNAN')">REKAP BANGUNAN</button>
-            <button class="dash-btn" onclick="openTab('REKAP PENGEMBANGAN')">REKAP PENGEMBANGAN</button>
-          </div>
-
-          <div class="dash-panel">
-            <div class="dash-arrow">CETAK</div>
-            <button class="dash-btn" onclick="openTab('DATA CETAK KARTU SYAHRIYAH')">DATA CETAK KARTU</button>
-            <button class="dash-btn" onclick="openTab('KWITANSI')">CETAK KWITANSI</button>
-          </div>
+        <div class="islamic-panel">
+          <div class="islamic-panel-head"><span>📈</span><span>RINCIAN</span></div>
+          <button class="islamic-btn" onclick="openTab('PENGELUARAN KONSUMSI')"><span class="islamic-btn-ico">🛒</span><span>REKAP KONSUMSI</span></button>
+          <button class="islamic-btn" onclick="openTab('PENGELUARAN INFAQ')"><span class="islamic-btn-ico">💬</span><span>REKAP INFAQ</span></button>
+          <button class="islamic-btn" onclick="openTab('DATA TABUNGAN')"><span class="islamic-btn-ico">🪙</span><span>REKAP TABUNGAN</span></button>
         </div>
 
-        <div class="dash-bottom">
-          <div class="dash-note">
-            Petunjuk:<br/>
-            Pilih menu sesuai kebutuhan. Mode offline aktif untuk cetak kwitansi.
-          </div>
-          <div class="dash-info-box">
-            Aplikasi Syahriyah & Kwitansi • Ma'had Al Islam Darul Falah<br/>
-            Tahun Ajaran 2026–2027
-          </div>
+        <div class="islamic-panel">
+          <div class="islamic-panel-head"><span>📁</span><span>REKAPITULASI</span></div>
+          <button class="islamic-btn" onclick="openTab('REKAP BULANAN')"><span class="islamic-btn-ico">📅</span><span>REKAP BULANAN</span></button>
+          <button class="islamic-btn" onclick="openTab('PEMBAYARAN BANGUNAN')"><span class="islamic-btn-ico">🏗️</span><span>REKAP BANGUNAN</span></button>
+          <button class="islamic-btn" onclick="openTab('REKAP PENGEMBANGAN')"><span class="islamic-btn-ico">⚙️</span><span>REKAP PENGEMBANGAN</span></button>
         </div>
+
+        <div class="islamic-panel">
+          <div class="islamic-panel-head"><span>🖨️</span><span>CETAK</span></div>
+          <button class="islamic-btn" onclick="openTab('DATA CETAK KARTU SYAHRIYAH')"><span class="islamic-btn-ico">🪪</span><span>DATA CETAK KARTU</span></button>
+          <button class="islamic-btn" onclick="openTab('KWITANSI')"><span class="islamic-btn-ico">🖨️</span><span>CETAK KWITANSI</span></button>
+        </div>
+      </div>
+
+      <div class="islamic-footer">
+        <span>Petunjuk: Pilih menu sesuai kebutuhan. Mode offline aktif untuk cetak kwitansi.</span>
+        <span>Tahun Ajaran 2026–2027</span>
       </div>
     </div>
   </section>
@@ -589,15 +412,7 @@
       <div class="form-grid">
         <div class="form-group autocomplete-wrap" id="santriAutocompleteWrap">
           <label>Cari Santri (NIM / Nama)</label>
-          <input
-            type="text"
-            id="inpCariSantri"
-            autocomplete="off"
-            placeholder="Ketik NIM atau potongan nama..."
-            onfocus="bukaSaranSantri()"
-            oninput="filterSantriAutocomplete()"
-            onkeydown="handleSantriKeydown(event)"
-          />
+          <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau potongan nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete()" onkeydown="handleSantriKeydown(event)" />
           <div id="santriSuggestions" class="autocomplete-list hidden" role="listbox"></div>
         </div>
         <div class="form-group">
@@ -672,53 +487,24 @@
                 <div class="kw-badge-bukti">BUKTI PEMBAYARAN</div>
               </div>
             </div>
-
             <div class="kw-meta">
               <div><span class="lbl">Pembayaran Santri:</span> <span class="val" id="pvNama">HAMDAN HANAFI BIN BP. MUHAMAD TARYONO</span></div>
               <div><span class="lbl">NIM :</span> <span class="val" id="pvNim">4708</span></div>
             </div>
-
             <table class="kw-table">
-              <thead>
-                <tr>
-                  <th class="kw-no">No.</th>
-                  <th>Keterangan Pembayaran</th>
-                  <th class="kw-nom">Nominal</th>
-                </tr>
-              </thead>
+              <thead><tr><th class="kw-no">No.</th><th>Keterangan Pembayaran</th><th class="kw-nom">Nominal</th></tr></thead>
               <tbody id="pvRowsBody"></tbody>
             </table>
-
             <div class="kw-terbilang">
               <span class="lbl">TERBILANG:</span>
               <span class="val" id="pvTerbilang">enam ratus tujuh puluh lima ribu rupiah</span>
             </div>
-
             <div class="kw-footer">
-              <div class="kw-bank">
-                Rekening BRI:<br/>
-                <strong>6883 0102817 0536</strong><br/>
-                a.n PP AL ISLAM DARUL FALAH<br/>
-                wa.me/+62851 8606 2242 (Huda Nur R)
-              </div>
+              <div class="kw-bank">Rekening BRI:<br/><strong>6883 0102817 0536</strong><br/>a.n PP AL ISLAM DARUL FALAH<br/>wa.me/+62851 8606 2242 (Huda Nur R)</div>
               <div class="kw-signs">
-                <div class="kw-sign-box">
-                  Bendahara
-                  <img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" />
-                  <img class="ttd asset-ttd" src="./ttd.png" alt="TTD & Stempel" />
-                  <div class="kw-sign-space"></div>
-                  <div class="kw-sign-name">(....Huda Nur R....)</div>
-                </div>
-                <div class="kw-sign-box">
-                  Penerima
-                  <div class="kw-sign-space"></div>
-                  <div class="kw-sign-name">(........................)</div>
-                </div>
-                <div class="kw-sign-box">
-                  Pembayar
-                  <div class="kw-sign-space"></div>
-                  <div class="kw-sign-name">(........................)</div>
-                </div>
+                <div class="kw-sign-box">Bendahara<img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" /><img class="ttd asset-ttd" src="./ttd.png" alt="TTD & Stempel" /><div class="kw-sign-space"></div><div class="kw-sign-name">(....Huda Nur R....)</div></div>
+                <div class="kw-sign-box">Penerima<div class="kw-sign-space"></div><div class="kw-sign-name">(........................)</div></div>
+                <div class="kw-sign-box">Pembayar<div class="kw-sign-space"></div><div class="kw-sign-name">(........................)</div></div>
               </div>
             </div>
           </div>
@@ -749,6 +535,11 @@
       </div>
 
       <div id="rekapBulananBar" class="hidden" style="margin-bottom:10px; padding:10px; border:1px solid #d1fae5; background:#f6fbf8; border-radius:8px;">
+        <div class="rekap-legend">
+          <span class="legend-chip"><span class="legend-swatch" style="background:#ff0000;border-color:#990000;"></span>Santri Keluar / Tertanda Merah</span>
+          <span class="legend-chip"><span class="legend-swatch" style="background:#ffff00;"></span>Sorotan (265)</span>
+          <span class="legend-chip"><span class="legend-swatch" style="background:#ffffff;"></span>Aktif</span>
+        </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
             <strong style="font-size:12px; color:var(--primary);">Kelompok PNG:</strong>
@@ -773,15 +564,7 @@
       <div id="kartuSyahriyahBar" class="hidden">
         <div class="kartu-toolbar">
           <div class="autocomplete-wrap" id="kartuAutocompleteWrap" style="flex:1; min-width:220px;">
-            <input
-              type="text"
-              id="inpKartuSantri"
-              autocomplete="off"
-              placeholder="Ketik No / NIM / potongan nama santri..."
-              onfocus="bukaSaranKartu()"
-              oninput="filterKartuAutocomplete()"
-              onkeydown="handleKartuKeydown(event)"
-            />
+            <input type="text" id="inpKartuSantri" autocomplete="off" placeholder="Ketik No / NIM / potongan nama santri..." onfocus="bukaSaranKartu()" oninput="filterKartuAutocomplete()" onkeydown="handleKartuKeydown(event)" />
             <div id="kartuSuggestions" class="autocomplete-list hidden" role="listbox"></div>
           </div>
           <input type="text" id="inpKartuTA" value="TH 1447/1448" style="width:130px;" oninput="renderKartuSyahriyah()" />
@@ -813,7 +596,7 @@
   const KARTU_SHEET_NAME = 'DATA CETAK KARTU SYAHRIYAH';
   const KARTU_BASE_WIDTH = 720;
   const KWITANSI_BASE_WIDTH = 780;
-  const REKAP_BASE_WIDTH = 1060;
+  const REKAP_BASE_WIDTH = 1180;
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
@@ -895,7 +678,9 @@
   let santriActiveIndex = -1;
   let currentSheet = '';
   let currentRows = [];
+  let currentBgColors = [];
   let rekapBulananCache = [];
+  let rekapBulananBgCache = [];
   let dataRekapCache = [];
   let dataBukuCache = [];
   let rekapPengembanganCache = [];
@@ -1163,19 +948,11 @@
     const stage = document.getElementById('kwitansiStage');
     const prevTransform = sheet.style.transform;
     const prevHeight = stage.style.height;
-
     await tungguGambarSiap('#kwitansi-preview');
     sheet.style.transform = 'none';
     stage.style.height = `${sheet.offsetHeight}px`;
-
     try {
-      return await html2canvas(sheet, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        width: sheet.offsetWidth,
-        height: sheet.offsetHeight
-      });
+      return await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: sheet.offsetWidth, height: sheet.offsetHeight });
     } finally {
       sheet.style.transform = prevTransform;
       stage.style.height = prevHeight;
@@ -1209,18 +986,14 @@
     statusEl.textContent = 'Menyiapkan gambar kwitansi...';
     try {
       const canvas = await renderKwitansiCanvas();
-      const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal membuat blob PNG')), 'image/png');
-      });
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal membuat blob PNG')), 'image/png'));
       const namaFile = namaFileKwitansi();
       const file = new File([blob], namaFile, { type: 'image/png' });
-
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({ files: [file], title: 'Bukti Pembayaran Syahriyah Darul Falah' });
         statusEl.textContent = 'Gambar kwitansi berhasil dibagikan.';
         return;
       }
-
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.download = namaFile;
@@ -1229,7 +1002,7 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      statusEl.textContent = 'Perangkat ini tidak mendukung kirim file otomatis ke WA. Gambar sudah diunduh—lampirkan manual di WhatsApp.';
+      statusEl.textContent = 'Gambar sudah diunduh—lampirkan manual di WhatsApp.';
     } catch (err) {
       statusEl.textContent = (err && err.name === 'AbortError') ? 'Berbagi dibatalkan.' : 'Gagal membagikan gambar: ' + (err.message || err);
     }
@@ -1237,11 +1010,7 @@
 
   /* ===== AUTOCOMPLETE SANTRI ===== */
   function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+    return String(str ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
   }
 
   function highlightTokens(text, tokens) {
@@ -1399,10 +1168,7 @@
     }, ms);
   }
 
-  function stopAutoRefresh() {
-    if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
-  }
-
+  function stopAutoRefresh() { if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; } }
   function restartAutoRefresh() { startAutoRefresh(); }
 
   document.addEventListener('visibilitychange', () => {
@@ -1457,7 +1223,11 @@
       .then(res => {
         if (res.status !== 'ok') throw new Error(res.message);
         currentRows = res.rows || [];
-        if (isRekap) rekapBulananCache = currentRows;
+        currentBgColors = Array.isArray(res.bgColors) ? res.bgColors : [];
+        if (isRekap) {
+          rekapBulananCache = currentRows;
+          rekapBulananBgCache = currentBgColors;
+        }
         if (name === 'DATA REKAP') dataRekapCache = currentRows;
         if (name === 'Sheet4') dataBukuCache = currentRows;
         if (name === 'REKAP PENGEMBANGAN') rekapPengembanganCache = currentRows;
@@ -1485,7 +1255,38 @@
       });
   }
 
-  /* ===== PEMBERSIHAN HEADER REKAP BULANAN ===== */
+  /* ===== WARNA ASLI & DETEKSI MERAH KELUAR ===== */
+  function normalisasiBgHex(hex) {
+    const c = String(hex || '').trim().toLowerCase();
+    if (!c || c === 'transparent' || c === '#ffffff' || c === '#fff') return '';
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : '';
+  }
+
+  function warnaTeksKontras(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return '';
+    const lum = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+    return lum < 0.45 ? '#ffffff' : '#111827';
+  }
+
+  function isWarnaMerahHex(hex) {
+    const c = normalisasiBgHex(hex);
+    if (!c) return false;
+    if (/^(#f4cccc|#ea9999|#e06666|#cc0000|#ea5b5b|#f8d7da|#f5c2c7|#ffcccc|#ff9999|#ff6666|#ff0000)/.test(c)) return true;
+    const r = parseInt(c.slice(1, 3), 16);
+    const g = parseInt(c.slice(3, 5), 16);
+    const b = parseInt(c.slice(5, 7), 16);
+    return r >= 195 && g <= 165 && b <= 165;
+  }
+
+  function cekStatusKeluarRekap(row, bgRow) {
+    const rowText = (row || []).map(c => String(c ?? '').trim()).join(' ').toUpperCase();
+    if (/\b(KELUAR|BOYONG|STOP|NONAKTIF|PINDAH|MUTASI)\b/.test(rowText)) return true;
+    if (Array.isArray(bgRow) && bgRow.some(isWarnaMerahHex)) return true;
+    return false;
+  }
+
+  /* ===== PEMBERSIHAN HEADER & KOLOM REKAP BULANAN (SAMPAI INFAQ PENGEMBANGAN) ===== */
   function isBarisTanggalAtauKosong(row) {
     if (!Array.isArray(row)) return true;
     const joined = row.map(c => String(c ?? '').trim()).join('');
@@ -1495,29 +1296,47 @@
     return false;
   }
 
-  function bersihkanHeaderRekapBulanan(rows) {
-    if (!rows || !rows.length) return [];
+  function bersihkanHeaderRekapBulanan(rows, bgRows = []) {
+    if (!rows || !rows.length) return { rows: [], bg: [] };
     let headerIdx = rows.findIndex(r => {
       const cells = (r || []).map(c => String(c ?? '').trim().toUpperCase());
       return cells.includes('NO') && (cells.includes('NIM') || cells.includes('NIS')) && cells.includes('NAMA');
     });
-    if (headerIdx === -1) {
-      headerIdx = rows.findIndex(r => !isBarisTanggalAtauKosong(r));
-    }
-    if (headerIdx === -1) return rows;
+    if (headerIdx === -1) headerIdx = rows.findIndex(r => !isBarisTanggalAtauKosong(r));
+    if (headerIdx === -1) return { rows, bg: bgRows };
 
-    const header = rows[headerIdx];
-    const body = rows.slice(headerIdx + 1).filter(r => !isBarisTanggalAtauKosong(r));
-    return [header, ...body];
+    const outRows = [rows[headerIdx]];
+    const outBg = [bgRows[headerIdx] || []];
+    for (let i = headerIdx + 1; i < rows.length; i++) {
+      if (!isBarisTanggalAtauKosong(rows[i])) {
+        outRows.push(rows[i]);
+        outBg.push(bgRows[i] || []);
+      }
+    }
+    return { rows: outRows, bg: outBg };
   }
 
-  function ambilKolomRekapBulanan(rows) {
-    const cleaned = bersihkanHeaderRekapBulanan(rows);
-    if (!cleaned.length) return [];
-    const header = cleaned[0];
-    // Ambil sampai kolom ke-15 (No, Nim, Nama + 12 bulan) bila ada kolom ekstra di kanan
-    const maxCols = Math.min(header.length, 15);
-    return cleaned.map(r => r.slice(0, maxCols));
+  function ambilKolomRekapBulanan(rows, bgRows = []) {
+    const cleaned = bersihkanHeaderRekapBulanan(rows, bgRows);
+    if (!cleaned.rows.length) return { rows: [], bg: [], hasPeng: false };
+    const header = cleaned.rows[0] || [];
+
+    // Kolom 0..14: No, Nim, Nama + 12 bulan (Syawal .. Ramadlan)
+    const baseCols = Math.min(header.length, 15);
+    const indices = [];
+    for (let c = 0; c < baseCols; c++) indices.push(c);
+
+    // Cari kolom INFAQ PENGEMBANGAN (di Sheet biasanya AE / indeks 30)
+    let idxPeng = header.findIndex(h => String(h ?? '').toUpperCase().includes('PENGEMBANGAN'));
+    if (idxPeng === -1 && header.length > 30) idxPeng = 30;
+    const hasPeng = idxPeng >= baseCols && idxPeng < header.length;
+    if (hasPeng) indices.push(idxPeng);
+
+    return {
+      rows: cleaned.rows.map(r => indices.map(i => r[i] ?? '')),
+      bg: cleaned.bg.map(r => indices.map(i => (r && r[i]) || '')),
+      hasPeng
+    };
   }
 
   /* ===== KARTU SYAHRIYAH BULANAN ===== */
@@ -1557,7 +1376,7 @@
     BULAN_KARTU_MAP.forEach(bm => { acc.months[bm.label] = { k: 0, i: 0, t: 0, jumlah: 0 }; });
     if (!rows || rows.length < 2) return acc;
 
-    const cleaned = bersihkanHeaderRekapBulanan(rows);
+    const cleaned = bersihkanHeaderRekapBulanan(rows).rows;
     const header = (cleaned[0] || rows[0]).map(h => String(h ?? '').trim().toLowerCase());
     const idxNim = header.findIndex(h => h === 'nim' || h.includes('nis'));
     const idxNama = header.findIndex(h => h.includes('nama'));
@@ -1603,7 +1422,7 @@
   }
 
   function cariBarisRekapSantri(nim, nama) {
-    const cleaned = bersihkanHeaderRekapBulanan(rekapBulananCache);
+    const cleaned = bersihkanHeaderRekapBulanan(rekapBulananCache).rows;
     if (!cleaned || cleaned.length < 2) return null;
     const header = cleaned[0].map(h => String(h ?? '').trim().toUpperCase());
     const nimNorm = String(nim ?? '').trim().toUpperCase();
@@ -1691,18 +1510,12 @@
 
       <div class="kartu-id-row">
         <div>
-          <div class="kartu-id-box">
-            <div class="id-lbl">NIS:</div>
-            <div class="id-val">${escapeHtml(rekap?.nim || s.nim)}</div>
-          </div>
+          <div class="kartu-id-box"><div class="id-lbl">NIS:</div><div class="id-val">${escapeHtml(rekap?.nim || s.nim)}</div></div>
           <div class="kartu-id-sub">${escapeHtml(s.kelas || '1 ALY')}</div>
         </div>
         <div class="kartu-id-no">${escapeHtml(rekap?.no || s.no || '')}</div>
         <div>
-          <div class="kartu-id-box">
-            <div class="id-lbl">NAMA</div>
-            <div class="id-val">${escapeHtml(rekap?.nama || s.nama)}</div>
-          </div>
+          <div class="kartu-id-box"><div class="id-lbl">NAMA</div><div class="id-val">${escapeHtml(rekap?.nama || s.nama)}</div></div>
           <div class="kartu-id-sub">${escapeHtml(s.alamat || 'Pilangbangu, Sepat, Masaran, Sragen')}</div>
         </div>
       </div>
@@ -1710,30 +1523,18 @@
       <table class="kartu-tbl">
         <thead>
           <tr>
-            <th style="width:16%;">Bulan</th>
-            <th style="width:14%;">Konsumsi</th>
-            <th style="width:10%;">Infaq</th>
-            <th style="width:14%;">Tabungan</th>
-            <th style="width:13%;">Jumlah</th>
-            <th style="width:17%;">Penerima</th>
-            <th style="width:16%;">Tgl.Trm</th>
+            <th style="width:16%;">Bulan</th><th style="width:14%;">Konsumsi</th><th style="width:10%;">Infaq</th>
+            <th style="width:14%;">Tabungan</th><th style="width:13%;">Jumlah</th><th style="width:17%;">Penerima</th><th style="width:16%;">Tgl.Trm</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHtml}
           <tr>
-            <td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td>
-            <td class="ctr"></td>
-            <td class="num">${fmt(totalPengembangan)}</td>
-            <td class="ttd-cell">TTD</td>
-            <td class="ttd-cell">TTD</td>
+            <td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td><td class="ctr"></td>
+            <td class="num">${fmt(totalPengembangan)}</td><td class="ttd-cell">TTD</td><td class="ttd-cell">TTD</td>
           </tr>
           <tr>
-            <td colspan="3" class="infaq-lbl">INFAQ PEMBANGUNAN</td>
-            <td class="ctr"></td>
-            <td></td>
-            <td></td>
-            <td></td>
+            <td colspan="3" class="infaq-lbl">INFAQ PEMBANGUNAN</td><td class="ctr"></td><td></td><td></td><td></td>
           </tr>
         </tbody>
       </table>
@@ -1850,37 +1651,64 @@
     return body.findIndex(r => normVal(r[0]) === targetNo);
   }
 
-  function getRowsForGroup(rows, grp) {
-    if (!rows || !rows.length) return [];
-    const cleaned = currentSheet === 'REKAP BULANAN' ? ambilKolomRekapBulanan(rows) : rows;
-    if (!cleaned.length) return [];
-    const header = cleaned[0];
-    const body = cleaned.slice(1);
+  function getDatasetForGroup(rows, bgRows, grp) {
+    if (!rows || !rows.length) return { rows: [], bg: [], hasPeng: false };
+    const cleaned = currentSheet === 'REKAP BULANAN'
+      ? ambilKolomRekapBulanan(rows, bgRows)
+      : { rows, bg: bgRows, hasPeng: false };
+    if (!cleaned.rows.length) return { rows: [], bg: [], hasPeng: false };
+    const header = cleaned.rows[0];
+    const headerBg = cleaned.bg[0] || [];
+    const body = cleaned.rows.slice(1);
+    const bodyBg = cleaned.bg.slice(1);
 
-    if (currentSheet !== 'REKAP BULANAN' || grp === 'ALL') return [header, ...body];
+    if (currentSheet !== 'REKAP BULANAN' || grp === 'ALL') {
+      return { rows: [header, ...body], bg: [headerBg, ...bodyBg], hasPeng: cleaned.hasPeng };
+    }
 
     if (grp === 'TOTAL') {
-      const sliceTotal = body.slice(300, 305).filter(r => r.some(c => normVal(c) !== ''));
-      if (sliceTotal.length) return [header.slice(2, 15), ...sliceTotal.map(r => r.slice(2, 15))];
-      const fallback = body.filter(r => normVal(r.join(' ')).includes('TOTAL') || normVal(r.join(' ')).includes('JUMLAH'));
-      return [header, ...fallback];
+      const sliceTotal = body.slice(300, 305).map((r, i) => ({ r, bg: bodyBg[300 + i] || [] })).filter(x => x.r.some(c => normVal(c) !== ''));
+      if (sliceTotal.length) {
+        return {
+          rows: [header.slice(2, 15), ...sliceTotal.map(x => x.r.slice(2, 15))],
+          bg: [headerBg.slice(2, 15), ...sliceTotal.map(x => x.bg.slice(2, 15))],
+          hasPeng: false
+        };
+      }
+      const matched = [], matchedBg = [];
+      body.forEach((r, i) => {
+        if (normVal(r.join(' ')).includes('TOTAL') || normVal(r.join(' ')).includes('JUMLAH')) {
+          matched.push(r);
+          matchedBg.push(bodyBg[i] || []);
+        }
+      });
+      return { rows: [header, ...matched], bg: [headerBg, ...matchedBg], hasPeng: cleaned.hasPeng };
     }
 
     const order = ['PUTRA 01', 'PUTRA 02', 'PUTRI 01', 'PUTRI 02', 'PUTRI 03'];
     const pos = order.indexOf(grp);
-    if (pos === -1) return [header, ...body];
+    if (pos === -1) return { rows: [header, ...body], bg: [headerBg, ...bodyBg], hasPeng: cleaned.hasPeng };
 
     let startIdx = 0;
     if (pos > 0) {
       const prevEnd = cariIndexBatas(body, REKAP_BOUNDS[order[pos - 1]]);
       startIdx = prevEnd !== -1 ? prevEnd + 1 : 0;
     }
-    const endIdx = cariIndexBatas(body.slice(startIdx), REKAP_BOUNDS[grp]);
-    if (endIdx !== -1) return [header, ...body.slice(startIdx, startIdx + endIdx + 1)];
+    const endRel = cariIndexBatas(body.slice(startIdx), REKAP_BOUNDS[grp]);
+    if (endRel !== -1) {
+      const endIdx = startIdx + endRel + 1;
+      return { rows: [header, ...body.slice(startIdx, endIdx)], bg: [headerBg, ...bodyBg.slice(startIdx, endIdx)], hasPeng: cleaned.hasPeng };
+    }
 
     const targetKey = normVal(grp).replace(/\s+/g, '');
-    const matched = body.filter(r => normVal(r.join(' ')).replace(/\s+/g, '').includes(targetKey));
-    return [header, ...(matched.length ? matched : body)];
+    const matched = [], matchedBg = [];
+    body.forEach((r, i) => {
+      if (normVal(r.join(' ')).replace(/\s+/g, '').includes(targetKey)) {
+        matched.push(r);
+        matchedBg.push(bodyBg[i] || []);
+      }
+    });
+    return { rows: [header, ...(matched.length ? matched : body)], bg: [headerBg, ...(matched.length ? matchedBg : bodyBg)], hasPeng: cleaned.hasPeng };
   }
 
   function setRekapGroup(grp, btn) {
@@ -1889,30 +1717,40 @@
     filterTable();
   }
 
-  function buildRekapCaptureNode(rows, labelGroup) {
+  function buildRekapCaptureNode(dataset, labelGroup) {
     const periode = (document.getElementById('rekapPeriode')?.value || '').trim();
-    const header = rows[0] || [];
-    const body = rows.slice(1);
+    const header = dataset.rows[0] || [];
+    const body = dataset.rows.slice(1);
+    const bodyBg = dataset.bg.slice(1);
+    const hasPeng = Boolean(dataset.hasPeng);
+    const pengIdx = hasPeng ? header.length - 1 : -1;
 
     const box = document.createElement('div');
-    box.style.cssText = 'position:fixed; left:-9999px; top:0; width:1060px; background:#fff; padding:8px 10px 10px; color:#111; font-family:Arial,sans-serif;';
+    box.style.cssText = 'position:fixed; left:-9999px; top:0; width:1180px; background:#fff; padding:8px 10px 10px; color:#111; font-family:Arial,sans-serif;';
 
     const thHtml = header.map((h, i) => {
-      const w = i === 0 ? 'width:38px;' : (i === 1 ? 'width:54px;' : (i === 2 ? 'width:184px;' : 'width:65.33px;'));
+      const w = i === 0 ? 'width:38px;' : (i === 1 ? 'width:54px;' : (i === 2 ? 'width:214px;' : (i === pengIdx ? 'width:118px;' : 'width:63px;')));
       const align = i === 2 ? 'left' : 'center';
-      return `<th style="border:1px solid #333;background:#d9d9d9;color:#000;${w}padding:4px 3px;text-align:${align};font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h)}</th>`;
+      const gap = i === pengIdx ? 'border-left:6px solid #fff;' : '';
+      return `<th style="border:1px solid #333;${gap}background:#d9d9d9;color:#000;${w}padding:4px 3px;text-align:${align};font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h)}</th>`;
     }).join('');
 
     const tbHtml = body.map((r, rowIdx) => {
-      const rowText = r.map(c => String(c ?? '').trim()).join(' ').toUpperCase();
-      const isInactive = /\b(KELUAR|BOYONG|STOP|NONAKTIF|PINDAH)\b/.test(rowText);
-      const rowBg = isInactive ? '#ea5b5b' : (rowIdx % 2 === 1 ? '#f2f2f2' : '#ffffff');
+      const bgRow = bodyBg[rowIdx] || [];
+      const isKeluar = cekStatusKeluarRekap(r, bgRow);
+      const rowBg = isKeluar ? '#ff0000' : (rowIdx % 2 === 1 ? '#f2f2f2' : '#ffffff');
       const cells = header.map((_, colIdx) => {
         const strVal = String(r[colIdx] ?? '').trim();
         const align = colIdx === 2 ? 'left' : 'center';
-        const fontWeight = (isInactive || colIdx < 2) ? '700' : '500';
-        const cellBg = (!isInactive && /^\d+$/.test(strVal) && Number(strVal) === 265) ? '#ffff00' : rowBg;
-        return `<td style="border:1px solid #555;background:${cellBg};color:#111;padding:2px 3px;font-size:9.5px;font-weight:${fontWeight};text-align:${align};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(strVal)}</td>`;
+        const fontWeight = (isKeluar || colIdx < 2 || colIdx === pengIdx) ? '700' : '500';
+        const rawBg = normalisasiBgHex(bgRow[colIdx]);
+        let cellBg = rowBg;
+        if (isKeluar) cellBg = '#ff0000';
+        else if (/^\d+$/.test(strVal) && Number(strVal) === 265) cellBg = '#ffff00';
+        else if (rawBg) cellBg = rawBg;
+        const fg = warnaTeksKontras(cellBg) || '#111';
+        const gap = colIdx === pengIdx ? 'border-left:6px solid #fff;' : '';
+        return `<td style="border:1px solid #555;${gap}background:${cellBg};color:${fg};padding:2px 3px;font-size:9.5px;font-weight:${fontWeight};text-align:${align};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(strVal)}</td>`;
       }).join('');
       return `<tr>${cells}</tr>`;
     }).join('');
@@ -1931,11 +1769,11 @@
   async function cetakRekapPNG(grp = 'ALL', mode = 'download') {
     const statusEl = document.getElementById('rekapPngStatus');
     const label = grp === 'ALL' ? 'SEMUA' : grp;
-    const subset = getRowsForGroup(currentRows, grp);
-    if (subset.length <= 1) { statusEl.textContent = `Data untuk ${label} kosong.`; return; }
+    const dataset = getDatasetForGroup(currentRows, currentBgColors, grp);
+    if (dataset.rows.length <= 1) { statusEl.textContent = `Data untuk ${label} kosong.`; return; }
 
     statusEl.textContent = `Menyiapkan PNG ${label}...`;
-    const node = buildRekapCaptureNode(subset, label);
+    const node = buildRekapCaptureNode(dataset, label);
     try {
       const canvas = await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
       const fileName = `Rekap_${label.replace(/\s+/g, '_')}.png`;
@@ -1967,27 +1805,53 @@
     }
   }
 
-  function renderTable(rows) {
+  function renderTable(dataset) {
+    const rows = dataset.rows || [];
+    const bgRows = dataset.bg || [];
+    const hasPeng = Boolean(dataset.hasPeng);
     const container = document.getElementById('tableContainer');
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
 
+    const header = rows[0];
+    const headerBg = bgRows[0] || [];
+    const pengIdx = hasPeng ? header.length - 1 : -1;
+
     if (currentSheet === 'REKAP BULANAN') {
-      const header = rows[0];
       const colGroup = header.map((_, i) => {
         if (i === 0) return '<col style="width:38px;" />';
         if (i === 1) return '<col style="width:54px;" />';
-        if (i === 2) return '<col style="width:184px;" />';
-        return '<col style="width:65.33px;" />';
+        if (i === 2) return '<col style="width:214px;" />';
+        if (i === pengIdx) return '<col style="width:118px;" />';
+        return '<col style="width:63px;" />';
       }).join('');
 
       let html = `<div class="rekap-scroll"><div class="rekap-stage" id="rekapStage"><div class="rekap-sheet" id="rekapSheet"><div class="table-wrap"><table class="rekap-fit-tbl"><colgroup>${colGroup}</colgroup><thead><tr>`;
-      header.forEach((h, i) => html += `<th class="${i === 2 ? 'col-nama' : ''}">${escapeHtml(h || '')}</th>`);
+      header.forEach((h, i) => {
+        const hBg = normalisasiBgHex(headerBg[i]);
+        const gapCls = i === pengIdx ? ' gap-before' : '';
+        const styleAttr = hBg ? ` style="background:${hBg};color:${warnaTeksKontras(hBg)};"` : '';
+        html += `<th class="${i === 2 ? 'col-nama' : ''}${gapCls}"${styleAttr}>${escapeHtml(h || '')}</th>`;
+      });
       html += '</tr></thead><tbody>';
+
       for (let i = 1; i < rows.length; i++) {
-        html += '<tr>';
+        const bgRow = bgRows[i] || [];
+        const isKeluar = cekStatusKeluarRekap(rows[i], bgRow);
+        html += `<tr${isKeluar ? ' class="row-keluar"' : ''}>`;
         rows[i].forEach((c, ci) => {
-          const cls = ci === 0 ? 'col-no' : (ci === 1 ? 'col-nim' : (ci === 2 ? 'col-nama' : 'col-bln'));
-          html += `<td class="${cls}" title="${escapeHtml(c || '')}">${escapeHtml(c || '')}</td>`;
+          const strVal = String(c ?? '').trim();
+          const cls = ci === 0 ? 'col-no' : (ci === 1 ? 'col-nim' : (ci === 2 ? 'col-nama' : (ci === pengIdx ? 'col-peng' : 'col-bln')));
+          const gapCls = ci === pengIdx ? ' gap-before' : '';
+          const cellBg = normalisasiBgHex(bgRow[ci]);
+          let styleAttr = '';
+          if (!isKeluar) {
+            if (/^\d+$/.test(strVal) && Number(strVal) === 265) {
+              styleAttr = ' style="background:#ffff00;color:#111827;font-weight:700;"';
+            } else if (cellBg) {
+              styleAttr = ` style="background:${cellBg};color:${warnaTeksKontras(cellBg)};"`;
+            }
+          }
+          html += `<td class="${cls}${gapCls}"${styleAttr} title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
         });
         html += '</tr>';
       }
@@ -1998,13 +1862,22 @@
     }
 
     const freezeClass = FREEZE_SHEETS.has(currentSheet) ? ' freeze-cols' : '';
-    const header = rows[0];
     let html = `<table class="data-tbl${freezeClass}"><thead><tr>`;
-    header.forEach(h => html += `<th>${escapeHtml(h || '')}</th>`);
+    header.forEach((h, idx) => {
+      const hBg = normalisasiBgHex(headerBg[idx]);
+      const styleAttr = hBg ? ` style="background:${hBg};color:${warnaTeksKontras(hBg)};"` : '';
+      html += `<th${styleAttr}>${escapeHtml(h || '')}</th>`;
+    });
     html += '</tr></thead><tbody>';
+
     for (let i = 1; i < rows.length; i++) {
+      const bgRow = bgRows[i] || [];
       html += '<tr>';
-      rows[i].forEach(c => html += `<td>${escapeHtml(c || '')}</td>`);
+      rows[i].forEach((c, ci) => {
+        const bg = normalisasiBgHex(bgRow[ci]);
+        const styleAttr = bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : '';
+        html += `<td${styleAttr}>${escapeHtml(c || '')}</td>`;
+      });
       html += '</tr>';
     }
     html += '</tbody></table>';
@@ -2012,13 +1885,32 @@
   }
 
   function filterTable() {
-    if (!currentRows.length) return renderTable([]);
+    if (!currentRows.length) return renderTable({ rows: [], bg: [], hasPeng: false });
     const q = document.getElementById('sheetSearch').value.toLowerCase();
-    const cleaned = currentSheet === 'REKAP BULANAN' ? bersihkanHeaderRekapBulanan(currentRows) : currentRows;
-    const base = q
-      ? [cleaned[0]].concat(cleaned.slice(1).filter(row => row.some(cell => String(cell).toLowerCase().includes(q))))
-      : cleaned;
-    renderTable(getRowsForGroup(base, aktifRekapGroup));
+
+    let baseRows = currentRows;
+    let baseBg = currentBgColors;
+
+    if (currentSheet === 'REKAP BULANAN') {
+      const cleaned = bersihkanHeaderRekapBulanan(currentRows, currentBgColors);
+      baseRows = cleaned.rows;
+      baseBg = cleaned.bg;
+    }
+
+    if (q) {
+      const filteredRows = [baseRows[0]];
+      const filteredBg = [baseBg[0] || []];
+      for (let i = 1; i < baseRows.length; i++) {
+        if (baseRows[i].some(cell => String(cell).toLowerCase().includes(q))) {
+          filteredRows.push(baseRows[i]);
+          filteredBg.push(baseBg[i] || []);
+        }
+      }
+      baseRows = filteredRows;
+      baseBg = filteredBg;
+    }
+
+    renderTable(getDatasetForGroup(baseRows, baseBg, aktifRekapGroup));
   }
 
   async function kirimPayloadKeSheet(payload) {
