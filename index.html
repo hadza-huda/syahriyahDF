@@ -1757,9 +1757,9 @@
           const inc = isRingkasIncluded('masuk', it.id, it.defaultIncluded);
           const safeId = it.id.replace(/'/g, "\'");
           return `<tr class="${inc ? '' : 'ringkas-hidden-row'}">
+            <td style="text-align:center;font-size:10px;padding:3px 4px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td>
             <td class="col-mark" style="text-align:center;"><button type="button" class="ringkas-mark-btn ${inc ? '' : 'off'}" onclick="toggleRingkasItem('masuk','${safeId}',${it.defaultIncluded})">${inc ? '✓' : '✕'}</button></td>
             <td class="lbl">${escapeHtml(it.label)}</td>
-            <td style="text-align:center;">${escapeHtml(it.tgl || '-')}</td>
             <td class="num">${formatRupiahLedger(it.masuk)}</td>
           </tr>`;
         }).join('')
@@ -1802,13 +1802,13 @@
         <div class="ringkas-kpi">
           <div class="k-lbl">Selisih Ditampilkan</div>
           <div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div>
-          <div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div>
+          <div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)} | Selisih vs Sheet: ${formatRupiahLedger(selisihRekapVsBulan - selisihSheet)}</div>
         </div>
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:8px;">
         <div class="ringkas-tbl-wrap">
           <table class="ringkas-tbl">
-            <thead><tr><th>Tampil</th><th>Pemasukan</th><th>HarTgl</th><th>Masuk</th></tr></thead>
+            <thead><tr><th style="width:46px;">Hari</th><th>Tampil</th><th>Pemasukan</th><th>Masuk</th></tr></thead>
             <tbody>${rekapListHtml}</tbody>
             <tfoot><tr><td colspan="3">Total Pemasukan</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot>
           </table>
