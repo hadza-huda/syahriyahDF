@@ -1,4 +1,4 @@
-const CACHE_NAME = 'syahriyah-df-v9';
+const CACHE_NAME = 'syahriyah-df-v10';
 
 const CORE_ASSETS = [
   './',
