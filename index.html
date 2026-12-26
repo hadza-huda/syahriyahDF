@@ -853,7 +853,6 @@
     'PENGELUARAN INFAQ',
     'DATA TABUNGAN',
     'PEMBAYARAN BANGUNAN',
-    'DATA TF INFAQ KONSUMSI',
     'LAPORAN KONSUMSI'
   ]);
 
@@ -1372,9 +1371,20 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       .then(async res => {
         if (res.status !== 'ok') {
           if (name === 'LAPORAN KONSUMSI') {
-            return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+            res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+          } else if (name === 'DATA TF INFAQ KONSUMSI') {
+            const tfCandidates = ['TF BELUM DIAMBIL', 'TF INFAQ KONSUMSI', 'DATA TF', 'TF'];
+            for (const cand of tfCandidates) {
+              const tryRes = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json()).catch(() => null);
+              if (tryRes && tryRes.status === 'ok' && Array.isArray(tryRes.rows) && tryRes.rows.length) {
+                res = tryRes;
+                break;
+              }
+            }
           }
-          throw new Error(res.message);
+          if (!res || res.status !== 'ok') {
+            throw new Error((res && res.message) || 'Gagal memuat sheet');
+          }
         }
         if (name === 'LAPORAN KONSUMSI' && (!Array.isArray(res.rows) || res.rows.length <= 1)) {
           const fb = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
@@ -1402,6 +1412,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
           muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
         }
         filterTable();
+        if (name === 'DATA TF INFAQ KONSUMSI') renderTfBelumDiambilBanner(currentRows);
         if (ringkasModeAktif && LEDGER_HAR_TGL_SHEETS.has(currentSheet)) renderRingkasKonsumsi();
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
         syncEl.textContent = menit > 0 ? `Update ${formatJam()} • ${menit}m` : `Update ${formatJam()}`;
@@ -1428,6 +1439,10 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
           return;
         }
         syncEl.textContent = `Gagal (${formatJam()})`;
+        if (name === 'DATA TF INFAQ KONSUMSI') {
+          currentRows = [];
+          renderTfBelumDiambilBanner([]);
+        }
         if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
       });
   }
@@ -2566,6 +2581,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
         html += '</tr>';
       }
       container.innerHTML = html + '</tbody></table>';
+      renderTfBelumDiambilBanner(rows);
       return;
     }
 
