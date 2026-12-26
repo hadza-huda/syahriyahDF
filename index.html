@@ -262,7 +262,7 @@
       width: max-content;
       min-width: 100%;
       white-space: nowrap;
-      font-size: 10px;
+      font-size: 10.5px;
     }
     table.data-tbl.ledger-fit th,
     table.data-tbl.ledger-fit td {
@@ -273,7 +273,7 @@
     }
     table.data-tbl.ledger-fit th.col-ket,
     table.data-tbl.ledger-fit td.col-ket {
-      max-width: 175px;
+      max-width: 185px;
     }
     table.data-tbl.ledger-fit th.num,
     table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -1454,7 +1454,7 @@
       });
   }
 
-  /* ===== LEDGER: PEMETAAN KOLOM, TOTAL & TANGGAL AKHIR ===== */
+  /* ===== LEDGER: PEMETAAN KOLOM, FORMAT TITIK & TANGGAL AKHIR ===== */
   function parseNominalLedger(raw) {
     if (raw === null || raw === undefined) return 0;
     let s = String(raw).trim();
@@ -1470,9 +1470,34 @@
     return neg ? -Math.abs(val) : val;
   }
 
+  function formatAngkaTitikLedger(n) {
+    const num = Number(n || 0);
+    if (!Number.isFinite(num)) return '';
+    const sign = num < 0 ? '-' : '';
+    const abs = Math.abs(num);
+    const hasDec = Math.abs(abs - Math.round(abs)) > 1e-6;
+    return sign + abs.toLocaleString('id-ID', hasDec ? { maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
+  }
+
   function formatRupiahLedger(n) {
     const sign = n < 0 ? '-' : '';
-    return `${sign}Rp ${Math.round(Math.abs(n)).toLocaleString('id-ID')}`;
+    return `${sign}Rp ${formatAngkaTitikLedger(Math.abs(n))}`;
+  }
+
+  function formatSelLedger(raw) {
+    const txt = String(raw ?? '').trim();
+    if (!txt) return '';
+    if (!/^[\s(+-]*(?:rp\.?\s*)?[\d.,]+[\s)]*$/i.test(txt)) return txt;
+    const val = parseNominalLedger(txt);
+    if (val === 0 && !/^0([.,]0+)?$/.test(txt.replace(/rp\.?/gi, '').trim())) return txt;
+    return formatAngkaTitikLedger(val);
+  }
+
+  function isSubHeaderLedger(row) {
+    const cells = (row || []).map(c => String(c ?? '').trim().toLowerCase()).filter(Boolean);
+    if (!cells.length) return false;
+    const matchesSub = cells.filter(c => /^(masuk|keluar|debet|debit|kredit|credit|saldo|infaq|konsumsi|tabungan|bangunan)$/.test(c)).length;
+    return matchesSub >= 2;
   }
 
   function ekstrakTanggalTerakhir(rows) {
@@ -1486,14 +1511,16 @@
     return terakhir || '-';
   }
 
-  function deteksiKolomLedger(header) {
-    const h = (header || []).map(c => String(c ?? '').trim().toLowerCase());
+  function deteksiKolomLedger(rows) {
+    const header = (rows && rows[0]) || [];
+    const sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
+    const h = header.map((c, i) => `${String(c ?? '').trim()} ${String(sub[i] ?? '').trim()}`.trim().toLowerCase());
     const findIdx = (preds) => h.findIndex(x => preds.some(p => p.test(x)));
 
     const idxNo = findIdx([/^no\.?$/, /nomor/]);
     const idxNim = findIdx([/^nim$/, /^nis$/, /hari/, /tgl/, /tanggal/]);
     const idxNama = findIdx([/nama/, /keterangan/, /uraian/, /rincian/]);
-    const idxMasuk = findIdx([/masuk/, /debet/, /debit/, /penerimaan/, /setor/]);
+    const idxMasuk = findIdx([/masuk/, /debet/, /debit/, /penerimaan/, /setor/, /infaq/, /konsumsi/]);
     const idxKeluar = findIdx([/keluar/, /kredit/, /credit/, /pengeluaran/, /tarik/]);
     const idxSaldo = findIdx([/saldo/, /sisa/]);
 
@@ -1503,7 +1530,8 @@
       nama: idxNama >= 0 ? idxNama : 2,
       masuk: idxMasuk >= 0 ? idxMasuk : 3,
       keluar: idxKeluar >= 0 ? idxKeluar : 4,
-      saldo: idxSaldo >= 0 ? idxSaldo : 5
+      saldo: idxSaldo >= 0 ? idxSaldo : 5,
+      hasSubHeader: sub.length > 0
     };
   }
 
@@ -1513,12 +1541,13 @@
     bar.classList.toggle('hidden', !isLedger);
     if (!isLedger || !rows || rows.length < 2) return;
 
-    const map = deteksiKolomLedger(rows[0]);
+    const map = deteksiKolomLedger(rows);
+    const startIdx = map.hasSubHeader ? 2 : 1;
     let totalMasuk = 0;
     let totalKeluar = 0;
     let saldoTerakhir = null;
 
-    for (let i = 1; i < rows.length; i++) {
+    for (let i = startIdx; i < rows.length; i++) {
       const r = rows[i] || [];
       const labelGabung = `${r[map.id] ?? ''} ${r[map.nama] ?? ''}`.toUpperCase();
       if (/^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(labelGabung.trim())) continue;
@@ -2148,26 +2177,29 @@
     const pengIdx = hasPeng ? header.length - 1 : -1;
 
     if (LEDGER_SHEETS.has(currentSheet)) {
-      const map = deteksiKolomLedger(header);
+      const map = deteksiKolomLedger(rows);
       const cols = [
-        { key: 'no',     label: header[map.no]     || 'No',          cls: 'ctr' },
-        { key: 'id',     label: header[map.id]     || 'NIM / Hari',  cls: 'ctr' },
-        { key: 'nama',   label: header[map.nama]   || 'Nama / Ket',  cls: 'col-ket' },
-        { key: 'masuk',  label: header[map.masuk]  || 'Masuk',       cls: 'num' },
-        { key: 'keluar', label: header[map.keluar] || 'Keluar',      cls: 'num' },
-        { key: 'saldo',  label: header[map.saldo]  || 'Saldo',       cls: 'num' }
+        { key: 'no',     label: header[map.no]     || 'No',         cls: 'ctr' },
+        { key: 'id',     label: header[map.id]     || 'NIM / Hari', cls: 'ctr' },
+        { key: 'nama',   label: 'Keterangan',                         cls: 'col-ket' },
+        { key: 'masuk',  label: 'Masuk',                              cls: 'num' },
+        { key: 'keluar', label: 'Keluar',                             cls: 'num' },
+        { key: 'saldo',  label: 'Saldo',                              cls: 'num' }
       ];
       let html = `<table class="data-tbl ledger-fit"><thead><tr>`;
       cols.forEach(c => { html += `<th class="${c.cls}">${escapeHtml(c.label)}</th>`; });
       html += '</tr></thead><tbody>';
 
-      for (let i = 1; i < rows.length; i++) {
+      const startIdx = map.hasSubHeader ? 2 : 1;
+      for (let i = startIdx; i < rows.length; i++) {
         const r = rows[i] || [];
         const bgRow = bgRows[i] || [];
         html += '<tr>';
         cols.forEach(c => {
           const idx = map[c.key];
-          const val = r[idx] ?? '';
+          const rawVal = r[idx] ?? '';
+          const isNominal = c.key === 'masuk' || c.key === 'keluar' || c.key === 'saldo';
+          const val = isNominal ? formatSelLedger(rawVal) : rawVal;
           const bg = normalisasiBgHex(bgRow[idx]);
           const styleAttr = bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : '';
           html += `<td class="${c.cls}"${styleAttr} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
