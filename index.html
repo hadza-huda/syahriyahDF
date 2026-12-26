@@ -143,15 +143,32 @@
     }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
     .kw-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
-    .kw-header-left { display: flex; align-items: center; gap: 10px; }
-    .kw-logo { width: 56px; height: 56px; object-fit: contain; }
-    .kw-bismillah {
-      height: 46px;
-      max-width: 170px;
-      object-fit: contain;
-      align-self: flex-start;
-      margin-top: 2px;
-    }
+   .kw-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.kw-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.kw-bismillah {
+  height: 78px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  flex: 1 1 auto;
+  align-self: center;
+  margin-top: 0;
+}
+.kw-header-right {
+  text-align: right;
+  flex-shrink: 0;
+}
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
     .kw-title-box .badge-df {
       display: inline-block; background: #0d8a4b; color: #fff;
