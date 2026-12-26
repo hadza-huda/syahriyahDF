@@ -600,6 +600,7 @@
         <div class="islamic-panel">
           <div class="islamic-panel-head"><span>📈</span><span>RINCIAN</span></div>
           <button class="islamic-btn" onclick="openTab('PENGELUARAN KONSUMSI')"><span class="islamic-btn-ico">🛒</span><span>REKAP KONSUMSI</span></button>
+          <button class="islamic-btn" onclick="openTab('LAPORAN KONSUMSI')"><span class="islamic-btn-ico">📊</span><span>LAPORAN KONSUMSI</span></button>
           <button class="islamic-btn" onclick="openTab('PENGELUARAN INFAQ')"><span class="islamic-btn-ico">💬</span><span>REKAP INFAQ</span></button>
           <button class="islamic-btn" onclick="openTab('DATA TABUNGAN')"><span class="islamic-btn-ico">🪙</span><span>REKAP TABUNGAN</span></button>
         </div>
@@ -1368,8 +1369,19 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
 
     fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(name)}&_t=${Date.now()}`)
       .then(r => r.json())
-      .then(res => {
-        if (res.status !== 'ok') throw new Error(res.message);
+      .then(async res => {
+        if (res.status !== 'ok') {
+          if (name === 'LAPORAN KONSUMSI') {
+            return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+          }
+          throw new Error(res.message);
+        }
+        if (name === 'LAPORAN KONSUMSI' && (!Array.isArray(res.rows) || res.rows.length <= 1)) {
+          const fb = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+          if (fb && fb.status === 'ok' && Array.isArray(fb.rows) && fb.rows.length) {
+            res = fb;
+          }
+        }
         currentRows = res.rows || [];
         currentBgColors = Array.isArray(res.bgColors) ? res.bgColors : [];
         if (isRekap) { rekapBulananCache = currentRows; rekapBulananBgCache = currentBgColors; }
@@ -1394,7 +1406,30 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
         syncEl.textContent = menit > 0 ? `Update ${formatJam()} • ${menit}m` : `Update ${formatJam()}`;
       })
-      .catch(err => { syncEl.textContent = `Gagal (${formatJam()})`; if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`; });
+      .catch(err => {
+        if (name === 'LAPORAN KONSUMSI') {
+          fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`)
+            .then(r => r.json())
+            .then(res => {
+              if (res.status === 'ok' && Array.isArray(res.rows) && res.rows.length) {
+                currentRows = res.rows;
+                currentBgColors = Array.isArray(res.bgColors) ? res.bgColors : [];
+                renderLaporanKonsumsitab(currentRows);
+                syncEl.textContent = `Sumber Konsumsi (${formatJam()})`;
+                return;
+              }
+              syncEl.textContent = `Gagal (${formatJam()})`;
+              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
+            })
+            .catch(() => {
+              syncEl.textContent = `Gagal (${formatJam()})`;
+              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
+            });
+          return;
+        }
+        syncEl.textContent = `Gagal (${formatJam()})`;
+        if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
+      });
   }
 
   /* ===== LEDGER: TAHUN 1447-1448, BADGE AKHIR, HARTGL SINGKAT & FORMAT TITIK ===== */
