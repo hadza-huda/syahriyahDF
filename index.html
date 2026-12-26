@@ -286,7 +286,7 @@
     /* ===== RINGKASAN LEDGER + TOMBOL RINGKAS ===== */
     .rekap-ledger-summary {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 6px;
       margin-bottom: 8px;
       align-items: stretch;
@@ -778,6 +778,10 @@
           <div class="lbl">Saldo Akhir</div>
           <div class="val" id="sumSaldoAkhir">Rp 0</div>
         </div>
+        <div class="ledger-stat hidden" id="tfLedgerStatBox" style="background:#fffbeb;border-color:#fcd34d;">
+          <div class="lbl" id="tfLedgerStatLbl">TF Belum Diambil</div>
+          <div class="val" id="tfLedgerStatVal" style="color:#b45309;">Memuat...</div>
+        </div>
         <button type="button" id="btnRingkasLedger" class="btn btn-outline btn-ringkas-side hidden" onclick="toggleRingkasKonsumsi()">Ringkas</button>
       </div>
 
@@ -943,6 +947,8 @@
   let currentSheet = '';
   let currentRows = [];
   let currentBgColors = [];
+  let tfBelumCache = null;
+  let tfCacheTime = 0;
   let ringkasModeAktif = false;
   let rekapBulananCache = [];
   let rekapBulananBgCache = [];
@@ -1038,6 +1044,7 @@
       document.getElementById('view-sheet').classList.remove('hidden');
       document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
       document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
+      syncTfStatDiLedger(currentRows);
       sinkronkanVisibilitasKartu(name);
       if (name === KARTU_SHEET_NAME) {
         toggleClearBtn('inpKartuSantri', 'btnClearKartu');
@@ -1587,6 +1594,64 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     };
   }
 
+
+  const TF_FOR_LEDGER_MAP = {
+    'PENGELUARAN KONSUMSI': { key: 'KONSUMSI', label: 'TF Konsumsi s/d Hari Ini' },
+    'LAPORAN KONSUMSI':     { key: 'KONSUMSI', label: 'TF Konsumsi s/d Hari Ini' },
+    'PENGELUARAN INFAQ':    { key: 'INFAQ',    label: 'TF Infaq s/d Hari Ini' },
+    'DATA TABUNGAN':        { key: 'TABUNGAN', label: 'TF Tabungan s/d Hari Ini' }
+  };
+
+  async function muatTfBelumDiambilCache(force = false) {
+    const now = Date.now();
+    if (!force && tfBelumCache && (now - tfCacheTime) < 120000) return tfBelumCache;
+    if (!navigator.onLine) return tfBelumCache;
+    const candidates = ['DATA TF INFAQ KONSUMSI', 'TF BELUM DIAMBIL', 'DATA TF', 'TF'];
+    for (const cand of candidates) {
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json());
+        if (res && res.status === 'ok' && Array.isArray(res.rows) && res.rows.length) {
+          tfBelumCache = hitungTfBelumDiambil(res.rows);
+          tfCacheTime = Date.now();
+          syncTfStatDiLedger(currentRows);
+          return tfBelumCache;
+        }
+      } catch (_) {}
+    }
+    return tfBelumCache;
+  }
+
+  function syncTfStatDiLedger(rows) {
+    const box = document.getElementById('tfLedgerStatBox');
+    const lbl = document.getElementById('tfLedgerStatLbl');
+    const val = document.getElementById('tfLedgerStatVal');
+    if (!box || !lbl || !val) return;
+    const cfg = TF_FOR_LEDGER_MAP[currentSheet];
+    if (!cfg) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    const tglAkhir = ekstrakTanggalTerakhir(rows || []);
+    lbl.textContent = tglAkhir && tglAkhir !== '-' ? `${cfg.label.replace('s/d Hari Ini', 's/d ' + tglAkhir)}` : cfg.label;
+
+    if (currentSheet === 'DATA TF INFAQ KONSUMSI' && Array.isArray(rows) && rows.length) {
+      tfBelumCache = hitungTfBelumDiambil(rows);
+      tfCacheTime = Date.now();
+    }
+
+    if (!tfBelumCache) {
+      val.textContent = 'Memuat...';
+      muatTfBelumDiambilCache(false);
+      return;
+    }
+
+    const sec = (tfBelumCache.sections || []).find(s => s.key === cfg.key);
+    const nominal = sec ? sec.totalBelum : 0;
+    const count = sec ? sec.countBelum : 0;
+    val.textContent = `${formatRupiahLedger(nominal)} (${count})`;
+  }
+
   function updateLedgerSummary(rows) {
     const bar = document.getElementById('ledgerSummaryBar');
     const badge = document.getElementById('sheetYearBadge');
@@ -1636,6 +1701,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     document.getElementById('sumSaldoAkhir').textContent = formatRupiahLedger(
       saldoTerakhir !== null ? saldoTerakhir : (totalMasuk - totalKeluar)
     );
+    syncTfStatDiLedger(rows);
   }
 
   /* ===== LAPORAN RINGKAS KONSUMSI (REKAP 01 - AKHIR vs PENGELUARAN (1) & (2)) ===== */
