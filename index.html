@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <link rel="icon" type="image/png" sizes="32x32" href="./logo.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Syahriyah & Kwitansi - Darul Falah</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #0d8a4b;
@@ -16,7 +17,12 @@
       --muted: #6b7280;
       --border: #d1d5db;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
     header {
@@ -74,6 +80,7 @@
     .btn { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn:hover { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
 
     .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; }
     table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
@@ -84,6 +91,32 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
 
+    .items-box {
+      border: 1px solid #d1fae5;
+      background: #f6fbf8;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .items-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1.5fr 0.8fr 0.8fr 0.8fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 720px) {
+      .item-row { grid-template-columns: 1fr 1fr; }
+    }
+
     .kw-scroll { overflow-x: auto; padding-bottom: 6px; }
     #kwitansi-preview {
       display: flex;
@@ -93,8 +126,6 @@
       background: #fff;
       margin: 0 auto;
       color: #000;
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
     .kw-strip {
       width: 48px;
@@ -111,9 +142,16 @@
       padding: 8px 4px;
     }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
-    .kw-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .kw-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
     .kw-header-left { display: flex; align-items: center; gap: 10px; }
     .kw-logo { width: 56px; height: 56px; object-fit: contain; }
+    .kw-bismillah {
+      height: 46px;
+      max-width: 170px;
+      object-fit: contain;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
     .kw-title-box .badge-df {
       display: inline-block; background: #0d8a4b; color: #fff;
@@ -166,23 +204,11 @@
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
-
-    @page { size: A4 landscape; margin: 8mm; }
-    @media print {
-      body * { visibility: hidden !important; }
-      #kwitansi-preview, #kwitansi-preview * { visibility: visible !important; }
-      .kw-scroll { overflow: visible !important; padding: 0 !important; }
-      #kwitansi-preview {
-        position: fixed !important; left: 0 !important; top: 0 !important;
-        width: 100% !important; max-width: 100% !important; min-width: 0 !important;
-        margin: 0 !important; box-shadow: none !important;
-      }
-    }
   </style>
 </head>
 <body>
 
-<header class="no-print">
+<header>
   <div class="brand">
     <img class="asset-logo" src="./logo.png" alt="Logo" />
     <div>
@@ -192,14 +218,14 @@
   </div>
 </header>
 
-<div class="tabs no-print" id="tabBar">
+<div class="tabs" id="tabBar">
   <button class="tab-btn active" data-tab="KWITANSI" onclick="openTab('KWITANSI', this)">+ Kwitansi Pembayaran</button>
 </div>
 
 <main>
   <section id="view-kwitansi">
-    <div class="card no-print" id="kw-form-card">
-      <h3 style="margin:0 0 10px; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran</h3>
+    <div class="card" id="kw-form-card">
+      <h3 style="margin:0 0 10px; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran (1–5 Bulan Sekaligus)</h3>
       <div class="form-grid">
         <div class="form-group">
           <label>Cari Santri (NIM / Nama)</label>
@@ -207,17 +233,13 @@
           <datalist id="listSantri"></datalist>
         </div>
         <div class="form-group">
-          <label>Pilihan Pembayaran (Otomatis)</label>
-          <select id="inpPilihan" onchange="terapkanPilihan()">
-            <option value="">-- Manual / Custom --</option>
-            <option value="425">1. Rp 425.000 (285 / 90 / 50)</option>
-            <option value="450">2. Rp 450.000 (285 / 90 / 75)</option>
-            <option value="475">3. Rp 475.000 (285 / 90 / 100)</option>
-            <option value="525">4. Rp 525.000 (285 / 115 / 125)</option>
-            <option value="575">5. Rp 575.000 (285 / 140 / 150)</option>
-            <option value="625">6. Rp 625.000 (285 / 165 / 175)</option>
-            <option value="675" selected>7. Rp 675.000 (285 / 190 / 200)</option>
-            <option value="725">8. Rp 725.000 (285 / 215 / 225)</option>
+          <label>Jumlah Bulan Sekaligus</label>
+          <select id="inpJumlahBulan" onchange="setJumlahBulan()">
+            <option value="1" selected>1 Bulan</option>
+            <option value="2">2 Bulan</option>
+            <option value="3">3 Bulan</option>
+            <option value="4">4 Bulan</option>
+            <option value="5">5 Bulan</option>
           </select>
         </div>
         <div class="form-group">
@@ -232,34 +254,23 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Bulan (mis: ROJAB 1448 H)</label>
-          <input type="text" id="inpBulan" value="ROJAB 1448 H" oninput="updatePreview()" />
+          <label>Tahun Hijriyah</label>
+          <input type="text" id="inpTahunH" value="1448 H" oninput="updatePreview()" />
         </div>
-        <div class="form-group">
-          <label>Konsumsi (ribuan)</label>
-          <input type="number" id="inpKonsumsi" value="285" oninput="syncManualPilihan()" />
+      </div>
+
+      <div class="items-box">
+        <div class="items-head">
+          <strong style="font-size:13px; color:var(--primary);">Rincian Per Bulan (nominal dalam ribuan)</strong>
+          <button class="btn btn-outline btn-sm" onclick="tambahBarisBulan()">+ Tambah Bulan</button>
         </div>
-        <div class="form-group">
-          <label>Infaq (ribuan)</label>
-          <input type="number" id="inpInfaq" value="190" oninput="syncManualPilihan()" />
-        </div>
-        <div class="form-group">
-          <label>Tabungan (ribuan)</label>
-          <input type="number" id="inpTabungan" value="200" oninput="syncManualPilihan()" />
-        </div>
-        <div class="form-group">
-          <label>Bangunan (ribuan)</label>
-          <input type="number" id="inpBangunan" value="0" oninput="syncManualPilihan()" />
-        </div>
-        <div class="form-group">
-          <label>Pengembangan (ribuan)</label>
-          <input type="number" id="inpPengembangan" value="0" oninput="syncManualPilihan()" />
-        </div>
+        <div id="daftarItemBulan"></div>
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button class="btn" onclick="simpanKeSheet()">Simpan ke Sheet & Refresh</button>
-        <button class="btn btn-outline" onclick="cetakKwitansiPas()">Cetak / PDF Pas Kwitansi</button>
+        <button class="btn btn-outline" onclick="downloadGambarKwitansi()">Unduh Gambar Kwitansi (PNG)</button>
+        <button class="btn btn-outline" onclick="bagikanGambarWA()">Bagikan Gambar WA</button>
         <button class="btn btn-outline" onclick="kirimWA()">Kirim Ringkasan WA</button>
       </div>
       <div id="saveStatus" style="margin-top:8px; font-size:12px; color:var(--primary); font-weight:600;"></div>
@@ -278,6 +289,7 @@
                 <p>Pilangbangu, Sepat, Masaran, Sragen</p>
               </div>
             </div>
+            <img class="kw-bismillah asset-bismillah" src="./bismillah.png" alt="Bismillah" />
             <div class="kw-header-right">
               <div class="kw-tgl-row">Tanggal: <span class="val" id="pvTgl">01.12.2026</span></div>
               <div class="kw-badge-bukti">BUKTI PEMBAYARAN</div>
@@ -297,31 +309,7 @@
                 <th class="kw-nom">Nominal</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td class="kw-no">1</td>
-                <td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN <span id="pvBulan">ROJAB 1448 H</span></td>
-                <td><div class="kw-nom-wrap"><span>Rp</span><span id="pvNominal1">675,000</span></div></td>
-              </tr>
-              <tr><td class="kw-no">2</td><td></td><td></td></tr>
-              <tr><td class="kw-no">3</td><td></td><td></td></tr>
-              <tr><td class="kw-no">4</td><td></td><td></td></tr>
-              <tr><td class="kw-no">5</td><td></td><td></td></tr>
-              <tr>
-                <td class="kw-no">6</td>
-                <td class="kw-rincian-cell" id="pvRincian">KONSUMSI 285 ;    INFAQ 190 ;    TABUNGAN 200 ;</td>
-                <td></td>
-              </tr>
-              <tr>
-                <td colspan="2" style="border-right:none;">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-weight:700; font-style:italic;" id="pvMetode">TRANSFER</span>
-                    <span style="font-weight:800; color:#0d8a4b;">TOTAL :</span>
-                  </div>
-                </td>
-                <td class="kw-total-val"><div class="kw-nom-wrap"><span>Rp</span><span id="pvTotal">675,000</span></div></td>
-              </tr>
-            </tbody>
+            <tbody id="pvRowsBody"></tbody>
           </table>
 
           <div class="kw-terbilang">
@@ -388,19 +376,9 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRM6deFHWoisEjqYUcvjhCQYqkL2myLZ8EbDxXf-5Ob7yZvsaWa9d-aV1WiZ3i_R3n/exec';
 
-  // Prioritas file lokal di repo GitHub (sejajar dengan index.html), lalu cadangan Drive
-  const LOGO_SOURCES = [
-    './logo.png',
-    './logo.jpg',
-    './mahad.png',
-    'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'
-  ];
-  const TTD_SOURCES = [
-    './ttd.png',
-    './ttd.jpg',
-    './ttd_stempel.png',
-    'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'
-  ];
+  const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
+  const BISMILLAH_SOURCES = ['./bismillah.png', './bismillah.jpg', './bismillah.webp', './kaligrafi.png'];
+  const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
 
   function pasangFallbackGambar(selector, sources) {
     document.querySelectorAll(selector).forEach(img => {
@@ -408,17 +386,20 @@
       img.src = sources[idx];
       img.onerror = () => {
         idx += 1;
-        if (idx < sources.length) {
-          img.src = sources[idx];
-        } else {
-          img.style.display = 'none';
-        }
+        if (idx < sources.length) img.src = sources[idx];
+        else img.style.display = 'none';
       };
     });
   }
-
   pasangFallbackGambar('.asset-logo', LOGO_SOURCES);
+  pasangFallbackGambar('.asset-bismillah', BISMILLAH_SOURCES);
   pasangFallbackGambar('.asset-ttd', TTD_SOURCES);
+
+  const BULAN_HIJRIYAH = [
+    'SYAWAL', "DZ. QA'DAH", 'DZ. HIJAH', 'MUHARRAM', 'SHAFAR',
+    'RABIUL AWAL', 'RABIUL AKHIR', 'JUMADIL AWAL', 'JUMADIL AKHIR',
+    'RAJAB', "SYA'BAN", 'RAMADLAN'
+  ];
 
   const PRESET_SYAHRIYAH = {
     425: { k: 285, i: 90,  t: 50 },
@@ -438,6 +419,10 @@
     'KAS KONSUMSI & INFAQ', 'DATA TABUNGAN', 'PENGELUARAN PENGEMBANGAN'
   ];
 
+  let itemsBulan = [
+    { bulan: 'RAJAB', preset: '675', k: 285, i: 190, t: 200 }
+  ];
+
   let currentSheet = '';
   let currentRows = [];
   let autoRefreshTimer = null;
@@ -454,35 +439,207 @@
 
   document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
 
-  function terapkanPilihan() {
-    const key = Number(document.getElementById('inpPilihan').value || 0);
-    if (PRESET_SYAHRIYAH[key]) {
-      const p = PRESET_SYAHRIYAH[key];
-      document.getElementById('inpKonsumsi').value = p.k;
-      document.getElementById('inpInfaq').value = p.i;
-      document.getElementById('inpTabungan').value = p.t;
-      document.getElementById('inpBangunan').value = 0;
-      document.getElementById('inpPengembangan').value = 0;
+  function setJumlahBulan() {
+    const target = Number(document.getElementById('inpJumlahBulan').value || 1);
+    while (itemsBulan.length < target) {
+      const nextIdx = itemsBulan.length;
+      const bulanDefault = BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length];
+      itemsBulan.push({ bulan: bulanDefault, preset: '675', k: 285, i: 190, t: 200 });
     }
+    if (itemsBulan.length > target) {
+      itemsBulan = itemsBulan.slice(0, target);
+    }
+    renderItemsForm();
     updatePreview();
   }
 
-  function syncManualPilihan() {
-    const k = Number(document.getElementById('inpKonsumsi').value || 0);
-    const i = Number(document.getElementById('inpInfaq').value || 0);
-    const t = Number(document.getElementById('inpTabungan').value || 0);
-    const b = Number(document.getElementById('inpBangunan').value || 0);
-    const p = Number(document.getElementById('inpPengembangan').value || 0);
-    const total = k + i + t + b + p;
-    const match = b === 0 && p === 0 && PRESET_SYAHRIYAH[total]
-      && PRESET_SYAHRIYAH[total].k === k
-      && PRESET_SYAHRIYAH[total].i === i
-      && PRESET_SYAHRIYAH[total].t === t;
-    document.getElementById('inpPilihan').value = match ? String(total) : '';
+  function tambahBarisBulan() {
+    if (itemsBulan.length >= 5) return;
+    const nextIdx = itemsBulan.length;
+    itemsBulan.push({ bulan: BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length], preset: '675', k: 285, i: 190, t: 200 });
+    document.getElementById('inpJumlahBulan').value = String(itemsBulan.length);
+    renderItemsForm();
     updatePreview();
   }
 
-  function cetakKwitansiPas() { window.print(); }
+  function hapusBarisBulan(idx) {
+    if (itemsBulan.length <= 1) return;
+    itemsBulan.splice(idx, 1);
+    document.getElementById('inpJumlahBulan').value = String(itemsBulan.length);
+    renderItemsForm();
+    updatePreview();
+  }
+
+  function applyPresetItem(idx, val) {
+    itemsBulan[idx].preset = val;
+    const p = PRESET_SYAHRIYAH[Number(val)];
+    if (p) {
+      itemsBulan[idx].k = p.k;
+      itemsBulan[idx].i = p.i;
+      itemsBulan[idx].t = p.t;
+    }
+    renderItemsForm();
+    updatePreview();
+  }
+
+  function renderItemsForm() {
+    const wrap = document.getElementById('daftarItemBulan');
+    wrap.innerHTML = itemsBulan.map((it, idx) => `
+      <div class="item-row">
+        <select onchange="itemsBulan[${idx}].bulan = this.value; updatePreview();">
+          ${BULAN_HIJRIYAH.map(b => `<option value="${b}" ${it.bulan === b ? 'selected' : ''}>${b}</option>`).join('')}
+        </select>
+        <select onchange="applyPresetItem(${idx}, this.value)">
+          <option value="" ${!it.preset ? 'selected' : ''}>Custom</option>
+          <option value="425" ${it.preset === '425' ? 'selected' : ''}>425 rb (285/90/50)</option>
+          <option value="450" ${it.preset === '450' ? 'selected' : ''}>450 rb (285/90/75)</option>
+          <option value="475" ${it.preset === '475' ? 'selected' : ''}>475 rb (285/90/100)</option>
+          <option value="525" ${it.preset === '525' ? 'selected' : ''}>525 rb (285/115/125)</option>
+          <option value="575" ${it.preset === '575' ? 'selected' : ''}>575 rb (285/140/150)</option>
+          <option value="625" ${it.preset === '625' ? 'selected' : ''}>625 rb (285/165/175)</option>
+          <option value="675" ${it.preset === '675' ? 'selected' : ''}>675 rb (285/190/200)</option>
+          <option value="725" ${it.preset === '725' ? 'selected' : ''}>725 rb (285/215/225)</option>
+        </select>
+        <input type="number" title="Konsumsi" value="${it.k}" oninput="itemsBulan[${idx}].k = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
+        <input type="number" title="Infaq" value="${it.i}" oninput="itemsBulan[${idx}].i = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
+        <input type="number" title="Tabungan" value="${it.t}" oninput="itemsBulan[${idx}].t = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
+        <button class="btn btn-outline btn-sm" onclick="hapusBarisBulan(${idx})" ${itemsBulan.length <= 1 ? 'disabled' : ''}>x</button>
+      </div>
+    `).join('');
+  }
+
+  function formatAngka(num) { return Number(num || 0).toLocaleString('en-US'); }
+
+  function terbilang(n) {
+    const angka = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+    n = Math.floor(n);
+    if (n < 12) return angka[n];
+    if (n < 20) return terbilang(n - 10) + ' belas';
+    if (n < 100) return terbilang(n / 10) + ' puluh ' + terbilang(n % 10);
+    if (n < 200) return 'seratus ' + terbilang(n - 100);
+    if (n < 1000) return terbilang(n / 100) + ' ratus ' + terbilang(n % 100);
+    if (n < 2000) return 'seribu ' + terbilang(n - 1000);
+    if (n < 1000000) return terbilang(n / 1000) + ' ribu ' + terbilang(n % 1000);
+    if (n < 1000000000) return terbilang(n / 1000000) + ' juta ' + terbilang(n % 1000000);
+    return '';
+  }
+
+  function hitungRekapItems() {
+    let sumK = 0, sumI = 0, sumT = 0, sumRibu = 0;
+    itemsBulan.forEach(it => {
+      const k = Number(it.k || 0);
+      const i = Number(it.i || 0);
+      const t = Number(it.t || 0);
+      sumK += k; sumI += i; sumT += t;
+      sumRibu += (k + i + t);
+    });
+    return { sumK, sumI, sumT, sumRibu, totalRp: sumRibu * 1000 };
+  }
+
+  function updatePreview() {
+    const rawDate = document.getElementById('inpTanggal').value;
+    if (rawDate) {
+      const [y, m, d] = rawDate.split('-');
+      document.getElementById('pvTgl').textContent = `${d}.${m}.${y}`;
+    }
+    const tahunH = (document.getElementById('inpTahunH').value || '1448 H').toUpperCase();
+    const metode = document.getElementById('inpMetode').value;
+    const { sumK, sumI, sumT, totalRp } = hitungRekapItems();
+
+    let tbodyHtml = '';
+    for (let rowNo = 1; rowNo <= 5; rowNo++) {
+      const it = itemsBulan[rowNo - 1];
+      if (it) {
+        const nomRp = (Number(it.k || 0) + Number(it.i || 0) + Number(it.t || 0)) * 1000;
+        tbodyHtml += `
+          <tr>
+            <td class="kw-no">${rowNo}</td>
+            <td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN ${it.bulan} ${tahunH}</td>
+            <td><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(nomRp)}</span></div></td>
+          </tr>`;
+      } else {
+        tbodyHtml += `<tr><td class="kw-no">${rowNo}</td><td></td><td></td></tr>`;
+      }
+    }
+
+    const rincianParts = [];
+    if (sumK > 0) rincianParts.push(`KONSUMSI ${sumK} ;`);
+    if (sumI > 0) rincianParts.push(`INFAQ ${sumI} ;`);
+    if (sumT > 0) rincianParts.push(`TABUNGAN ${sumT} ;`);
+
+    tbodyHtml += `
+      <tr>
+        <td class="kw-no">6</td>
+        <td class="kw-rincian-cell">${rincianParts.join('    ')}</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border-right:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; font-style:italic;">${metode}</span>
+            <span style="font-weight:800; color:#0d8a4b;">TOTAL :</span>
+          </div>
+        </td>
+        <td class="kw-total-val"><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(totalRp)}</span></div></td>
+      </tr>`;
+
+    document.getElementById('pvRowsBody').innerHTML = tbodyHtml;
+    document.getElementById('pvTerbilang').textContent = (terbilang(totalRp).replace(/\s+/g, ' ').trim() + ' rupiah');
+  }
+
+  async function renderKwitansiCanvas() {
+    const el = document.getElementById('kwitansi-preview');
+    return await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+  }
+
+  function namaFileKwitansi() {
+    const nim = (document.getElementById('pvNim').textContent || 'kwitansi').trim().replace(/\s+/g, '_');
+    const tgl = (document.getElementById('pvTgl').textContent || '').trim().replace(/\s+/g, '_');
+    return `Kwitansi_${nim}_${tgl}.png`;
+  }
+
+  async function downloadGambarKwitansi() {
+    const statusEl = document.getElementById('saveStatus');
+    statusEl.textContent = 'Menyiapkan gambar kwitansi...';
+    try {
+      const canvas = await renderKwitansiCanvas();
+      const link = document.createElement('a');
+      link.download = namaFileKwitansi();
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      statusEl.textContent = 'Gambar kwitansi berhasil diunduh.';
+    } catch (err) {
+      statusEl.textContent = 'Gagal membuat gambar: ' + err.message;
+    }
+  }
+
+  async function bagikanGambarWA() {
+    const statusEl = document.getElementById('saveStatus');
+    statusEl.textContent = 'Menyiapkan gambar untuk dibagikan...';
+    try {
+      const canvas = await renderKwitansiCanvas();
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const file = new File([blob], namaFileKwitansi(), { type: 'image/png' });
+      const daftarBulan = itemsBulan.map(x => x.bulan).join(', ');
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Bukti Pembayaran Syahriyah Darul Falah',
+          text: `Kwitansi ${document.getElementById('pvNama').textContent} (${daftarBulan})`,
+          files: [file]
+        });
+        statusEl.textContent = 'Menu bagikan dibuka.';
+      } else {
+        const link = document.createElement('a');
+        link.download = namaFileKwitansi();
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        kirimWA();
+        statusEl.textContent = 'Gambar diunduh; silakan lampirkan di chat WhatsApp.';
+      }
+    } catch (err) {
+      statusEl.textContent = 'Gagal membagikan gambar: ' + err.message;
+    }
+  }
 
   function loadSantri() {
     fetch(`${APPS_SCRIPT_URL}?action=santri&_t=${Date.now()}`)
@@ -597,59 +754,10 @@
     }
   }
 
-  function formatAngka(num) { return Number(num || 0).toLocaleString('en-US'); }
-
-  function terbilang(n) {
-    const angka = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
-    n = Math.floor(n);
-    if (n < 12) return angka[n];
-    if (n < 20) return terbilang(n - 10) + ' belas';
-    if (n < 100) return terbilang(n / 10) + ' puluh ' + terbilang(n % 10);
-    if (n < 200) return 'seratus ' + terbilang(n - 100);
-    if (n < 1000) return terbilang(n / 100) + ' ratus ' + terbilang(n % 100);
-    if (n < 2000) return 'seribu ' + terbilang(n - 1000);
-    if (n < 1000000) return terbilang(n / 1000) + ' ribu ' + terbilang(n % 1000);
-    if (n < 1000000000) return terbilang(n / 1000000) + ' juta ' + terbilang(n % 1000000);
-    return '';
-  }
-
-  function updatePreview() {
-    const rawDate = document.getElementById('inpTanggal').value;
-    if (rawDate) {
-      const [y, m, d] = rawDate.split('-');
-      document.getElementById('pvTgl').textContent = `${d}.${m}.${y}`;
-    }
-    const bulan = document.getElementById('inpBulan').value.toUpperCase();
-    const metode = document.getElementById('inpMetode').value;
-    const k = Number(document.getElementById('inpKonsumsi').value || 0);
-    const i = Number(document.getElementById('inpInfaq').value || 0);
-    const t = Number(document.getElementById('inpTabungan').value || 0);
-    const b = Number(document.getElementById('inpBangunan').value || 0);
-    const p = Number(document.getElementById('inpPengembangan').value || 0);
-    const totalRp = (k + i + t + b + p) * 1000;
-
-    const parts = [];
-    if (k > 0) parts.push(`KONSUMSI ${k} ;`);
-    if (i > 0) parts.push(`INFAQ ${i} ;`);
-    if (t > 0) parts.push(`TABUNGAN ${t} ;`);
-    if (b > 0) parts.push(`BANGUNAN ${b} ;`);
-    if (p > 0) parts.push(`PENGEMBANGAN ${p} ;`);
-
-    document.getElementById('pvBulan').textContent = bulan;
-    document.getElementById('pvMetode').textContent = metode;
-    document.getElementById('pvRincian').innerHTML = parts.join('    ');
-    document.getElementById('pvNominal1').textContent = formatAngka(totalRp);
-    document.getElementById('pvTotal').textContent = formatAngka(totalRp);
-    document.getElementById('pvTerbilang').textContent = (terbilang(totalRp).replace(/\s+/g, ' ').trim() + ' rupiah');
-  }
-
   function simpanKeSheet() {
     const statusEl = document.getElementById('saveStatus');
-    const k = Number(document.getElementById('inpKonsumsi').value || 0);
-    const i = Number(document.getElementById('inpInfaq').value || 0);
-    const t = Number(document.getElementById('inpTabungan').value || 0);
-    const b = Number(document.getElementById('inpBangunan').value || 0);
-    const p = Number(document.getElementById('inpPengembangan').value || 0);
+    const { sumK, sumI, sumT, sumRibu } = hitungRekapItems();
+    const daftarBulan = itemsBulan.map(x => x.bulan).join(' + ');
 
     const payload = {
       action: 'simpanKwitansi',
@@ -658,9 +766,9 @@
         metode: document.getElementById('inpMetode').value,
         nama: document.getElementById('pvNama').textContent,
         nim: document.getElementById('pvNim').textContent,
-        total: k + i + t + b + p,
-        bulan: document.getElementById('inpBulan').value.toUpperCase(),
-        konsumsi: k, infaq: i, tabungan: t, bangunan: b, pengembangan: p
+        total: sumRibu,
+        bulan: daftarBulan,
+        konsumsi: sumK, infaq: sumI, tabungan: sumT, bangunan: 0, pengembangan: 0
       }
     };
 
@@ -680,13 +788,18 @@
   function kirimWA() {
     const nama = document.getElementById('pvNama').textContent;
     const nim = document.getElementById('pvNim').textContent;
-    const bulan = document.getElementById('pvBulan').textContent;
-    const total = document.getElementById('pvTotal').textContent;
     const tgl = document.getElementById('pvTgl').textContent;
-    const text = `Assalamu'alaikum. Bukti Pembayaran Syahriyah Darul Falah%0ATanggal: ${tgl}%0ANama: ${nama}%0ANIM: ${nim}%0ABulan: ${bulan}%0ATotal: Rp ${total}%0ATerima kasih.`;
+    const tahunH = (document.getElementById('inpTahunH').value || '1448 H').toUpperCase();
+    const { totalRp } = hitungRekapItems();
+    const rincianBulan = itemsBulan.map((it, i) => {
+      const nom = (Number(it.k || 0) + Number(it.i || 0) + Number(it.t || 0)) * 1000;
+      return `${i + 1}. ${it.bulan} ${tahunH}: Rp ${formatAngka(nom)}`;
+    }).join('%0A');
+    const text = `Assalamu'alaikum. Bukti Pembayaran Syahriyah Darul Falah%0ATanggal: ${tgl}%0ANama: ${nama}%0ANIM: ${nim}%0A${rincianBulan}%0ATotal: Rp ${formatAngka(totalRp)}%0ATerima kasih.`;
     window.open(`https://wa.me/?text=${text}`, '_blank');
   }
 
+  renderItemsForm();
   updatePreview();
   loadSantri();
 </script>
