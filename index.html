@@ -1283,20 +1283,58 @@
     } catch (err) { statusEl.textContent = 'Gagal membuat gambar: ' + err.message; }
   }
 
+  function buatTeksRingkasKwitansi() {
+    const { totalRp } = hitungRekapItems();
+    const nama = (document.getElementById('pvNama')?.textContent || '').trim();
+    const nim = (document.getElementById('pvNim')?.textContent || '').trim();
+    const tgl = (document.getElementById('pvTgl')?.textContent || '').trim();
+    const metode = (document.getElementById('inpMetode')?.value || '').trim();
+    const rincian = itemsBulan.map((it, i) => `${i + 1}. ${getItemBulanLabel(it)}: Rp ${formatAngka(getItemNominalRb(it) * 1000)}`).join('\n');
+    return `Assalamu'alaikum. Bukti Syahriyah Darul Falah\nNama: ${nama}\nNIM: ${nim}\nTanggal: ${tgl} (${metode})\nTotal: Rp ${formatAngka(totalRp)}\n${rincian}`;
+  }
+
+  async function salinBlobGambarKeClipboard(blob) {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function bagikanGambarWA() {
     const statusEl = document.getElementById('saveStatus');
+    const fileName = namaFileKwitansi();
     statusEl.textContent = 'Menyiapkan gambar kwitansi...';
     try {
       const canvas = await renderKwitansiCanvas();
       const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
-      const file = new File([blob], namaFileKwitansi(), { type: 'image/png' });
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({ files: [file], title: 'Bukti Pembayaran Syahriyah Darul Falah' });
         statusEl.textContent = 'Gambar kwitansi berhasil dibagikan.';
-      } else {
-        downloadGambarKwitansi();
+        return;
       }
-    } catch (err) { statusEl.textContent = (err?.name === 'AbortError') ? 'Berbagi dibatalkan.' : 'Gagal: ' + err.message; }
+
+      // Desktop / WhatsApp Web: salin gambar ke clipboard (jika didukung), unduh PNG, lalu buka WhatsApp Web
+      const copied = await salinBlobGambarKeClipboard(blob);
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      const teks = encodeURIComponent(buatTeksRingkasKwitansi());
+      window.open(`https://web.whatsapp.com/send?text=${teks}`, '_blank', 'noopener');
+
+      statusEl.textContent = copied
+        ? `Gambar disalin ke clipboard & PNG diunduh (${fileName}). Di WhatsApp Web, tekan Ctrl+V lalu kirim.`
+        : `PNG diunduh (${fileName}). Di WhatsApp Web, lampirkan file PNG tersebut lalu kirim.`;
+    } catch (err) {
+      statusEl.textContent = (err?.name === 'AbortError') ? 'Berbagi dibatalkan.' : 'Gagal: ' + err.message;
+    }
   }
 
   /* ===== AUTOCOMPLETE SANTRI ===== */
