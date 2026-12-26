@@ -227,7 +227,7 @@
       .dash-note, .dash-info-box { font-size: 8.5px; padding: 4px 5px; line-height: 1.25; }
     }
 
-    /* ===== TOOLBAR & TABLE ===== */
+    /* ===== TOOLBAR & TABLE (FREEZE HEADER & KOLOM AWAL) ===== */
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
     .toolbar-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input[type="text"], input[type="number"], input[type="date"], select {
@@ -243,11 +243,40 @@
     .btn-outline.active { background: var(--primary); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
-    .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; }
-    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
-    table.data-tbl th, table.data-tbl td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
-    table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 2; }
-    table.data-tbl tbody tr:nth-child(even) { background: #f9fafb; }
+    .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; position: relative; }
+    table.data-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; }
+    table.data-tbl th, table.data-tbl td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
+    table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 3; }
+    table.data-tbl tbody tr:nth-child(even) td { background: #f9fafb; }
+    table.data-tbl tbody tr:nth-child(odd) td { background: #ffffff; }
+
+    table.data-tbl.freeze-cols thead th:nth-child(1),
+    table.data-tbl.freeze-cols tbody td:nth-child(1) {
+      position: sticky; left: 0; min-width: 52px; text-align: center;
+    }
+    table.data-tbl.freeze-cols thead th:nth-child(2),
+    table.data-tbl.freeze-cols tbody td:nth-child(2) {
+      position: sticky; left: 52px; min-width: 68px; text-align: center;
+    }
+    table.data-tbl.freeze-cols thead th:nth-child(3),
+    table.data-tbl.freeze-cols tbody td:nth-child(3) {
+      position: sticky; left: 120px; min-width: 190px; box-shadow: 2px 0 4px rgba(0,0,0,0.08);
+    }
+    table.data-tbl.freeze-cols tbody td:nth-child(1),
+    table.data-tbl.freeze-cols tbody td:nth-child(2),
+    table.data-tbl.freeze-cols tbody td:nth-child(3) {
+      z-index: 2; background: #ffffff;
+    }
+    table.data-tbl.freeze-cols tbody tr:nth-child(even) td:nth-child(1),
+    table.data-tbl.freeze-cols tbody tr:nth-child(even) td:nth-child(2),
+    table.data-tbl.freeze-cols tbody tr:nth-child(even) td:nth-child(3) {
+      background: #f3f6f4;
+    }
+    table.data-tbl.freeze-cols thead th:nth-child(1),
+    table.data-tbl.freeze-cols thead th:nth-child(2),
+    table.data-tbl.freeze-cols thead th:nth-child(3) {
+      z-index: 5; background: var(--primary-dark);
+    }
 
     /* ===== FORM KWITANSI & AUTOCOMPLETE ===== */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -704,6 +733,16 @@
     'PUTRI 03': { no: '296', nim: '4759' }
   };
   let aktifRekapGroup = 'ALL';
+
+  const FREEZE_SHEETS = new Set([
+    'REKAP BULANAN',
+    'PENGELUARAN KONSUMSI',
+    'PENGELUARAN INFAQ',
+    'DATA TABUNGAN',
+    'PEMBAYARAN BANGUNAN',
+    'REKAP PENGEMBANGAN',
+    'DATA CETAK KARTU SYAHRIYAH'
+  ]);
 
   document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
 
@@ -1327,8 +1366,9 @@
   function renderTable(rows) {
     const container = document.getElementById('tableContainer');
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
+    const freezeClass = FREEZE_SHEETS.has(currentSheet) ? ' freeze-cols' : '';
     const header = rows[0];
-    let html = '<table class="data-tbl"><thead><tr>';
+    let html = `<table class="data-tbl${freezeClass}"><thead><tr>`;
     header.forEach(h => html += `<th>${h || ''}</th>`);
     html += '</tr></thead><tbody>';
     for (let i = 1; i < rows.length; i++) {
