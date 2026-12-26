@@ -250,7 +250,7 @@
       .rekap-ledger-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     }
 
-    .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; position: relative; }
+    .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; position: relative; -webkit-overflow-scrolling: touch; }
     table.data-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; }
     table.data-tbl th, table.data-tbl td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
     table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 3; }
@@ -258,21 +258,27 @@
     table.data-tbl tbody tr:nth-child(odd) td { background: #ffffff; }
 
     table.data-tbl.ledger-fit {
-      table-layout: fixed;
-      width: 100%;
-      white-space: normal;
-      font-size: 11px;
+      table-layout: auto;
+      width: max-content;
+      min-width: 100%;
+      white-space: nowrap;
+      font-size: 10px;
     }
     table.data-tbl.ledger-fit th,
     table.data-tbl.ledger-fit td {
-      padding: 5px 6px;
-      overflow-wrap: anywhere;
+      padding: 4px 6px;
       line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    table.data-tbl.ledger-fit th.col-ket,
+    table.data-tbl.ledger-fit td.col-ket {
+      max-width: 175px;
     }
     table.data-tbl.ledger-fit th.num,
-    table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; }
     table.data-tbl.ledger-fit th.ctr,
-    table.data-tbl.ledger-fit td.ctr { text-align: center; white-space: nowrap; }
+    table.data-tbl.ledger-fit td.ctr { text-align: center; }
 
     table.data-tbl.freeze-cols thead th:nth-child(1),
     table.data-tbl.freeze-cols tbody td:nth-child(1) { position: sticky; left: 0; min-width: 52px; text-align: center; }
@@ -848,6 +854,7 @@
   let dataRekapCache = [];
   let dataBukuCache = [];
   let rekapPengembanganCache = [];
+  let dataKartuCache = [];
   let kartuMatchesCurrent = [];
   let kartuActiveIndex = -1;
   let kartuSantriAktif = null;
@@ -1373,6 +1380,7 @@
 
   async function muatSumberKartuLengkap(force = false) {
     const tasks = [];
+    if (force || !dataKartuCache.length) tasks.push(fetchSheetSekali(KARTU_SHEET_NAME).then(r => { if (r.length) dataKartuCache = r; }));
     if (force || !rekapBulananCache.length) tasks.push(fetchSheetSekali('REKAP BULANAN').then(r => { if (r.length) rekapBulananCache = r; }));
     if (force || !dataRekapCache.length) tasks.push(fetchSheetSekali('DATA REKAP').then(r => { if (r.length) dataRekapCache = r; }));
     if (force || !dataBukuCache.length) tasks.push(fetchSheetSekali('Sheet4').then(r => { if (r.length) dataBukuCache = r; }));
@@ -1419,6 +1427,7 @@
         if (name === 'REKAP PENGEMBANGAN') rekapPengembanganCache = currentRows;
 
         if (isKartu) {
+          dataKartuCache = currentRows;
           if (!daftarSantriCache.length && currentRows.length > 1) {
             daftarSantriCache = currentRows.slice(1)
               .filter(r => r && (r[1] || r[2]))
@@ -1432,6 +1441,7 @@
               toggleClearBtn('inpKartuSantri', 'btnClearKartu');
             }
           }
+          renderKartuSyahriyah();
           muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
         }
         filterTable();
@@ -1643,6 +1653,43 @@
     return val < 1000 ? Math.round(val * 1000) : Math.round(val);
   }
 
+  function cariInfoKartuSantri(nim, nama) {
+    const rows = dataKartuCache;
+    if (!rows || rows.length < 2) return null;
+    const cleaned = bersihkanHeaderRekapBulanan(rows).rows;
+    const header = (cleaned[0] || rows[0] || []).map(h => String(h ?? '').trim().toLowerCase());
+    const findIdx = (preds) => header.findIndex(x => preds.some(p => p.test(x)));
+
+    const idxNo = findIdx([/^no\.?$/, /nomor/]);
+    const idxNim = findIdx([/^nim$/, /^nis$/]);
+    const idxNama = findIdx([/nama/]);
+    const idxKelas = findIdx([/kelas/, /kls/, /marhalah/, /tingkat/]);
+    const idxAlamat = findIdx([/alamat/, /domisili/, /kota/, /desa/, /daerah/]);
+
+    const cNo = idxNo >= 0 ? idxNo : 0;
+    const cNim = idxNim >= 0 ? idxNim : 1;
+    const cNama = idxNama >= 0 ? idxNama : 2;
+
+    const nimNorm = String(nim ?? '').trim().toUpperCase();
+    const namaNorm = String(nama ?? '').trim().toUpperCase();
+
+    const row = (cleaned.length > 1 ? cleaned.slice(1) : rows.slice(1)).find(r => {
+      if (!r) return false;
+      const rNim = String(r[cNim] ?? '').trim().toUpperCase();
+      const rNama = String(r[cNama] ?? '').trim().toUpperCase();
+      return (nimNorm && rNim === nimNorm) || (!nimNorm && namaNorm && rNama.includes(namaNorm));
+    });
+    if (!row) return null;
+
+    return {
+      no: String(row[cNo] ?? '').trim(),
+      nim: String(row[cNim] ?? '').trim(),
+      nama: String(row[cNama] ?? '').trim(),
+      kelas: idxKelas >= 0 ? String(row[idxKelas] ?? '').trim() : '',
+      alamat: idxAlamat >= 0 ? String(row[idxAlamat] ?? '').trim() : ''
+    };
+  }
+
   function ekstrakRincianDariRows(rows, nim, nama) {
     const acc = { months: {}, pengembangan: 0 };
     BULAN_KARTU_MAP.forEach(bm => { acc.months[bm.label] = { k: 0, i: 0, t: 0, jumlah: 0 }; });
@@ -1727,25 +1774,33 @@
     const statusEl = document.getElementById('kartuStatus');
     if (!box) return;
     const ta = escapeHtml(document.getElementById('inpKartuTA')?.value || 'TH 1447/1448');
-    const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '1 ALY', alamat: 'Pilangbangu, Sepat, Masaran, Sragen' };
+    const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '', alamat: '' };
 
+    const infoKartu = cariInfoKartuSantri(s.nim, s.nama);
     const rekap = cariBarisRekapSantri(s.nim, s.nama);
-    const gender = deteksiGenderKartu(s.nama, rekap);
+    const namaFinal = infoKartu?.nama || rekap?.nama || s.nama;
+    const nimFinal = infoKartu?.nim || rekap?.nim || s.nim;
+    const noFinal = infoKartu?.no || rekap?.no || s.no || '';
+    const kelasFinal = infoKartu?.kelas || s.kelas || '-';
+    const alamatFinal = infoKartu?.alamat || s.alamat || '-';
+
+    const gender = deteksiGenderKartu(namaFinal, rekap);
     box.classList.remove('kartu-putra', 'kartu-putri');
     box.classList.add(gender === 'putri' ? 'kartu-putri' : 'kartu-putra');
 
-    const dariDataRekap = ekstrakRincianDariRows(dataRekapCache, s.nim, s.nama);
-    const dariDataBuku = ekstrakRincianDariRows(dataBukuCache, s.nim, s.nama);
-    const dariPeng = ekstrakRincianDariRows(rekapPengembanganCache, s.nim, s.nama);
+    const dariDataRekap = ekstrakRincianDariRows(dataRekapCache, nimFinal, namaFinal);
+    const dariDataBuku = ekstrakRincianDariRows(dataBukuCache, nimFinal, namaFinal);
+    const dariPeng = ekstrakRincianDariRows(rekapPengembanganCache, nimFinal, namaFinal);
     const totalPengembangan = dariDataRekap.pengembangan || dariDataBuku.pengembangan || dariPeng.pengembangan || 0;
 
     if (statusEl) {
       const sumber = [];
+      if (dataKartuCache.length) sumber.push('DATA CETAK KARTU');
       if (dataRekapCache.length) sumber.push('DATA REKAP');
       if (dataBukuCache.length) sumber.push('DATA BUKU');
       if (rekapBulananCache.length) sumber.push('REKAP BULANAN');
       statusEl.textContent = sumber.length
-        ? `Tersinkron dari ${sumber.join(', ')} untuk ${rekap?.nama || s.nama} (${rekap?.nim || s.nim}) • ${gender === 'putri' ? 'Putri' : 'Putra'}.`
+        ? `Tersinkron dari ${sumber.join(', ')} untuk ${namaFinal} (${nimFinal}) • ${gender === 'putri' ? 'Putri' : 'Putra'}.`
         : 'Menampilkan preview kartu (memuat data pembayaran...).';
     }
 
@@ -1782,13 +1837,13 @@
 
       <div class="kartu-id-row">
         <div>
-          <div class="kartu-id-box"><div class="id-lbl">NIS:</div><div class="id-val">${escapeHtml(rekap?.nim || s.nim)}</div></div>
-          <div class="kartu-id-sub">${escapeHtml(s.kelas || '1 ALY')}</div>
+          <div class="kartu-id-box"><div class="id-lbl">NIS:</div><div class="id-val">${escapeHtml(nimFinal)}</div></div>
+          <div class="kartu-id-sub">${escapeHtml(kelasFinal)}</div>
         </div>
-        <div class="kartu-id-no">${escapeHtml(rekap?.no || s.no || '')}</div>
+        <div class="kartu-id-no">${escapeHtml(noFinal)}</div>
         <div>
-          <div class="kartu-id-box"><div class="id-lbl">NAMA</div><div class="id-val">${escapeHtml(rekap?.nama || s.nama)}</div></div>
-          <div class="kartu-id-sub">${escapeHtml(s.alamat || 'Pilangbangu, Sepat, Masaran, Sragen')}</div>
+          <div class="kartu-id-box"><div class="id-lbl">NAMA</div><div class="id-val">${escapeHtml(namaFinal)}</div></div>
+          <div class="kartu-id-sub">${escapeHtml(alamatFinal)}</div>
         </div>
       </div>
 
@@ -1866,6 +1921,7 @@
     toggleClearBtn('inpKartuSantri', 'btnClearKartu');
     document.getElementById('kartuSuggestions').classList.add('hidden');
     kartuActiveIndex = -1;
+    renderKartuSyahriyah();
     muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
   }
 
@@ -2094,14 +2150,14 @@
     if (LEDGER_SHEETS.has(currentSheet)) {
       const map = deteksiKolomLedger(header);
       const cols = [
-        { key: 'no',     label: header[map.no]     || 'No',          cls: 'ctr', w: '7%'  },
-        { key: 'id',     label: header[map.id]     || 'NIM / Hari',  cls: 'ctr', w: '13%' },
-        { key: 'nama',   label: header[map.nama]   || 'Nama / Ket',  cls: '',    w: '32%' },
-        { key: 'masuk',  label: header[map.masuk]  || 'Masuk',       cls: 'num', w: '16%' },
-        { key: 'keluar', label: header[map.keluar] || 'Keluar',      cls: 'num', w: '16%' },
-        { key: 'saldo',  label: header[map.saldo]  || 'Saldo',       cls: 'num', w: '16%' }
+        { key: 'no',     label: header[map.no]     || 'No',          cls: 'ctr' },
+        { key: 'id',     label: header[map.id]     || 'NIM / Hari',  cls: 'ctr' },
+        { key: 'nama',   label: header[map.nama]   || 'Nama / Ket',  cls: 'col-ket' },
+        { key: 'masuk',  label: header[map.masuk]  || 'Masuk',       cls: 'num' },
+        { key: 'keluar', label: header[map.keluar] || 'Keluar',      cls: 'num' },
+        { key: 'saldo',  label: header[map.saldo]  || 'Saldo',       cls: 'num' }
       ];
-      let html = `<table class="data-tbl ledger-fit"><colgroup>${cols.map(c => `<col style="width:${c.w}">`).join('')}</colgroup><thead><tr>`;
+      let html = `<table class="data-tbl ledger-fit"><thead><tr>`;
       cols.forEach(c => { html += `<th class="${c.cls}">${escapeHtml(c.label)}</th>`; });
       html += '</tr></thead><tbody>';
 
@@ -2114,7 +2170,7 @@
           const val = r[idx] ?? '';
           const bg = normalisasiBgHex(bgRow[idx]);
           const styleAttr = bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : '';
-          html += `<td class="${c.cls}"${styleAttr}>${escapeHtml(val)}</td>`;
+          html += `<td class="${c.cls}"${styleAttr} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
         });
         html += '</tr>';
       }
