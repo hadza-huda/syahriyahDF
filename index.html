@@ -59,11 +59,11 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 8px 14px;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -71,40 +71,41 @@
     }
     header .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
     header img {
-      width: 30px; height: 30px; border-radius: 0; background: none; padding: 0; object-fit: contain;
+      width: 28px; height: 28px; border-radius: 0; background: none; padding: 0; object-fit: contain;
       filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
     }
-    header h1 { font-size: 14px; margin: 0; line-height: 1.15; }
-    header small { font-size: 10px; opacity: 0.9; }
+    header h1 { font-size: 13.5px; margin: 0; line-height: 1.15; }
+    header small { font-size: 9.5px; opacity: 0.92; }
     .net-pill {
-      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); white-space: nowrap;
     }
     .net-pill.offline { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
 
     .tabs {
       display: flex; overflow-x: auto; background: #fff; border-bottom: 1px solid var(--border);
-      padding: 4px 8px; gap: 5px; position: sticky; top: 46px; z-index: 40; -webkit-overflow-scrolling: touch;
+      padding: 4px 8px; gap: 5px; position: sticky; top: 44px; z-index: 40; -webkit-overflow-scrolling: touch;
     }
     .tab-btn {
       white-space: nowrap; border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 4px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    main { padding: 8px; max-width: 1240px; margin: 0 auto; }
+    main { padding: 6px; max-width: 1240px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px; }
 
-    /* ===== DASHBOARD MENU UTAMA: 1 LAYAR, TANPA SCROLL ===== */
+    /* ===== DASHBOARD MENU UTAMA: 1 LAYAR, TANPA SCROLL (SAMSUNG A24 FIT) ===== */
     #view-menu {
-      height: calc(100dvh - 92px);
+      height: calc(100dvh - 86px);
+      min-height: 520px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .islamic-menu-shell {
       flex: 1; min-height: 0;
-      display: flex; flex-direction: column; gap: 6px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px; padding: 7px;
       border-radius: 12px; border: 2px solid #d4af37;
       background:
         radial-gradient(circle at 50% 0%, rgba(255, 248, 220, 0.96), rgba(247, 241, 219, 0.98) 65%),
@@ -116,27 +117,22 @@
       flex-shrink: 0;
       border-radius: 10px; border: 2px solid #e0be52;
       background: linear-gradient(135deg, #064e2b 0%, #0d8a4b 55%, #156b43 100%);
-      padding: 8px 12px;
-      display: grid; grid-template-columns: 56px 1fr 56px;
+      padding: 7px 10px;
+      display: grid; grid-template-columns: 52px 1fr 52px;
       align-items: center; gap: 8px; color: #fff;
     }
     .islamic-hero-logo {
-      width: 54px; height: 54px;
+      width: 50px; height: 50px;
       border-radius: 0; background: none; padding: 0; border: none;
-      object-fit: contain; margin: 0 auto;
+      object-fit: contain; margin: 0 auto; display: block;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
-    }
-    .islamic-hero-badge-right {
-      width: 54px; height: 54px;
-      display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 26px;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
     }
     .islamic-hero-center { text-align: center; min-width: 0; }
     .islamic-hero-center h2 {
       margin: 0;
       font-family: 'CinzelDF', 'Cinzel', Georgia, serif;
-      font-size: clamp(11px, 1.9vw, 20px);
-      font-weight: 900; letter-spacing: 0.5px; line-height: 1.15;
+      font-size: clamp(13px, 2vw, 21px);
+      font-weight: 900; letter-spacing: 0.4px; line-height: 1.18;
       background: linear-gradient(180deg, #fffbe0 0%, #f5cf57 52%, #d49b1a 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
@@ -145,7 +141,7 @@
       margin-top: 4px; display: inline-block; padding: 2px 10px; border-radius: 999px;
       background: linear-gradient(180deg, #fce588 0%, #d4a62a 100%); color: #2b1d00;
       font-family: 'MontserratDF', 'Montserrat', sans-serif;
-      font-size: clamp(8px, 1.1vw, 11px); font-weight: 900; letter-spacing: 0.4px;
+      font-size: clamp(9px, 1.1vw, 11px); font-weight: 900; letter-spacing: 0.3px;
     }
 
     .islamic-grid {
@@ -157,46 +153,53 @@
     .islamic-panel {
       min-height: 0;
       background: rgba(255, 252, 240, 0.92); border: 1.5px solid #dfc062;
-      border-radius: 10px; padding: 6px;
-      display: flex; flex-direction: column; gap: 5px;
+      border-radius: 10px; padding: 5px;
+      display: flex; flex-direction: column; gap: 4px;
     }
     .islamic-panel-head {
       flex-shrink: 0;
       background: linear-gradient(180deg, #129452 0%, #075b32 100%); border: 1px solid #f0cf65;
-      border-radius: 999px; padding: 3px 8px;
-      display: flex; align-items: center; justify-content: center; gap: 5px;
+      border-radius: 999px; padding: 3px 7px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
       color: #fff3bd; font-family: 'MontserratDF', 'Montserrat', sans-serif;
-      font-weight: 900; font-size: 10px; letter-spacing: 0.4px; text-transform: uppercase;
+      font-weight: 900; font-size: 10.5px; letter-spacing: 0.35px; text-transform: uppercase;
     }
     .islamic-btn {
       flex: 1 1 0; min-height: 0; width: 100%;
-      display: flex; align-items: center; gap: 7px; padding: 4px 8px;
+      display: flex; align-items: center; gap: 6px; padding: 3px 7px;
       border-radius: 999px; border: 1.5px solid #e2be4f;
       background: linear-gradient(180deg, #c93b3b 0%, #9c1f22 55%, #751215 100%);
       color: #fff; font-family: 'MontserratDF', 'Montserrat', sans-serif;
-      font-size: clamp(9px, 1.3vw, 12px); font-weight: 800; letter-spacing: 0.3px;
+      font-size: clamp(10.5px, 1.35vw, 13px); font-weight: 800; letter-spacing: 0.25px;
       text-transform: uppercase; cursor: pointer; text-align: left;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .islamic-btn:hover { filter: brightness(1.08); }
     .islamic-btn:active { transform: translateY(1px); }
     .islamic-btn-ico {
-      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
       background: linear-gradient(180deg, #fff4c2 0%, #d4a62a 100%); color: #5d1214;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px;
     }
     .islamic-footer {
       flex-shrink: 0;
       display: flex; justify-content: space-between; gap: 6px;
-      padding: 5px 10px; border-radius: 8px;
+      padding: 4px 9px; border-radius: 8px;
       background: #075b32; color: #fef3c7;
       font-size: 9.5px; font-weight: 600; border: 1px solid #d4af37;
     }
     @media (max-width: 720px) {
-      .islamic-hero { grid-template-columns: 44px 1fr; padding: 6px 8px; }
-      .islamic-hero-logo { width: 44px; height: 44px; }
-      .islamic-hero-badge-right { display: none; }
-      .islamic-footer { flex-direction: column; gap: 2px; font-size: 8.5px; }
+      #view-menu { height: calc(100dvh - 84px); min-height: 0; }
+      .islamic-menu-shell { gap: 5px; padding: 6px; }
+      .islamic-hero { grid-template-columns: 38px 1fr 38px; gap: 5px; padding: 6px 7px; }
+      .islamic-hero-logo { width: 38px; height: 38px; }
+      .islamic-hero-center h2 { font-size: 12.5px; line-height: 1.16; }
+      .islamic-hero-sub { font-size: 8.5px; padding: 1.5px 7px; margin-top: 3px; }
+      .islamic-panel { padding: 4px; gap: 3.5px; }
+      .islamic-panel-head { font-size: 9.5px; padding: 2px 6px; }
+      .islamic-btn { font-size: 10.5px; padding: 2px 6px; gap: 5px; }
+      .islamic-btn-ico { width: 17px; height: 17px; font-size: 9px; }
+      .islamic-footer { flex-direction: row; justify-content: space-between; gap: 4px; font-size: 8px; padding: 3.5px 7px; }
     }
 
     /* ===== TOOLBAR & TABLE ===== */
@@ -251,25 +254,54 @@
     table.rekap-fit-tbl tbody tr.row-keluar td { background: #ff0000 !important; color: #000000; font-weight: 700; }
     table.rekap-fit-tbl tbody tr.row-keluar td.gap-before { border-left-color: #fff; }
 
-    /* ===== FORM KWITANSI & AUTO-FIT PREVIEW ===== */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    /* ===== FORM KWITANSI RINGKAS (SETENGAH LAYAR) & AUTO-FIT PREVIEW ===== */
+    #kw-form-card { padding: 8px 10px; margin-bottom: 8px; }
+    .kw-form-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .kw-form-top h3 { margin: 0; font-size: 12.5px; color: var(--primary); }
+    .form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px 6px; margin-bottom: 6px; }
+    .form-group.span-2 { grid-column: span 2; }
+    .form-group label { display: block; font-size: 9.5px; font-weight: 700; margin-bottom: 2px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #kw-form-card input[type="text"],
+    #kw-form-card input[type="number"],
+    #kw-form-card input[type="date"],
+    #kw-form-card select { padding: 4px 6px; font-size: 11px; border-radius: 5px; height: 28px; }
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 5px; }
+      .form-group.span-santri { grid-column: 1 / -1; }
+      .form-group.span-2 { grid-column: span 1; }
+    }
+
     .autocomplete-wrap { position: relative; }
-    .autocomplete-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; max-height: 220px; overflow-y: auto; background: #fff; border: 1px solid var(--primary); border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.14); }
-    .autocomplete-item { padding: 8px 10px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #eef2f7; display: flex; gap: 8px; align-items: baseline; }
+    .autocomplete-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid var(--primary); border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.14); }
+    .autocomplete-item { padding: 7px 9px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #eef2f7; display: flex; gap: 8px; align-items: baseline; }
     .autocomplete-item:last-child { border-bottom: none; }
     .autocomplete-item:hover, .autocomplete-item.active { background: var(--accent); }
     .autocomplete-nim { font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
     .autocomplete-no { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: auto; }
     .autocomplete-empty { padding: 8px 10px; font-size: 12px; color: var(--muted); }
 
-    .items-box { border: 1px solid #d1fae5; background: #f6fbf8; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
-    .items-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .item-row { display: grid; grid-template-columns: 1.3fr 1.5fr 0.8fr 0.8fr 0.8fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
-    @media (max-width: 720px) { .item-row { grid-template-columns: 1fr 1fr; } }
+    .items-box { border: 1px solid #d1fae5; background: #f6fbf8; border-radius: 7px; padding: 5px 7px; margin-bottom: 6px; }
+    .items-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .items-head strong { font-size: 10.5px; color: var(--primary); }
+    .item-row { display: grid; grid-template-columns: 1.05fr 1.35fr 0.65fr 0.65fr 0.65fr 28px; gap: 4px; align-items: center; margin-bottom: 4px; }
+    .item-row:last-child { margin-bottom: 0; }
+    .item-row .btn-sm { padding: 0; height: 28px; width: 28px; font-size: 11px; }
+    @media (max-width: 720px) {
+      .item-row { grid-template-columns: 0.95fr 1.25fr 0.58fr 0.58fr 0.58fr 26px; gap: 3px; }
+      .item-row .btn-sm { height: 28px; width: 26px; }
+    }
 
-    .kw-scroll { width: 100%; overflow: hidden; display: flex; justify-content: center; padding: 6px 0 10px; }
+    .kw-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+    .kw-actions .btn, .kw-actions .btn-outline { padding: 5px 8px; font-size: 10.5px; border-radius: 5px; }
+
+    .kw-scroll { width: 100%; overflow: hidden; display: flex; justify-content: center; padding: 2px 0 8px; }
     .kw-stage { position: relative; width: 100%; max-width: 780px; margin: 0 auto; }
+
+    /* Isolasi font latin kwitansi agar kembali seperti desain awal */
+    #kwitansi-preview,
+    #kwitansi-preview *:not(.kw-bismillah-txt) {
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
     #kwitansi-preview { display: flex; width: 780px; min-width: 780px; transform-origin: top left; border: 2px solid #0d8a4b; background: #fff; color: #000; }
     .kw-strip { width: 48px; background: #0d8a4b; color: #fff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
     .kw-strip span { display: inline-block; transform: rotate(-90deg); transform-origin: center center; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: 6px; line-height: 1; }
@@ -280,7 +312,7 @@
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
     .kw-title-box .badge-df { display: inline-block; background: #0d8a4b; color: #fff; font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; letter-spacing: 0.5px; }
     .kw-title-box p { margin: 0; font-size: 11px; color: #0d8a4b; font-style: italic; font-weight: 700; }
-    .kw-bismillah-txt { direction: rtl; text-align: center; color: #0d8a4b; font-family: 'KaligrafiDF', 'Amiri', serif; font-size: 26px; font-weight: 700; line-height: 1.45; padding-top: 2px; white-space: nowrap; user-select: none; }
+    .kw-bismillah-txt { direction: rtl; text-align: center; color: #0d8a4b; font-family: 'KaligrafiDF', 'Amiri', serif !important; font-size: 26px; font-weight: 700; line-height: 1.45; padding-top: 2px; white-space: nowrap; user-select: none; }
     .kw-header-right { text-align: right; white-space: nowrap; }
     .kw-tgl-row { font-size: 12px; font-weight: 700; color: #0d8a4b; margin-bottom: 6px; }
     .kw-tgl-row span.val { color: #000; margin-left: 10px; }
@@ -404,7 +436,7 @@
           <h2>FORM SYAHRIYAH SANTRI<br/>MA'HAD AL ISLAM DARUL FALAH</h2>
           <div class="islamic-hero-sub">PILANGBANGU, SEPAT, MASARAN, SRAGEN</div>
         </div>
-        <div class="islamic-hero-badge-right" aria-hidden="true">🕌</div>
+        <img class="islamic-hero-logo asset-logo" src="./logo.png" alt="Logo Darul Falah" />
       </div>
 
       <div class="islamic-grid">
@@ -437,8 +469,8 @@
       </div>
 
       <div class="islamic-footer">
-        <span>Petunjuk: Pilih menu sesuai kebutuhan. Mode offline aktif untuk cetak kwitansi.</span>
-        <span>Tahun Ajaran 2026–2027</span>
+        <span>Mode offline aktif untuk cetak kwitansi.</span>
+        <span>TA 2026–2027</span>
       </div>
     </div>
   </section>
@@ -446,18 +478,18 @@
   <!-- KWITANSI -->
   <section id="view-kwitansi" class="hidden">
     <div class="card" id="kw-form-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h3 style="margin:0; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran (1–5 Bulan Sekaligus)</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
+      <div class="kw-form-top">
+        <h3>Input Kwitansi (1–5 Bulan)</h3>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu</button>
       </div>
       <div class="form-grid">
-        <div class="form-group autocomplete-wrap" id="santriAutocompleteWrap">
-          <label>Cari Santri (NIM / Nama)</label>
-          <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau potongan nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete()" onkeydown="handleSantriKeydown(event)" />
+        <div class="form-group span-2 span-santri autocomplete-wrap" id="santriAutocompleteWrap">
+          <label>NIM / Nama Santri</label>
+          <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete()" onkeydown="handleSantriKeydown(event)" />
           <div id="santriSuggestions" class="autocomplete-list hidden" role="listbox"></div>
         </div>
         <div class="form-group">
-          <label>Jumlah Bulan Sekaligus</label>
+          <label>Jml Bulan</label>
           <select id="inpJumlahBulan" onchange="setJumlahBulan()">
             <option value="1" selected>1 Bulan</option>
             <option value="2">2 Bulan</option>
@@ -478,34 +510,33 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Tahun Hijriyah</label>
-          <input type="text" id="inpTahunH" value="1448 H" oninput="updatePreview()" />
-        </div>
-        <div class="form-group">
-          <label>Stempel Bendahara</label>
-          <select id="inpStempel" onchange="toggleStempel()">
-            <option value="on" selected>Tampilkan Stempel</option>
-            <option value="off">Sembunyikan Stempel</option>
-          </select>
+          <label>Tahun H / Stempel</label>
+          <div style="display:flex; gap:3px;">
+            <input type="text" id="inpTahunH" value="1448 H" style="width:52%;" oninput="updatePreview()" />
+            <select id="inpStempel" style="width:48%;" onchange="toggleStempel()">
+              <option value="on" selected>Cap</option>
+              <option value="off">Tanpa</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <div class="items-box">
         <div class="items-head">
-          <strong style="font-size:13px; color:var(--primary);">Rincian Per Bulan (nominal dalam ribuan)</strong>
-          <button class="btn btn-outline btn-sm" onclick="tambahBarisBulan()">+ Tambah Bulan</button>
+          <strong>Rincian Bulan (rb: K / I / T)</strong>
+          <button class="btn btn-outline btn-sm" onclick="tambahBarisBulan()">+ Bulan</button>
         </div>
         <div id="daftarItemBulan"></div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button class="btn" onclick="simpanKeSheet()">Simpan ke Sheet & Refresh</button>
-        <button class="btn btn-outline" id="btnSyncQueue" onclick="flushPendingQueue(true)">Sync Antrean (0)</button>
-        <button class="btn btn-outline" onclick="downloadGambarKwitansi()">Unduh Gambar Kwitansi (PNG)</button>
-        <button class="btn btn-outline" onclick="bagikanGambarWA()">Bagikan Gambar WA</button>
-        <button class="btn btn-outline" onclick="kirimWA()">Kirim Ringkasan WA</button>
+      <div class="kw-actions">
+        <button class="btn" onclick="simpanKeSheet()">Simpan Sheet</button>
+        <button class="btn btn-outline" id="btnSyncQueue" onclick="flushPendingQueue(true)">Sync (0)</button>
+        <button class="btn btn-outline" onclick="downloadGambarKwitansi()">PNG</button>
+        <button class="btn btn-outline" onclick="bagikanGambarWA()">WA Gambar</button>
+        <button class="btn btn-outline" onclick="kirimWA()">WA Teks</button>
       </div>
-      <div id="saveStatus" style="margin-top:8px; font-size:12px; color:var(--primary); font-weight:600;"></div>
+      <div id="saveStatus" style="margin-top:4px; font-size:10.5px; color:var(--primary); font-weight:600;"></div>
     </div>
 
     <div class="kw-scroll">
@@ -678,7 +709,7 @@
   function setPendingQueue(arr) {
     localStorage.setItem(QUEUE_CACHE_KEY, JSON.stringify(arr));
     const btn = document.getElementById('btnSyncQueue');
-    if (btn) btn.textContent = `Sync Antrean (${arr.length})`;
+    if (btn) btn.textContent = `Sync (${arr.length})`;
   }
 
   const BULAN_HIJRIYAH = [
@@ -876,14 +907,14 @@
         </select>
         <select onchange="applyPresetItem(${idx}, this.value)">
           <option value="" ${!it.preset ? 'selected' : ''}>Custom</option>
-          <option value="425" ${it.preset === '425' ? 'selected' : ''}>425 rb (285/90/50)</option>
-          <option value="450" ${it.preset === '450' ? 'selected' : ''}>450 rb (285/90/75)</option>
-          <option value="475" ${it.preset === '475' ? 'selected' : ''}>475 rb (285/90/100)</option>
-          <option value="525" ${it.preset === '525' ? 'selected' : ''}>525 rb (285/115/125)</option>
-          <option value="575" ${it.preset === '575' ? 'selected' : ''}>575 rb (285/140/150)</option>
-          <option value="625" ${it.preset === '625' ? 'selected' : ''}>625 rb (285/165/175)</option>
-          <option value="675" ${it.preset === '675' ? 'selected' : ''}>675 rb (285/190/200)</option>
-          <option value="725" ${it.preset === '725' ? 'selected' : ''}>725 rb (285/215/225)</option>
+          <option value="425" ${it.preset === '425' ? 'selected' : ''}>425 rb</option>
+          <option value="450" ${it.preset === '450' ? 'selected' : ''}>450 rb</option>
+          <option value="475" ${it.preset === '475' ? 'selected' : ''}>475 rb</option>
+          <option value="525" ${it.preset === '525' ? 'selected' : ''}>525 rb</option>
+          <option value="575" ${it.preset === '575' ? 'selected' : ''}>575 rb</option>
+          <option value="625" ${it.preset === '625' ? 'selected' : ''}>625 rb</option>
+          <option value="675" ${it.preset === '675' ? 'selected' : ''}>675 rb</option>
+          <option value="725" ${it.preset === '725' ? 'selected' : ''}>725 rb</option>
         </select>
         <input type="number" title="Konsumsi" value="${it.k}" oninput="itemsBulan[${idx}].k = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
         <input type="number" title="Infaq" value="${it.i}" oninput="itemsBulan[${idx}].i = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
