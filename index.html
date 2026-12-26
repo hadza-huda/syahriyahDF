@@ -606,6 +606,12 @@
       to { transform: translateX(130%); width: 55%; }
     }
 
+      #view-sheet .card.tf-clean-mode .toolbar-head,
+    #view-sheet .card.tf-clean-mode .toolbar-one-line,
+    #view-sheet .card.tf-clean-mode #ledgerSummaryBar {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1083,7 +1089,15 @@
     document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif);
   }
 
-  function openTab(name, btnEl) {
+    function syncTfBelumDiambilHeader(isTfTab) {
+    const card = document.querySelector('#view-sheet .card');
+    if (card) card.classList.toggle('tf-clean-mode', isTfTab);
+    if (currentSheet === 'DATA TF INFAQ KONSUMSI') { syncTfBelumDiambilHeader(true); return; }
+    const bar = document.getElementById('ledgerSummaryBar');
+    if (bar) bar.classList.toggle('hidden', isTfTab || !LEDGER_SHEETS.has(currentSheet));
+  }
+
+function openTab(name, btnEl) {
     ringkasModeAktif = false;
     document.getElementById('ringkasKonsumsiPanel')?.classList.add('hidden');
     document.getElementById('btnRingkasLedger')?.classList.remove('active');
@@ -1107,7 +1121,7 @@
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
       document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
-      document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
+      syncTfBelumDiambilHeader(name === 'DATA TF INFAQ KONSUMSI');
       sinkronkanVisibilitasKartu(name);
       if (name === KARTU_SHEET_NAME) {
         toggleClearBtn('inpKartuSantri', 'btnClearKartu');
@@ -1425,7 +1439,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const isRekap = name === 'REKAP BULANAN';
     const isKartu = name === KARTU_SHEET_NAME;
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
-    document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
+    syncTfBelumDiambilHeader(name === 'DATA TF INFAQ KONSUMSI');
     sinkronkanVisibilitasKartu(name);
 
     if (isKartu) { renderKartuSyahriyah(); muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah()); }
@@ -2360,8 +2374,8 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const safeRows = Array.isArray(rows) ? rows : [];
     const defaults = [
       { key: 'KONSUMSI', label: 'Konsumsi', startCol: 0 },
-      { key: 'INFAQ', label: 'Infaq', startCol: 5 },
-      { key: 'TABUNGAN', label: 'Tabungan', startCol: 11 }
+      { key: 'INFAQ', label: 'Infaq', startCol: 6 },
+      { key: 'TABUNGAN', label: 'Tabungan', startCol: 12 }
     ];
     const maxCols = safeRows.reduce((m, r) => Math.max(m, (r || []).length), 0);
     const detected = [];
@@ -2369,12 +2383,12 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       const row = safeRows[rIdx] || [];
       for (let c = 0; c < row.length; c++) {
         const cell = String(row[c] ?? '').toUpperCase().trim();
-        if (cell === 'KONSUMSI' && !detected.some(d => d.key === 'KONSUMSI')) {
-          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol: c });
-        } else if (cell === 'INFAQ' && !detected.some(d => d.key === 'INFAQ')) {
-          detected.push({ key: 'INFAQ', label: 'Infaq', startCol: c });
-        } else if (cell === 'TABUNGAN' && !detected.some(d => d.key === 'TABUNGAN')) {
-          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol: c });
+        if ((cell === 'KONSUMSI' || cell === 'TF KONSUMSI') && !detected.some(d => d.key === 'KONSUMSI')) {
+          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol: Math.max(0, c - 2) });
+        } else if ((cell === 'INFAQ' || cell === 'TF INFAQ') && !detected.some(d => d.key === 'INFAQ')) {
+          detected.push({ key: 'INFAQ', label: 'Infaq', startCol: Math.max(0, c - 2) });
+        } else if ((cell === 'TABUNGAN' || cell === 'TF TABUNGAN') && !detected.some(d => d.key === 'TABUNGAN')) {
+          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol: Math.max(0, c - 2) });
         }
       }
     }
@@ -2397,16 +2411,18 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
         const r = safeRows[i] || [];
         const noRaw = String(r[c] ?? '').trim();
         const tglRaw = String(r[c + 1] ?? '').trim();
-        const ketRaw = String(r[c + 2] ?? '').trim();
-        const nomRaw = r[c + 3];
+        const rekapRaw = String(r[c + 2] ?? '').trim();
+        const ketRaw = String(r[c + 3] ?? '').trim();
+        const nomRaw = r[c + 4];
 
+        const rekapUpper = rekapRaw.toUpperCase();
         const ketUpper = ketRaw.toUpperCase();
-        if (!ketRaw && !tglRaw) continue;
-        if (/^(KONSUMSI|INFAQ|TABUNGAN|NO|HARI|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketUpper)) continue;
-        if (/^TF$/i.test(noRaw) || /^TF$/i.test(ketUpper)) continue;
+        if (!rekapRaw && !ketRaw && !tglRaw) continue;
+        if (/^(KONSUMSI|INFAQ|TABUNGAN|TF KONSUMSI|TF INFAQ|TF TABUNGAN|NO|HARI|HARI \/ TGL|KETERANGAN|KET|NOMINAL|TOTAL|JUMLAH)$/i.test(rekapUpper) || /^(KET|KETERANGAN|NOMINAL)$/i.test(ketUpper)) continue;
+        if (/^TF$/i.test(noRaw) || /^TF$/i.test(rekapUpper)) continue;
 
-        const rekapMatch = ketUpper.match(/REKAP\s*0*(\d+)/i);
-        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : ketRaw;
+        const rekapMatch = rekapUpper.match(/REKAP\s*0*(\d+)/i);
+        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : (rekapRaw || '-');
         const nom = parseNominalTfSheet(nomRaw);
         const sudah = isStatusTfSudahDiambil(ketRaw);
         const belum = isStatusTfBelumDiambil(ketRaw);
@@ -2438,7 +2454,8 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
 
     const grandTotalBelum = sections.reduce((sum, s) => sum + s.totalBelum, 0);
     const grandCountBelum = sections.reduce((sum, s) => sum + s.countBelum, 0);
-    return { sections, grandTotalBelum, grandCountBelum };
+    const grandTotalSudah = sections.reduce((sum, s) => sum + s.totalSudah, 0);
+    return { sections, grandTotalBelum, grandCountBelum, grandTotalSudah };
   }
 
   let activeTfSubTab = 'KONSUMSI'; // 'KONSUMSI' | 'INFAQ' | 'TABUNGAN' | 'SEMUA'
@@ -2579,11 +2596,53 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
 
       const listSecs = activeSec ? [activeSec] : [kStats, iStats, tStats];
       const tfSubBar = `
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu</button>
           <button type="button" class="btn btn-sm ${activeTfSubTab === 'KONSUMSI' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('KONSUMSI')">TF KONSUMSI (${formatRupiahLedger(kStats.totalBelum)})</button>
           <button type="button" class="btn btn-sm ${activeTfSubTab === 'INFAQ' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('INFAQ')">TF INFAQ (${formatRupiahLedger(iStats.totalBelum)})</button>
           <button type="button" class="btn btn-sm ${activeTfSubTab === 'TABUNGAN' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('TABUNGAN')">TF TABUNGAN (${formatRupiahLedger(tStats.totalBelum)})</button>
           <button type="button" class="btn btn-sm ${activeTfSubTab === 'SEMUA' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('SEMUA')">SEMUA (${formatRupiahLedger(dataTf.grandTotalBelum)})</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="refreshTabAktif()">Refresh</button>
+        </div>
+        <div class="ringkas-tbl-wrap" style="margin-bottom:10px;">
+          <table class="ringkas-tbl">
+            <thead>
+              <tr>
+                <th>Kelompok</th>
+                <th class="num">Sudah Diambil (TF-SDH)</th>
+                <th class="num">Belum Diambil (TF)</th>
+                <th class="num">Jumlah Total TF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="lbl">TF KONSUMSI (A–E)</td>
+                <td class="num" style="color:#096939;font-weight:700;">${formatRupiahLedger(kStats.totalSudah)}</td>
+                <td class="num" style="color:#b91c1c;font-weight:700;">${formatRupiahLedger(kStats.totalBelum)}</td>
+                <td class="num">${formatRupiahLedger(kStats.totalSudah + kStats.totalBelum)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">TF INFAQ (G–K)</td>
+                <td class="num" style="color:#096939;font-weight:700;">${formatRupiahLedger(iStats.totalSudah)}</td>
+                <td class="num" style="color:#b91c1c;font-weight:700;">${formatRupiahLedger(iStats.totalBelum)}</td>
+                <td class="num">${formatRupiahLedger(iStats.totalSudah + iStats.totalBelum)}</td>
+              </tr>
+              <tr>
+                <td class="lbl">TF TABUNGAN (M–Q)</td>
+                <td class="num" style="color:#096939;font-weight:700;">${formatRupiahLedger(tStats.totalSudah)}</td>
+                <td class="num" style="color:#b91c1c;font-weight:700;">${formatRupiahLedger(tStats.totalBelum)}</td>
+                <td class="num">${formatRupiahLedger(tStats.totalSudah + tStats.totalBelum)}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td><strong>JUMLAH TF TOTAL</strong></td>
+                <td class="num" style="color:#096939;"><strong>${formatRupiahLedger(dataTf.grandTotalSudah)}</strong></td>
+                <td class="num" style="color:#b91c1c;"><strong>${formatRupiahLedger(dataTf.grandTotalBelum)}</strong></td>
+                <td class="num"><strong>${formatRupiahLedger(dataTf.grandTotalSudah + dataTf.grandTotalBelum)}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       `;
 
