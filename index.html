@@ -105,12 +105,12 @@
     }
     .islamic-menu-shell {
       flex: 1; min-height: 0;
-      display: flex; flex-direction: column; gap: 6px; padding: 7px;
-      border-radius: 12px; border: 2px solid #d4af37;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 248, 220, 0.96), rgba(247, 241, 219, 0.98) 65%),
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.06) 0 10px, transparent 10px 20px);
-      box-shadow: 0 8px 24px rgba(10, 61, 36, 0.14);
+      display: flex; flex-direction: column; gap: 8px; padding: 10px;
+      border-radius: 14px; border: 1.5px solid rgba(212, 175, 55, 0.72);
+      background: rgba(8, 46, 28, 0.24);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
       overflow: hidden;
     }
     .islamic-hero {
@@ -202,7 +202,47 @@
       .islamic-footer { flex-direction: row; justify-content: space-between; gap: 4px; font-size: 8px; padding: 3.5px 7px; }
     }
 
-    /* ===== TOOLBAR COMPACT (SATU BARIS MENU + CARI) ===== */
+    
+    .islamic-panel {
+      background: rgba(255, 255, 255, 0.34) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(212, 175, 55, 0.65) !important;
+      border-radius: 12px !important;
+      padding: 8px !important;
+    }
+    .islamic-panel-head {
+      justify-content: center !important;
+      text-align: center !important;
+      color: #fffbe6 !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      opacity: 1 !important;
+    }
+    .islamic-btn {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      gap: 6px !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #064e2b !important;
+      border: 1.5px solid #d4af37 !important;
+      font-weight: 700 !important;
+      opacity: 1 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+    .islamic-btn:hover {
+      background: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    .islamic-btn span,
+    .islamic-btn-ico,
+    .islamic-hero-logo,
+    .islamic-hero-center,
+    .islamic-footer {
+      opacity: 1 !important;
+    }
+/* ===== TOOLBAR COMPACT (SATU BARIS MENU + CARI) ===== */
     .toolbar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .toolbar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
     .toolbar-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -534,6 +574,7 @@
   <button class="tab-btn" data-tab="DATA TABUNGAN" onclick="openTab('DATA TABUNGAN', this)">REKAP TABUNGAN</button>
   <button class="tab-btn" data-tab="PEMBAYARAN BANGUNAN" onclick="openTab('PEMBAYARAN BANGUNAN', this)">REKAP BANGUNAN</button>
   <button class="tab-btn" data-tab="REKAP PENGEMBANGAN" onclick="openTab('REKAP PENGEMBANGAN', this)">REKAP PENGEMBANGAN</button>
+  <button class="tab-btn" data-tab="DATA TF INFAQ KONSUMSI" onclick="openTab('DATA TF INFAQ KONSUMSI', this)">TF BELUM DIAMBIL</button>
   <button class="tab-btn" data-tab="DATA CETAK KARTU SYAHRIYAH" onclick="openTab('DATA CETAK KARTU SYAHRIYAH', this)">DATA CETAK KARTU</button>
 </div>
 
@@ -570,6 +611,7 @@
           <button class="islamic-btn" onclick="openTab('REKAP BULANAN')"><span class="islamic-btn-ico">📅</span><span>REKAP BULANAN</span></button>
           <button class="islamic-btn" onclick="openTab('PEMBAYARAN BANGUNAN')"><span class="islamic-btn-ico">🏗️</span><span>REKAP BANGUNAN</span></button>
           <button class="islamic-btn" onclick="openTab('REKAP PENGEMBANGAN')"><span class="islamic-btn-ico">⚙️</span><span>REKAP PENGEMBANGAN</span></button>
+          <button class="islamic-btn" onclick="openTab('DATA TF INFAQ KONSUMSI')"><span class="islamic-btn-ico">💳</span><span>TF BELUM DIAMBIL</span></button>
         </div>
 
         <div class="islamic-panel">
@@ -811,7 +853,8 @@
     'PENGELUARAN KONSUMSI',
     'PENGELUARAN INFAQ',
     'DATA TABUNGAN',
-    'PEMBAYARAN BANGUNAN'
+    'PEMBAYARAN BANGUNAN',
+    'DATA TF INFAQ KONSUMSI'
   ]);
 
   const LEDGER_HAR_TGL_SHEETS = new Set([
@@ -2079,6 +2122,42 @@
     for (const grp of REKAP_GROUPS) { await cetakRekapPNG(grp, 'download'); await new Promise(r => setTimeout(r, 350)); }
   }
 
+  function renderTfBelumDiambilBanner(rows) {
+    const panel = document.getElementById('ringkasKonsumsiPanel');
+    if (!panel) return;
+    if (currentSheet !== 'DATA TF INFAQ KONSUMSI') {
+      if (!ringkasModeAktif) panel.classList.add('hidden');
+      return;
+    }
+    const list = (rows || []).slice(1).filter(r => r && r.some(c => String(c ?? '').trim() !== ''));
+    const stats = { KONSUMSI: 0, INFAQ: 0, TABUNGAN: 0, BELUM: 0, TOTAL: 0 };
+    list.forEach(r => {
+      const joined = r.map(c => String(c ?? '')).join(' ').toUpperCase();
+      const nums = r.map(c => parseNominalLedger(c)).filter(n => n > 0);
+      const nom = nums.length ? nums[nums.length - 1] : 0;
+      const belum = !/SUDAH\s*(DIAMBIL|CAIR|MASUK|REKAP)|\bOK\b|\bLUNAS\b/.test(joined);
+      if (belum) {
+        stats.BELUM += 1;
+        stats.TOTAL += nom;
+        if (/KONSUMSI/.test(joined)) stats.KONSUMSI += nom;
+        if (/INFAQ/.test(joined)) stats.INFAQ += nom;
+        if (/TABUNGAN/.test(joined)) stats.TABUNGAN += nom;
+      }
+    });
+    panel.classList.remove('hidden');
+    panel.innerHTML = `
+      <div class="ringkas-head">
+        <strong>Rekap Transferan Belum Diambil — DATA TF INFAQ KONSUMSI</strong>
+        <span style="font-size:11px;color:var(--muted);">${stats.BELUM} item terdeteksi</span>
+      </div>
+      <div class="ringkas-kpis">
+        <div class="ringkas-kpi"><div class="k-lbl">Konsumsi</div><div class="k-val">${formatRupiahLedger(stats.KONSUMSI)}</div></div>
+        <div class="ringkas-kpi"><div class="k-lbl">Infaq</div><div class="k-val">${formatRupiahLedger(stats.INFAQ)}</div></div>
+        <div class="ringkas-kpi"><div class="k-lbl">Tabungan</div><div class="k-val">${formatRupiahLedger(stats.TABUNGAN)}</div></div>
+      </div>
+    `;
+  }
+
   function renderTable(dataset) {
     const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
     const container = document.getElementById('tableContainer');
@@ -2197,6 +2276,7 @@
       html += '<tr>' + rows[i].map((c, ci) => { const bg = normalisasiBgHex(bgRow[ci]); return `<td${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''}>${escapeHtml(c || '')}</td>`; }).join('') + '</tr>';
     }
     container.innerHTML = html + '</tbody></table>';
+      renderTfBelumDiambilBanner(rows);
   }
 
   function filterTable() {
