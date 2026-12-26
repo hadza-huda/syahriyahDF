@@ -2259,38 +2259,208 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     renderLaporanKonsumsitab(currentRows);
   }
 
+  function parseNominalTfSheet(val) {
+    if (typeof val === 'number') {
+      if (!Number.isFinite(val) || val <= 0) return 0;
+      return val > 0 && val < 50000 ? Math.round(val * 1000) : Math.round(val);
+    }
+    const s = String(val ?? '').trim();
+    if (!s || s === '-') return 0;
+    const n = parseNominalLedger(s);
+    if (n <= 0) return 0;
+    const clean = s.replace(/[^0-9.,-]/g, '');
+    const hasSep = /[.,]/.test(clean);
+    if (!hasSep && n < 50000) return n * 1000;
+    return n;
+  }
+
+  function isStatusTfSudahDiambil(ket) {
+    const u = String(ket || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    if (!u) return false;
+    return /(?:TF\s*-?\s*SDH|TF\s+SUDAH|SDH|SUDAH|DIAMBIL|CAIR|LUNAS)/.test(u);
+  }
+
+  function isStatusTfBelumDiambil(ket) {
+    const u = String(ket || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    if (!u) return false;
+    if (isStatusTfSudahDiambil(u)) return false;
+    return /^TF\b/.test(u);
+  }
+
+  function deteksiBlokTfSections(rows) {
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const defaults = [
+      { key: 'KONSUMSI', label: 'Konsumsi', startCol: 0 },
+      { key: 'INFAQ', label: 'Infaq', startCol: 5 },
+      { key: 'TABUNGAN', label: 'Tabungan', startCol: 11 }
+    ];
+    const maxCols = safeRows.reduce((m, r) => Math.max(m, (r || []).length), 0);
+    const detected = [];
+    for (let rIdx = 0; rIdx < Math.min(safeRows.length, 6); rIdx++) {
+      const row = safeRows[rIdx] || [];
+      for (let c = 0; c < row.length; c++) {
+        const cell = String(row[c] ?? '').toUpperCase().trim();
+        if (cell === 'KONSUMSI' && !detected.some(d => d.key === 'KONSUMSI')) {
+          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol: c });
+        } else if (cell === 'INFAQ' && !detected.some(d => d.key === 'INFAQ')) {
+          detected.push({ key: 'INFAQ', label: 'Infaq', startCol: c });
+        } else if (cell === 'TABUNGAN' && !detected.some(d => d.key === 'TABUNGAN')) {
+          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol: c });
+        }
+      }
+    }
+    const blocks = detected.length >= 2 ? detected.sort((a, b) => a.startCol - b.startCol) : defaults;
+    return blocks.filter(b => b.startCol < maxCols || detected.length < 2);
+  }
+
+  function hitungTfBelumDiambil(rows) {
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const blocks = deteksiBlokTfSections(safeRows);
+
+    const sections = blocks.map(blk => {
+      const c = blk.startCol;
+      const items = [];
+      let totalBelum = 0;
+      let totalSudah = 0;
+      let countBelum = 0;
+
+      for (let i = 0; i < safeRows.length; i++) {
+        const r = safeRows[i] || [];
+        const noRaw = String(r[c] ?? '').trim();
+        const tglRaw = String(r[c + 1] ?? '').trim();
+        const ketRaw = String(r[c + 2] ?? '').trim();
+        const nomRaw = r[c + 3];
+
+        const ketUpper = ketRaw.toUpperCase();
+        if (!ketRaw && !tglRaw) continue;
+        if (/^(KONSUMSI|INFAQ|TABUNGAN|NO|HARI|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketUpper)) continue;
+        if (/^TF$/i.test(noRaw) || /^TF$/i.test(ketUpper)) continue;
+
+        const rekapMatch = ketUpper.match(/REKAP\s*0*(\d+)/i);
+        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : ketRaw;
+        const nom = parseNominalTfSheet(nomRaw);
+        const sudah = isStatusTfSudahDiambil(ketRaw);
+        const belum = isStatusTfBelumDiambil(ketRaw);
+
+        if (sudah) totalSudah += nom;
+        if (belum) {
+          totalBelum += nom;
+          countBelum += 1;
+          items.push({
+            rowIndex: i + 1,
+            no: noRaw || String(items.length + 1),
+            harTgl: formatHarTglSingkat(tglRaw) || tglRaw || '-',
+            rekap: rekapLabel,
+            status: ketRaw,
+            nominal: nom
+          });
+        }
+      }
+
+      return {
+        key: blk.key,
+        label: blk.label,
+        totalBelum,
+        totalSudah,
+        countBelum,
+        items
+      };
+    });
+
+    const grandTotalBelum = sections.reduce((sum, s) => sum + s.totalBelum, 0);
+    const grandCountBelum = sections.reduce((sum, s) => sum + s.countBelum, 0);
+    return { sections, grandTotalBelum, grandCountBelum };
+  }
+
   function renderTfBelumDiambilBanner(rows) {
     const panel = document.getElementById('ringkasKonsumsiPanel');
+    const tblWrap = document.getElementById('tableContainer');
     if (!panel) return;
     if (currentSheet !== 'DATA TF INFAQ KONSUMSI') {
       if (!ringkasModeAktif) panel.classList.add('hidden');
       return;
     }
-    const list = (rows || []).slice(1).filter(r => r && r.some(c => String(c ?? '').trim() !== ''));
-    const stats = { KONSUMSI: 0, INFAQ: 0, TABUNGAN: 0, BELUM: 0, TOTAL: 0 };
-    list.forEach(r => {
-      const joined = r.map(c => String(c ?? '')).join(' ').toUpperCase();
-      const nums = r.map(c => parseNominalLedger(c)).filter(n => n > 0);
-      const nom = nums.length ? nums[nums.length - 1] : 0;
-      const belum = !/SUDAH\s*(DIAMBIL|CAIR|MASUK|REKAP)|\bOK\b|\bLUNAS\b/.test(joined);
-      if (belum) {
-        stats.BELUM += 1;
-        stats.TOTAL += nom;
-        if (/KONSUMSI/.test(joined)) stats.KONSUMSI += nom;
-        if (/INFAQ/.test(joined)) stats.INFAQ += nom;
-        if (/TABUNGAN/.test(joined)) stats.TABUNGAN += nom;
-      }
-    });
+
+    const data = hitungTfBelumDiambil(rows);
+    const byKey = {};
+    data.sections.forEach(s => { byKey[s.key] = s; });
+    const kStats = byKey.KONSUMSI || { totalBelum: 0, countBelum: 0, items: [] };
+    const iStats = byKey.INFAQ || { totalBelum: 0, countBelum: 0, items: [] };
+    const tStats = byKey.TABUNGAN || { totalBelum: 0, countBelum: 0, items: [] };
+
+    const buildSectionTable = (sec) => {
+      const rowsHtml = sec.items.length
+        ? sec.items.map(it => `
+            <tr>
+              <td style="text-align:center;white-space:nowrap;">${escapeHtml(it.harTgl)}</td>
+              <td class="lbl">${escapeHtml(it.rekap)}</td>
+              <td style="text-align:center;font-size:10px;color:#92400e;font-weight:700;">${escapeHtml(it.status)}</td>
+              <td class="num">${formatRupiahLedger(it.nominal)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Tidak ada TF belum diambil</td></tr>`;
+
+      return `
+        <div class="ringkas-tbl-wrap">
+          <table class="ringkas-tbl">
+            <thead>
+              <tr>
+                <th colspan="4" style="background:#064e2b;color:#fffbe0;text-align:left;">
+                  ${escapeHtml(sec.label)} — Belum Diambil (${sec.countBelum} item)
+                </th>
+              </tr>
+              <tr>
+                <th style="width:78px;">Hari/Tgl</th>
+                <th>Rekap</th>
+                <th style="width:62px;">Status</th>
+                <th>Nominal</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">Total ${escapeHtml(sec.label)}</td>
+                <td class="num">${formatRupiahLedger(sec.totalBelum)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    };
+
+    if (tblWrap) tblWrap.classList.add('hidden');
     panel.classList.remove('hidden');
     panel.innerHTML = `
       <div class="ringkas-head">
-        <strong>Rekap Transferan Belum Diambil — DATA TF INFAQ KONSUMSI</strong>
-        <span style="font-size:11px;color:var(--muted);">${stats.BELUM} item terdeteksi</span>
+        <strong>TF Belum Diambil — Sumber: DATA TF INFAQ KONSUMSI</strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:11px;color:var(--muted);">${data.grandCountBelum} item belum diambil</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tableContainer')?.classList.toggle('hidden')">Lihat/Sembunyi Sheet Asli</button>
+        </div>
       </div>
       <div class="ringkas-kpis">
-        <div class="ringkas-kpi"><div class="k-lbl">Konsumsi</div><div class="k-val">${formatRupiahLedger(stats.KONSUMSI)}</div></div>
-        <div class="ringkas-kpi"><div class="k-lbl">Infaq</div><div class="k-val">${formatRupiahLedger(stats.INFAQ)}</div></div>
-        <div class="ringkas-kpi"><div class="k-lbl">Tabungan</div><div class="k-val">${formatRupiahLedger(stats.TABUNGAN)}</div></div>
+        <div class="ringkas-kpi">
+          <div class="k-lbl">TF Belum Diambil — Konsumsi</div>
+          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(kStats.totalBelum)}</div>
+          <div class="k-sub">${kStats.countBelum} rekap berstatus TF</div>
+        </div>
+        <div class="ringkas-kpi">
+          <div class="k-lbl">TF Belum Diambil — Infaq</div>
+          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(iStats.totalBelum)}</div>
+          <div class="k-sub">${iStats.countBelum} rekap berstatus TF</div>
+        </div>
+        <div class="ringkas-kpi">
+          <div class="k-lbl">TF Belum Diambil — Tabungan</div>
+          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(tStats.totalBelum)}</div>
+          <div class="k-sub">${tStats.countBelum} rekap berstatus TF</div>
+        </div>
+      </div>
+      <div class="ringkas-kpi" style="margin-bottom:8px;">
+        <div class="k-lbl">Total Keseluruhan TF Belum Diambil (Konsumsi + Infaq + Tabungan)</div>
+        <div class="k-val" style="color:var(--primary-dark);">${formatRupiahLedger(data.grandTotalBelum)}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;">
+        ${data.sections.map(buildSectionTable).join('')}
       </div>
     `;
   }
