@@ -2277,16 +2277,18 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
   function parseNominalTfSheet(val) {
     if (typeof val === 'number') {
       if (!Number.isFinite(val) || val <= 0) return 0;
-      return val > 0 && val < 50000 ? Math.round(val * 1000) : Math.round(val);
+      return val < 50000 ? Math.round(val * 1000) : Math.round(val);
     }
     const s = String(val ?? '').trim();
     if (!s || s === '-') return 0;
+    if (/juta/i.test(s)) {
+      const n = parseNominalLedger(s);
+      return n > 0 ? Math.round(n * 1000000) : 0;
+    }
     const n = parseNominalLedger(s);
     if (n <= 0) return 0;
-    const clean = s.replace(/[^0-9.,-]/g, '');
-    const hasSep = /[.,]/.test(clean);
-    if (!hasSep && n < 50000) return n * 1000;
-    return n;
+    // Di sheet TF Darul Falah, angka seperti "1.080", "3.030", "3.655" adalah satuan ribuan (rb)
+    return n < 50000 ? Math.round(n * 1000) : Math.round(n);
   }
 
   function isStatusTfSudahDiambil(ket) {
@@ -2311,21 +2313,42 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     ];
     const maxCols = safeRows.reduce((m, r) => Math.max(m, (r || []).length), 0);
     const detected = [];
+    const detectedOffsets = [];
     for (let rIdx = 0; rIdx < Math.min(safeRows.length, 6); rIdx++) {
       const row = safeRows[rIdx] || [];
       for (let c = 0; c < row.length; c++) {
-        const cell = String(row[c] ?? '').toUpperCase().trim();
-        if (cell === 'KONSUMSI' && !detected.some(d => d.key === 'KONSUMSI')) {
-          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol: c });
-        } else if (cell === 'INFAQ' && !detected.some(d => d.key === 'INFAQ')) {
-          detected.push({ key: 'INFAQ', label: 'Infaq', startCol: c });
-        } else if (cell === 'TABUNGAN' && !detected.some(d => d.key === 'TABUNGAN')) {
-          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol: c });
+        const cell = String(row[c] ?? '').toUpperCase().replace(/\s+/g, ' ').trim();
+        const isK = (cell === 'KONSUMSI' || cell === 'TF KONSUMSI');
+        const isI = (cell === 'INFAQ' || cell === 'TF INFAQ');
+        const isT = (cell === 'TABUNGAN' || cell === 'TF TABUNGAN');
+        if (isK && !detected.some(d => d.key === 'KONSUMSI')) {
+          const startCol = Math.max(0, c - 2);
+          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol });
+          detectedOffsets.push({ key: 'KONSUMSI', headerCol: c, startCol });
+        } else if (isI && !detected.some(d => d.key === 'INFAQ')) {
+          const startCol = Math.max(0, c - 2);
+          detected.push({ key: 'INFAQ', label: 'Infaq', startCol });
+          detectedOffsets.push({ key: 'INFAQ', headerCol: c, startCol });
+        } else if (isT && !detected.some(d => d.key === 'TABUNGAN')) {
+          const startCol = Math.max(0, c - 2);
+          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol });
+          detectedOffsets.push({ key: 'TABUNGAN', headerCol: c, startCol });
         }
       }
     }
-    const blocks = detected.length >= 2 ? detected.sort((a, b) => a.startCol - b.startCol) : defaults;
-    return blocks.filter(b => b.startCol < maxCols || detected.length < 2);
+    const blocks = detected.length >= 1 ? detected.sort((a, b) => a.startCol - b.startCol) : defaults;
+    return blocks.map(b => {
+      const hit = detectedOffsets.find(x => x.key === b.key);
+      // Jika header di kolom c adalah "TF KONSUMSI", maka kolom c adalah label/rekap, c+1 adalah KET, c+2 adalah NOMINAL
+      return {
+        ...b,
+        noCol: hit ? Math.max(0, hit.headerCol - 2) : b.startCol,
+        tglCol: hit ? Math.max(0, hit.headerCol - 1) : b.startCol + 1,
+        ketCol: hit ? hit.headerCol + 1 : b.startCol + 2,
+        nomCol: hit ? hit.headerCol + 2 : b.startCol + 3,
+        labelCol: hit ? hit.headerCol : b.startCol + 2
+      };
+    });
   }
 
   function hitungTfBelumDiambil(rows) {
@@ -2333,7 +2356,6 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const blocks = deteksiBlokTfSections(safeRows);
 
     const sections = blocks.map(blk => {
-      const c = blk.startCol;
       const items = [];
       let totalBelum = 0;
       let totalSudah = 0;
@@ -2341,18 +2363,20 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
 
       for (let i = 0; i < safeRows.length; i++) {
         const r = safeRows[i] || [];
-        const noRaw = String(r[c] ?? '').trim();
-        const tglRaw = String(r[c + 1] ?? '').trim();
-        const ketRaw = String(r[c + 2] ?? '').trim();
-        const nomRaw = r[c + 3];
+        const noRaw = String(r[blk.noCol] ?? '').trim();
+        const tglRaw = String(r[blk.tglCol] ?? '').trim();
+        const labelRaw = String(r[blk.labelCol] ?? '').trim();
+        const ketRaw = String(r[blk.ketCol] ?? '').trim();
+        const nomRaw = r[blk.nomCol];
 
+        const labelUpper = labelRaw.toUpperCase();
         const ketUpper = ketRaw.toUpperCase();
-        if (!ketRaw && !tglRaw) continue;
-        if (/^(KONSUMSI|INFAQ|TABUNGAN|NO|HARI|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketUpper)) continue;
-        if (/^TF$/i.test(noRaw) || /^TF$/i.test(ketUpper)) continue;
+        if (!labelRaw && !ketRaw) continue;
+        if (/^(TF\s*)?(KONSUMSI|INFAQ|TABUNGAN)$/i.test(labelUpper)) continue;
+        if (/^(NO|HARI\s*\/\s*TGL|KET|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketUpper)) continue;
 
-        const rekapMatch = ketUpper.match(/REKAP\s*0*(\d+)/i);
-        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : ketRaw;
+        const rekapMatch = labelUpper.match(/REKAP\s*0*(\d+)/i);
+        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : (labelRaw || ketRaw);
         const nom = parseNominalTfSheet(nomRaw);
         const sudah = isStatusTfSudahDiambil(ketRaw);
         const belum = isStatusTfBelumDiambil(ketRaw);
