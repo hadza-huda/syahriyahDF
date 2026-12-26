@@ -2808,13 +2808,13 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     container.innerHTML = html + '</tbody></table>';
       renderTfBelumDiambilBanner(rows);
     renderLaporanKonsumsitab(rows);
-      } catch (err) {
       console.error('renderTable error:', err);
       container.innerHTML = `<div class="loading" style="color:#b91c1c;">Error render tabel (${escapeHtml(currentSheet)}): ${escapeHtml(err.message || err)}</div>`;
     }
   }
 
-  function filterTable() {
+  
+function filterTable() {
     if (!currentRows.length) return renderTable({ rows: [], bg: [], hasPeng: false });
     const q = document.getElementById('sheetSearch').value.toLowerCase();
     let baseRows = currentRows, baseBg = currentBgColors;
