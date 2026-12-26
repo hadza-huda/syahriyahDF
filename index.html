@@ -368,16 +368,32 @@
     .kw-sign-space { height: 22px; }
     .kw-sign-name { color: #000; font-weight: 500; font-size: 11px; position: relative; z-index: 3; }
 
-    /* ===== KARTU SYAHRIYAH BULANAN (PERSIS CONTOH) ===== */
+    /* ===== KARTU SYAHRIYAH BULANAN (PERSIS CONTOH & ANTI-TERPOTONG) ===== */
     .kartu-toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
       background: #f6fbf8; border: 1px solid #d1fae5; border-radius: 8px;
       padding: 10px; margin-bottom: 12px;
     }
-    .kartu-scroll { overflow-x: auto; padding-bottom: 8px; }
+    .kartu-scroll {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 12px;
+    }
+    .kartu-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
     .kartu-sheet {
-      width: 720px; min-width: 720px; margin: 0 auto;
-      background: #fff; padding: 18px 22px 16px; color: #000;
+      width: 720px;
+      min-width: 720px;
+      transform-origin: top left;
+      background: #fff;
+      padding: 18px 22px 16px;
+      color: #000;
       border: 1px solid #e5e7eb;
       font-family: Arial, 'Segoe UI', sans-serif;
     }
@@ -409,10 +425,11 @@
     table.kartu-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 10px; }
     table.kartu-tbl th, table.kartu-tbl td { border: 1.2px solid #000; padding: 4px 7px; height: 26px; }
     table.kartu-tbl th { font-weight: 500; text-align: center; background: #fff; font-size: 13.5px; }
-    table.kartu-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
-    table.kartu-tbl td.ctr { text-align: center; font-size: 12.5px; }
+    table.kartu-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+    table.kartu-tbl td.ctr { text-align: center; font-size: 12px; }
     table.kartu-tbl td.infaq-lbl { text-align: center; font-size: 13px; letter-spacing: 0.2px; }
     table.kartu-tbl td.ttd-cell { text-align: left; font-size: 11px; vertical-align: middle; padding-left: 6px; }
+    table.kartu-tbl tr.paid-row td { background: #f2fbf6; }
 
     .kartu-perhatian { font-size: 14px; line-height: 1.45; margin-top: 6px; }
     .kartu-perhatian-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
@@ -422,7 +439,8 @@
     @media print {
       header, .tabs, .toolbar, #rekapBulananBar, .kartu-toolbar, #kartuStatus, .table-wrap { display: none !important; }
       body, main, .card { background: #fff !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-      .kartu-sheet { border: none !important; width: 100% !important; min-width: 0 !important; }
+      .kartu-stage { height: auto !important; max-width: none !important; }
+      .kartu-sheet { transform: none !important; border: none !important; width: 100% !important; min-width: 0 !important; }
     }
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
@@ -676,7 +694,7 @@
             <option value="120000" selected>Auto: 2 mnt</option>
             <option value="300000">Auto: 5 mnt</option>
           </select>
-          <button class="btn btn-outline" onclick="loadSheet(currentSheet)">Refresh</button>
+          <button class="btn btn-outline" onclick="refreshTabAktif()">Refresh</button>
         </div>
       </div>
 
@@ -704,7 +722,7 @@
 
       <div id="kartuSyahriyahBar" class="hidden">
         <div class="kartu-toolbar">
-          <div class="autocomplete-wrap" id="kartuAutocompleteWrap" style="flex:1; min-width:240px;">
+          <div class="autocomplete-wrap" id="kartuAutocompleteWrap" style="flex:1; min-width:220px;">
             <input
               type="text"
               id="inpKartuSantri"
@@ -723,7 +741,9 @@
         </div>
 
         <div class="kartu-scroll">
-          <div id="kartuSyahriyahPreview" class="kartu-sheet"></div>
+          <div class="kartu-stage" id="kartuSyahriyahStage">
+            <div id="kartuSyahriyahPreview" class="kartu-sheet"></div>
+          </div>
         </div>
         <div id="kartuStatus" style="margin:6px 0 10px; font-size:12px; color:var(--primary); font-weight:600;"></div>
       </div>
@@ -740,6 +760,7 @@
   const SANTRI_CACHE_KEY = 'df_santri_cache_v1';
   const QUEUE_CACHE_KEY = 'df_pending_queue_v1';
   const KARTU_SHEET_NAME = 'DATA CETAK KARTU SYAHRIYAH';
+  const KARTU_BASE_WIDTH = 720;
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
@@ -822,6 +843,9 @@
   let currentSheet = '';
   let currentRows = [];
   let rekapBulananCache = [];
+  let dataRekapCache = [];
+  let dataBukuCache = [];
+  let rekapPengembanganCache = [];
   let kartuMatchesCurrent = [];
   let kartuSantriAktif = null;
   let tampilkanTabelRawKartu = false;
@@ -872,11 +896,19 @@
       document.getElementById('tableContainer').classList.toggle('hidden', isKartu && !tampilkanTabelRawKartu);
       if (isKartu) {
         renderKartuSyahriyah();
+        sesuaikanSkalaKartu();
       }
       loadSheet(name);
       startAutoRefresh();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function refreshTabAktif() {
+    if (currentSheet === KARTU_SHEET_NAME) {
+      muatSumberKartuLengkap(true).then(() => renderKartuSyahriyah());
+    }
+    loadSheet(currentSheet);
   }
 
   function setJumlahBulan() {
@@ -1278,6 +1310,23 @@
     }
   });
 
+  function fetchSheetSekali(sheetName) {
+    if (!navigator.onLine) return Promise.resolve([]);
+    return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`)
+      .then(r => r.json())
+      .then(res => (res.status === 'ok' && Array.isArray(res.rows)) ? res.rows : [])
+      .catch(() => []);
+  }
+
+  async function muatSumberKartuLengkap(force = false) {
+    const tasks = [];
+    if (force || !rekapBulananCache.length) tasks.push(fetchSheetSekali('REKAP BULANAN').then(r => { if (r.length) rekapBulananCache = r; }));
+    if (force || !dataRekapCache.length) tasks.push(fetchSheetSekali('DATA REKAP').then(r => { if (r.length) dataRekapCache = r; }));
+    if (force || !dataBukuCache.length) tasks.push(fetchSheetSekali('Sheet4').then(r => { if (r.length) dataBukuCache = r; }));
+    if (force || !rekapPengembanganCache.length) tasks.push(fetchSheetSekali('REKAP PENGEMBANGAN').then(r => { if (r.length) rekapPengembanganCache = r; }));
+    await Promise.all(tasks);
+  }
+
   function loadSheet(name, isSilent = false) {
     currentSheet = name;
     document.getElementById('sheetTitle').textContent = name;
@@ -1289,7 +1338,7 @@
 
     if (isKartu) {
       renderKartuSyahriyah();
-      fetchRekapBulananSekali().then(() => renderKartuSyahriyah());
+      muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
     }
 
     const container = document.getElementById('tableContainer');
@@ -1308,6 +1357,10 @@
         if (res.status !== 'ok') throw new Error(res.message);
         currentRows = res.rows || [];
         if (isRekap) rekapBulananCache = currentRows;
+        if (name === 'DATA REKAP') dataRekapCache = currentRows;
+        if (name === 'Sheet4') dataBukuCache = currentRows;
+        if (name === 'REKAP PENGEMBANGAN') rekapPengembanganCache = currentRows;
+
         if (isKartu) {
           if (!daftarSantriCache.length && currentRows.length > 1) {
             daftarSantriCache = currentRows.slice(1)
@@ -1319,7 +1372,7 @@
             const inp = document.getElementById('inpKartuSantri');
             if (inp && !inp.value) inp.value = `${kartuSantriAktif.nim} - ${kartuSantriAktif.nama}`;
           }
-          fetchRekapBulananSekali().then(() => renderKartuSyahriyah());
+          muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
         }
         filterTable();
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
@@ -1331,18 +1384,78 @@
       });
   }
 
-  /* ===== KARTU SYAHRIYAH BULANAN ===== */
-  function fetchRekapBulananSekali() {
-    if (rekapBulananCache.length || !navigator.onLine) return Promise.resolve(rekapBulananCache);
-    return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('REKAP BULANAN')}&_t=${Date.now()}`)
-      .then(r => r.json())
-      .then(res => {
-        if (res.status === 'ok' && Array.isArray(res.rows)) {
-          rekapBulananCache = res.rows;
-        }
-        return rekapBulananCache;
-      })
-      .catch(() => rekapBulananCache);
+  /* ===== KARTU SYAHRIYAH BULANAN + SINKRON DATA REKAP / DATA BUKU ===== */
+  function normalisasiBulanKey(text) {
+    const t = String(text ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    for (const bm of BULAN_KARTU_MAP) {
+      if (t.includes(bm.label.toUpperCase().replace(/[^A-Z0-9]/g, ''))) return bm.label;
+      if (bm.keys.some(k => t.includes(k.replace(/[^A-Z0-9]/g, '')))) return bm.label;
+    }
+    return '';
+  }
+
+  function parseAngkaKartu(raw) {
+    if (raw === null || raw === undefined || raw === '') return 0;
+    const cleaned = String(raw).replace(/[^\d.-]/g, '');
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function keRupiahKartu(val) {
+    if (!val || val <= 0) return 0;
+    return val < 1000 ? Math.round(val * 1000) : Math.round(val);
+  }
+
+  function ekstrakRincianDariRows(rows, nim, nama) {
+    const acc = { months: {}, pengembangan: 0 };
+    BULAN_KARTU_MAP.forEach(bm => {
+      acc.months[bm.label] = { k: 0, i: 0, t: 0, jumlah: 0 };
+    });
+
+    if (!rows || rows.length < 2) return acc;
+    const header = rows[0].map(h => String(h ?? '').trim().toLowerCase());
+    const idxNim = header.findIndex(h => h === 'nim' || h.includes('nis'));
+    const idxNama = header.findIndex(h => h.includes('nama'));
+    const idxBulan = header.findIndex(h => h.includes('bulan'));
+    const idxK = header.findIndex(h => h.includes('konsumsi'));
+    const idxI = header.findIndex(h => h.includes('infaq') && !h.includes('pengembangan') && !h.includes('pembangunan'));
+    const idxT = header.findIndex(h => h.includes('tabungan'));
+    const idxPeng = header.findIndex(h => h.includes('pengembangan'));
+    const idxTotal = header.findIndex(h => h === 'total' || h.includes('jumlah'));
+
+    const nimNorm = String(nim ?? '').trim().toUpperCase();
+    const namaNorm = String(nama ?? '').trim().toUpperCase();
+
+    rows.slice(1).forEach(r => {
+      const rNim = String(r[idxNim >= 0 ? idxNim : 3] ?? '').trim().toUpperCase();
+      const rNama = String(r[idxNama >= 0 ? idxNama : 2] ?? '').trim().toUpperCase();
+      const matchSantri = (nimNorm && rNim === nimNorm) || (!nimNorm && namaNorm && rNama.includes(namaNorm));
+      if (!matchSantri) return;
+
+      const pengVal = idxPeng >= 0 ? parseAngkaKartu(r[idxPeng]) : 0;
+      if (pengVal > 0) acc.pengembangan += keRupiahKartu(pengVal);
+
+      const bulanRaw = idxBulan >= 0 ? r[idxBulan] : '';
+      const bulanParts = String(bulanRaw ?? '').split(/\+|,|;/);
+      const kVal = idxK >= 0 ? parseAngkaKartu(r[idxK]) : 0;
+      const iVal = idxI >= 0 ? parseAngkaKartu(r[idxI]) : 0;
+      const tVal = idxT >= 0 ? parseAngkaKartu(r[idxT]) : 0;
+      const totVal = idxTotal >= 0 ? parseAngkaKartu(r[idxTotal]) : (kVal + iVal + tVal);
+
+      const matchedLabels = bulanParts.map(normalisasiBulanKey).filter(Boolean);
+      const pembagi = matchedLabels.length || 1;
+
+      matchedLabels.forEach(lbl => {
+        const m = acc.months[lbl];
+        m.k += keRupiahKartu(kVal / pembagi);
+        m.i += keRupiahKartu(iVal / pembagi);
+        m.t += keRupiahKartu(tVal / pembagi);
+        const rowSum = (kVal + iVal + tVal) > 0 ? (kVal + iVal + tVal) : totVal;
+        m.jumlah += keRupiahKartu(rowSum / pembagi);
+      });
+    });
+
+    return acc;
   }
 
   function cariBarisRekapSantri(nim, nama) {
@@ -1367,35 +1480,71 @@
     return { no: row[0] ?? '', nim: row[1] ?? nim, nama: row[2] ?? nama, byMonth };
   }
 
+  function sesuaikanSkalaKartu() {
+    const stage = document.getElementById('kartuSyahriyahStage');
+    const sheet = document.getElementById('kartuSyahriyahPreview');
+    if (!stage || !sheet) return;
+
+    const tersedia = stage.clientWidth || (window.innerWidth - 24);
+    const scale = Math.min(1, tersedia / KARTU_BASE_WIDTH);
+
+    sheet.style.transform = `scale(${scale})`;
+    stage.style.height = `${Math.ceil(sheet.offsetHeight * scale)}px`;
+  }
+
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('kartuSyahriyahBar')?.classList.contains('hidden')) {
+      sesuaikanSkalaKartu();
+    }
+  });
+
   function renderKartuSyahriyah() {
     const box = document.getElementById('kartuSyahriyahPreview');
     const statusEl = document.getElementById('kartuStatus');
     if (!box) return;
     const ta = escapeHtml(document.getElementById('inpKartuTA')?.value || 'TH 1447/1448');
     const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '1 ALY', alamat: 'Pilangbangu, Sepat, Masaran, Sragen' };
+
     const rekap = cariBarisRekapSantri(s.nim, s.nama);
+    const dariDataRekap = ekstrakRincianDariRows(dataRekapCache, s.nim, s.nama);
+    const dariDataBuku = ekstrakRincianDariRows(dataBukuCache, s.nim, s.nama);
+    const dariPeng = ekstrakRincianDariRows(rekapPengembanganCache, s.nim, s.nama);
+
+    const totalPengembangan = dariDataRekap.pengembangan || dariDataBuku.pengembangan || dariPeng.pengembangan || 0;
 
     const kelasTxt = escapeHtml(s.kelas || '1 ALY');
     const alamatTxt = escapeHtml(s.alamat || 'Pilangbangu, Sepat, Masaran, Sragen');
 
     if (statusEl) {
-      statusEl.textContent = rekap
-        ? `Data tersinkron dari REKAP BULANAN untuk ${rekap.nama} (${rekap.nim}).`
-        : 'Menampilkan preview kartu (pilih santri atau buka REKAP BULANAN untuk mencocokkan nilai).';
+      const sumber = [];
+      if (dataRekapCache.length) sumber.push('DATA REKAP');
+      if (dataBukuCache.length) sumber.push('DATA BUKU');
+      if (rekapBulananCache.length) sumber.push('REKAP BULANAN');
+      statusEl.textContent = sumber.length
+        ? `Tersinkron dari ${sumber.join(', ')} untuk ${rekap?.nama || s.nama} (${rekap?.nim || s.nim}).`
+        : 'Menampilkan preview kartu (memuat data pembayaran...).';
     }
 
+    const fmt = (n) => (n && n > 0) ? n.toLocaleString('id-ID') : '';
+
     const rowsHtml = BULAN_KARTU_MAP.map(bm => {
-      const rawVal = rekap ? rekap.byMonth[bm.label] : '';
-      const numVal = Number(String(rawVal ?? '').replace(/[^\d.-]/g, ''));
-      const hasNum = Number.isFinite(numVal) && numVal > 0;
-      const jumlahText = hasNum ? numVal.toLocaleString('id-ID') : (rawVal ? escapeHtml(rawVal) : '');
+      const dr = dariDataRekap.months[bm.label];
+      const db = dariDataBuku.months[bm.label];
+      const k = dr.k || db.k || 0;
+      const i = dr.i || db.i || 0;
+      const t = dr.t || db.t || 0;
+      const fallbackRaw = rekap ? rekap.byMonth[bm.label] : '';
+      const fallbackNum = keRupiahKartu(parseAngkaKartu(fallbackRaw));
+      const jumlah = dr.jumlah || db.jumlah || (k + i + t) || fallbackNum || 0;
+      const paidClass = (jumlah > 0) ? ' class="paid-row"' : '';
+
       return `
-        <tr>
+        <tr${paidClass}>
           <td>${escapeHtml(bm.label)}</td>
-          <td class="num"></td>
-          <td class="num"></td>
-          <td class="num"></td>
-          <td class="num">${jumlahText}</td>
+          <td class="num">${fmt(k)}</td>
+          <td class="num">${fmt(i)}</td>
+          <td class="num">${fmt(t)}</td>
+          <td class="num">${fmt(jumlah)}</td>
           <td class="ctr"></td>
           <td class="ctr"></td>
         </tr>`;
@@ -1445,7 +1594,7 @@
           ${rowsHtml}
           <tr>
             <td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td>
-            <td></td>
+            <td class="num">${fmt(totalPengembangan)}</td>
             <td class="ttd-cell">TTD</td>
             <td></td>
             <td class="ttd-cell">TTD</td>
@@ -1471,6 +1620,7 @@
       </div>
     `;
     pasangFallbackGambar('#kartuSyahriyahPreview .asset-logo', LOGO_SOURCES);
+    sesuaikanSkalaKartu();
   }
 
   function bukaSaranKartu() {
@@ -1497,7 +1647,7 @@
     kartuSantriAktif = s;
     document.getElementById('inpKartuSantri').value = `${s.nim} - ${s.nama}`;
     document.getElementById('kartuSuggestions').classList.add('hidden');
-    fetchRekapBulananSekali().then(() => renderKartuSyahriyah());
+    muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
   }
 
   function toggleRawKartuTable() {
@@ -1506,9 +1656,33 @@
     document.getElementById('btnToggleRawKartu').textContent = tampilkanTabelRawKartu ? 'Sembunyikan Tabel' : 'Lihat Tabel Sheet';
   }
 
-  async function downloadGambarKartu() {
+  async function tangkapCanvasKartu() {
+    const sheet = document.getElementById('kartuSyahriyahPreview');
+    const stage = document.getElementById('kartuSyahriyahStage');
+    const prevTransform = sheet.style.transform;
+    const prevHeight = stage.style.height;
+
     await tungguGambarSiap('#kartuSyahriyahPreview');
-    const canvas = await html2canvas(document.getElementById('kartuSyahriyahPreview'), { scale: 2, useCORS: true, backgroundColor: '#fff' });
+    sheet.style.transform = 'none';
+    stage.style.height = `${sheet.offsetHeight}px`;
+
+    try {
+      return await html2canvas(sheet, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        width: sheet.offsetWidth,
+        height: sheet.offsetHeight
+      });
+    } finally {
+      sheet.style.transform = prevTransform;
+      stage.style.height = prevHeight;
+      sesuaikanSkalaKartu();
+    }
+  }
+
+  async function downloadGambarKartu() {
+    const canvas = await tangkapCanvasKartu();
     const a = document.createElement('a');
     a.download = `Kartu_Syahriyah_${(kartuSantriAktif?.nim || 'santri')}.png`;
     a.href = canvas.toDataURL('image/png');
@@ -1516,8 +1690,7 @@
   }
 
   async function bagikanGambarKartuWA() {
-    await tungguGambarSiap('#kartuSyahriyahPreview');
-    const canvas = await html2canvas(document.getElementById('kartuSyahriyahPreview'), { scale: 2, useCORS: true, backgroundColor: '#fff' });
+    const canvas = await tangkapCanvasKartu();
     const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
     const file = new File([blob], `Kartu_Syahriyah_${(kartuSantriAktif?.nim || 'santri')}.png`, { type: 'image/png' });
     if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
