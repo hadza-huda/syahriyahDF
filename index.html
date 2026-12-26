@@ -1250,10 +1250,24 @@
     }
   }
 
+  function bersihkanSegmenNamaFile(str) {
+    return String(str || '')
+      .replace(/[\/:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function namaFileKwitansi() {
-    const nim = (document.getElementById('pvNim').textContent || 'kwitansi').trim().replace(/\s+/g, '_');
-    const tgl = (document.getElementById('pvTgl').textContent || '').trim().replace(/\s+/g, '_');
-    return `Kwitansi_${nim}_${tgl}.png`;
+    const nama = bersihkanSegmenNamaFile(document.getElementById('pvNama')?.textContent || 'Santri');
+    const tahunH = bersihkanSegmenNamaFile((document.getElementById('inpTahunH')?.value || '1448 H').toUpperCase());
+    const bulanList = (itemsBulan || [])
+      .map(it => bersihkanSegmenNamaFile(getItemBulanLabel(it)))
+      .filter(Boolean);
+    const bulanStr = bulanList.length ? bulanList.join(' + ') : 'Syahriyah';
+    const tglBayar = bersihkanSegmenNamaFile(document.getElementById('pvTgl')?.textContent || '');
+    const metode = bersihkanSegmenNamaFile((document.getElementById('inpMetode')?.value || '').toUpperCase());
+    const tglMetode = metode ? `${tglBayar} (${metode})` : tglBayar;
+    return `${nama} - ${bulanStr} ${tahunH} - ${tglMetode}.png`;
   }
 
   async function downloadGambarKwitansi() {
