@@ -43,7 +43,7 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 10px 16px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -53,98 +53,100 @@
       z-index: 50;
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    header .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    header img { width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
-    header h1 { font-size: 16px; margin: 0; line-height: 1.2; }
-    header small { font-size: 11px; opacity: 0.9; }
+    header .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    header img { width: 30px; height: 30px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
+    header h1 { font-size: 14px; margin: 0; line-height: 1.15; }
+    header small { font-size: 10px; opacity: 0.9; }
     .net-pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
       background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); white-space: nowrap;
     }
     .net-pill.offline { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
 
     .tabs {
       display: flex; overflow-x: auto; background: #fff; border-bottom: 1px solid var(--border);
-      padding: 6px 8px; gap: 6px; position: sticky; top: 54px; z-index: 40; -webkit-overflow-scrolling: touch;
+      padding: 4px 8px; gap: 5px; position: sticky; top: 46px; z-index: 40; -webkit-overflow-scrolling: touch;
     }
     .tab-btn {
       white-space: nowrap; border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    main { padding: 12px; max-width: 1160px; margin: 0 auto; }
+    main { padding: 8px; max-width: 1160px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px; }
 
-    /* ===== DASHBOARD MENU UTAMA (STYLE EXCEL/SHEET) ===== */
+    /* ===== DASHBOARD MENU UTAMA (1 LAYAR PAS HP & DESKTOP) ===== */
+    #view-menu {
+      height: calc(100dvh - 96px);
+      display: flex;
+      flex-direction: column;
+    }
     .dash-frame {
+      flex: 1;
+      display: flex;
       background: #e66100;
-      padding: 12px;
+      padding: 7px;
       border-radius: 6px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+      overflow: hidden;
     }
     .dash-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
       background: #92d050;
-      padding: 10px 12px 14px;
+      padding: 7px 8px;
       border: 2px solid #c95400;
+      overflow: hidden;
     }
     .dash-banner {
       background: #ffff00;
       display: grid;
       grid-template-columns: auto 1fr auto;
       align-items: center;
-      gap: 12px;
-      padding: 8px 16px;
-      margin-bottom: 14px;
+      gap: 8px;
+      padding: 6px 12px;
       border-radius: 2px;
+      flex-shrink: 0;
     }
-    .dash-banner img.dash-logo {
-      width: 68px; height: 68px; object-fit: contain;
-    }
-    .dash-banner-title { text-align: center; }
+    .dash-banner img.dash-logo { width: 48px; height: 48px; object-fit: contain; }
+    .dash-banner-title { text-align: center; min-width: 0; }
     .dash-banner-title h2 {
-      margin: 0; font-size: 20px; font-weight: 800; color: #000; font-family: Georgia, 'Times New Roman', serif;
-      letter-spacing: 0.4px;
+      margin: 0; font-size: 16px; font-weight: 800; color: #000;
+      font-family: Georgia, 'Times New Roman', serif; line-height: 1.2;
     }
-    .dash-banner-title p {
-      margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #111;
-    }
-    .dash-banner img.dash-utlubu {
-      height: 58px; max-width: 240px; object-fit: contain;
-    }
+    .dash-banner-title p { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #111; }
+    .dash-banner img.dash-utlubu { height: 44px; max-width: 190px; object-fit: contain; }
 
     .dash-grid {
+      flex: 1;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      align-items: stretch;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      align-content: center;
+      min-height: 0;
     }
-    @media (max-width: 960px) {
-      .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .dash-banner { grid-template-columns: 1fr; text-align: center; justify-items: center; }
-    }
-    @media (max-width: 560px) {
-      .dash-grid { grid-template-columns: 1fr; }
-    }
-
     .dash-panel {
       background: #4b8ea1;
       border: 2px solid #163640;
-      padding: 8px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      justify-content: flex-start;
     }
-    .dash-panel.dark { background: #2c5b82; }
     .dash-arrow {
       background: #ff0000;
       color: #fff;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 11px;
       text-align: center;
-      padding: 7px 14px 7px 8px;
-      letter-spacing: 0.5px;
-      border: 2px solid #fff;
+      padding: 5px 12px 5px 6px;
+      letter-spacing: 0.4px;
+      border: 1.5px solid #fff;
       clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
       text-transform: uppercase;
     }
@@ -152,15 +154,15 @@
       background: linear-gradient(180deg, #d07875 0%, #b44e4a 52%, #8e3532 100%);
       color: #fff;
       border: 1px solid #6b2421;
-      border-radius: 6px;
-      padding: 12px 8px;
-      font-size: 12.5px;
+      border-radius: 5px;
+      padding: 8px 6px;
+      font-size: 11px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
-      box-shadow: inset 0 2px 3px rgba(255,255,255,0.45), 0 3px 5px rgba(0,0,0,0.32);
+      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.4), 0 2px 3px rgba(0,0,0,0.28);
       text-transform: uppercase;
-      line-height: 1.25;
+      line-height: 1.2;
       transition: transform 0.08s ease, filter 0.12s ease;
     }
     .dash-btn:hover { filter: brightness(1.08); }
@@ -168,39 +170,48 @@
 
     .dash-bottom {
       display: grid;
-      grid-template-columns: 1fr 1.6fr 1fr;
-      gap: 12px;
-      align-items: end;
-      margin-top: 12px;
-    }
-    @media (max-width: 820px) {
-      .dash-bottom { grid-template-columns: 1fr; }
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+      flex-shrink: 0;
     }
     .dash-note {
       background: #e29592;
-      border: 2px solid #1f1f1f;
-      padding: 8px 10px;
-      font-size: 12px;
+      border: 1.5px solid #1f1f1f;
+      padding: 5px 8px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #111;
-      line-height: 1.4;
-    }
-    .dash-credit {
-      text-align: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: #000;
-      padding-bottom: 6px;
+      line-height: 1.3;
     }
     .dash-info-box {
       background: #ffcc00;
-      border: 2px solid #111;
-      padding: 8px 10px;
-      font-size: 11.5px;
+      border: 1.5px solid #111;
+      padding: 5px 8px;
+      font-size: 10.5px;
       font-style: italic;
       font-weight: 600;
       color: #111;
-      line-height: 1.38;
+      line-height: 1.3;
+      text-align: right;
+    }
+
+    @media (max-width: 700px) {
+      main { padding: 6px; }
+      #view-menu { height: calc(100dvh - 86px); }
+      .dash-frame { padding: 5px; }
+      .dash-inner { padding: 5px; gap: 5px; }
+      .dash-banner { grid-template-columns: auto 1fr; padding: 4px 6px; gap: 6px; }
+      .dash-banner img.dash-logo { width: 34px; height: 34px; }
+      .dash-banner img.dash-utlubu { display: none; }
+      .dash-banner-title h2 { font-size: 11.5px; }
+      .dash-banner-title p { font-size: 9px; }
+      .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; align-content: stretch; }
+      .dash-panel { padding: 4px; gap: 4px; border-width: 1.5px; }
+      .dash-arrow { font-size: 9.5px; padding: 3px 10px 3px 4px; }
+      .dash-btn { padding: 6px 4px; font-size: 9.5px; }
+      .dash-bottom { grid-template-columns: 1fr 1fr; gap: 5px; }
+      .dash-note, .dash-info-box { font-size: 8.5px; padding: 4px 5px; line-height: 1.25; }
     }
 
     /* ===== TOOLBAR & TABLE ===== */
@@ -290,8 +301,9 @@
     .kw-sign-box { position: relative; width: 126px; color: #0d8a4b; font-weight: 600; }
     .kw-sign-box img.ttd { position: relative; display: block; margin: 2px auto -18px; height: 54px; z-index: 2; pointer-events: none; }
     .stempel-biru {
-      position: absolute; left: 50%; top: 12px; width: 96px; height: 96px;
-      transform: translateX(-50%) rotate(-14deg); opacity: 0.72; z-index: 1; pointer-events: none;
+      position: absolute; left: 50%; top: 8px; width: 98px; height: 98px;
+      transform: translateX(-50%) rotate(-12deg); opacity: 0.8; z-index: 1; pointer-events: none;
+      object-fit: contain;
     }
     .stempel-biru.hidden { display: none !important; }
     .kw-sign-space { height: 22px; }
@@ -369,24 +381,15 @@
             <button class="dash-btn" onclick="openTab('DATA CETAK KARTU SYAHRIYAH')">DATA CETAK KARTU</button>
             <button class="dash-btn" onclick="openTab('KWITANSI')">CETAK KWITANSI</button>
           </div>
-
-          <div class="dash-panel dark">
-            <div class="dash-arrow">PENGEMBANG</div>
-            <button class="dash-btn" onclick="openTab('PROFIL')">PROFIL PENGEMBANG</button>
-          </div>
         </div>
 
         <div class="dash-bottom">
           <div class="dash-note">
             Petunjuk:<br/>
-            Pilih menu sesuai kebutuhan.<br/>
-            Mode offline aktif untuk cetak kwitansi.
+            Pilih menu sesuai kebutuhan. Mode offline aktif untuk cetak kwitansi.
           </div>
-          <div class="dash-credit">Dibuat oleh : Huda Nurrahim (085186062242)</div>
           <div class="dash-info-box">
-            Aplikasi Syahriyah & Kwitansi<br/>
-            Ma'had Al Islam Darul Falah<br/>
-            Pilangbangu, Sepat, Masaran, Sragen<br/>
+            Aplikasi Syahriyah & Kwitansi • Ma'had Al Islam Darul Falah<br/>
             Tahun Ajaran 2026–2027
           </div>
         </div>
@@ -433,9 +436,9 @@
           <input type="text" id="inpTahunH" value="1448 H" oninput="updatePreview()" />
         </div>
         <div class="form-group">
-          <label>Stempel Biru Bendahara</label>
+          <label>Stempel Bendahara</label>
           <select id="inpStempel" onchange="toggleStempel()">
-            <option value="on" selected>Tampilkan Stempel Biru</option>
+            <option value="on" selected>Tampilkan Stempel</option>
             <option value="off">Sembunyikan Stempel</option>
           </select>
         </div>
@@ -510,23 +513,7 @@
             <div class="kw-signs">
               <div class="kw-sign-box">
                 Bendahara
-                <svg class="stempel-biru" id="stempelBiruSvg" viewBox="0 0 120 120" aria-hidden="true">
-                  <defs>
-                    <path id="ringAtas" d="M 18,60 A 42,42 0 1,1 102,60" />
-                    <path id="ringBawah" d="M 100,64 A 40,40 0 1,1 20,64" />
-                  </defs>
-                  <circle cx="60" cy="60" r="54" fill="none" stroke="#0f4ca8" stroke-width="3.2" stroke-dasharray="180 4 90 4" />
-                  <circle cx="60" cy="60" r="46" fill="none" stroke="#0f4ca8" stroke-width="1.6" />
-                  <circle cx="60" cy="60" r="27" fill="none" stroke="#0f4ca8" stroke-width="1.4" stroke-dasharray="3 2" />
-                  <text fill="#0f4ca8" font-size="7.4" font-weight="800" letter-spacing="1.2">
-                    <textPath href="#ringAtas" startOffset="50%" text-anchor="middle">PP AL ISLAM DARUL FALAH</textPath>
-                  </text>
-                  <text fill="#0f4ca8" font-size="7.2" font-weight="800" letter-spacing="1.6">
-                    <textPath href="#ringBawah" startOffset="50%" text-anchor="middle">SEPAT • SRAGEN</textPath>
-                  </text>
-                  <text x="60" y="57" text-anchor="middle" fill="#0f4ca8" font-size="11" font-weight="900">DF</text>
-                  <text x="60" y="69" text-anchor="middle" fill="#0f4ca8" font-size="6.4" font-weight="800">BENDAHARA</text>
-                </svg>
+                <img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" />
                 <img class="ttd asset-ttd" src="./ttd.png" alt="TTD & Stempel" />
                 <div class="kw-sign-space"></div>
                 <div class="kw-sign-name">(....Huda Nur R....)</div>
@@ -573,20 +560,6 @@
       </div>
     </div>
   </section>
-
-  <!-- PROFIL PENGEMBANG -->
-  <section id="view-profil" class="hidden">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0; color:var(--primary);">Profil Pengembang</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
-      </div>
-      <p style="margin:4px 0;"><strong>Nama:</strong> Huda Nurrahim</p>
-      <p style="margin:4px 0;"><strong>Lembaga:</strong> Ma'had Al Islam Darul Falah, Pilangbangu, Sepat, Masaran, Sragen</p>
-      <p style="margin:4px 0;"><strong>WhatsApp:</strong> <a href="https://wa.me/6285186062242" target="_blank">0851 8606 2242</a></p>
-      <p style="margin:4px 0;"><strong>Rekening BRI:</strong> 6883 0102817 0536 a.n PP AL ISLAM DARUL FALAH</p>
-    </div>
-  </section>
 </main>
 
 <script>
@@ -613,7 +586,9 @@
 
   function toggleStempel() {
     const val = document.getElementById('inpStempel').value;
-    document.getElementById('stempelBiruSvg').classList.toggle('hidden', val === 'off');
+    const img = document.getElementById('stempelImg');
+    img.classList.toggle('hidden', val === 'off');
+    if (val === 'on') img.style.display = '';
   }
 
   function updateNetBadge() {
@@ -666,7 +641,6 @@
     document.getElementById('view-menu').classList.add('hidden');
     document.getElementById('view-kwitansi').classList.add('hidden');
     document.getElementById('view-sheet').classList.add('hidden');
-    document.getElementById('view-profil').classList.add('hidden');
 
     if (name === 'MENU') {
       stopAutoRefresh();
@@ -674,9 +648,6 @@
     } else if (name === 'KWITANSI') {
       stopAutoRefresh();
       document.getElementById('view-kwitansi').classList.remove('hidden');
-    } else if (name === 'PROFIL') {
-      stopAutoRefresh();
-      document.getElementById('view-profil').classList.remove('hidden');
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
       loadSheet(name);
