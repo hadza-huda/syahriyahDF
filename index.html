@@ -940,7 +940,7 @@
     725: { k: 285, i: 215, t: 225 }
   };
 
-  let itemsBulan = [{ bulan: 'RAJAB', preset: '675', k: 285, i: 190, t: 200 }];
+  let itemsBulan = [{ bulan: 'RAJAB', customBulan: '', preset: '675', k: 285, i: 190, t: 200, customNominalRb: '' }];
   let daftarSantriCache = [];
   let santriMatchesCurrent = [];
   let santriActiveIndex = -1;
@@ -1068,7 +1068,7 @@
     const target = Number(document.getElementById('inpJumlahBulan').value || 1);
     while (itemsBulan.length < target) {
       const nextIdx = itemsBulan.length;
-      itemsBulan.push({ bulan: BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length], preset: '675', k: 285, i: 190, t: 200 });
+      itemsBulan.push({ bulan: BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length], customBulan: '', preset: '675', k: 285, i: 190, t: 200, customNominalRb: '' });
     }
     if (itemsBulan.length > target) itemsBulan = itemsBulan.slice(0, target);
     renderItemsForm();
@@ -1077,7 +1077,7 @@
 
   function tambahBarisBulan() {
     if (itemsBulan.length >= 5) return;
-    itemsBulan.push({ bulan: BULAN_HIJRIYAH[itemsBulan.length % BULAN_HIJRIYAH.length], preset: '675', k: 285, i: 190, t: 200 });
+    itemsBulan.push({ bulan: BULAN_HIJRIYAH[itemsBulan.length % BULAN_HIJRIYAH.length], customBulan: '', preset: '675', k: 285, i: 190, t: 200, customNominalRb: '' });
     document.getElementById('inpJumlahBulan').value = String(itemsBulan.length);
     renderItemsForm();
     updatePreview();
@@ -1091,8 +1091,31 @@
     updatePreview();
   }
 
+  function getItemBulanLabel(it) {
+    if (!it) return '';
+    if (it.bulan === '__CUSTOM__') return String(it.customBulan || '').trim().toUpperCase() || 'CUSTOM';
+    return String(it.bulan || '').trim().toUpperCase();
+  }
+
+  function getItemNominalRb(it) {
+    if (!it) return 0;
+    const kit = Number(it.k || 0) + Number(it.i || 0) + Number(it.t || 0);
+    if (it.customNominalRb !== '' && it.customNominalRb !== null && it.customNominalRb !== undefined) {
+      const cVal = Number(it.customNominalRb);
+      if (Number.isFinite(cVal) && cVal > 0) return cVal;
+    }
+    return kit;
+  }
+
   function applyPresetItem(idx, val) {
     itemsBulan[idx].preset = val;
+    if (val === 'custom') {
+      itemsBulan[idx].customNominalRb = itemsBulan[idx].customNominalRb || String(getItemNominalRb(itemsBulan[idx]) || 675);
+      renderItemsForm();
+      updatePreview();
+      return;
+    }
+    itemsBulan[idx].customNominalRb = '';
     const p = PRESET_SYAHRIYAH[Number(val)];
     if (p) { itemsBulan[idx].k = p.k; itemsBulan[idx].i = p.i; itemsBulan[idx].t = p.t; }
     renderItemsForm();
@@ -1101,13 +1124,19 @@
 
   function renderItemsForm() {
     const wrap = document.getElementById('daftarItemBulan');
-    wrap.innerHTML = itemsBulan.map((it, idx) => `
-      <div class="item-row">
-        <select onchange="itemsBulan[${idx}].bulan = this.value; updatePreview();">
+    wrap.innerHTML = itemsBulan.map((it, idx) => {
+      const isCustomBulan = it.bulan === '__CUSTOM__';
+      const isCustomNom = it.preset === 'custom' || (it.customNominalRb !== '' && it.customNominalRb !== null && it.customNominalRb !== undefined && String(it.customNominalRb) !== '');
+      return `
+      <div class="item-row" style="grid-template-columns: ${isCustomBulan ? '0.85fr 0.95fr' : '1.15fr'} ${isCustomNom ? '0.85fr 0.85fr' : '1.2fr'} 0.65fr 0.65fr 0.65fr 28px;">
+        <select onchange="itemsBulan[${idx}].bulan = this.value; renderItemsForm(); updatePreview();">
           ${BULAN_HIJRIYAH.map(b => `<option value="${b}" ${it.bulan === b ? 'selected' : ''}>${b}</option>`).join('')}
+          <option value="__CUSTOM__" ${isCustomBulan ? 'selected' : ''}>Custom Bulan...</option>
         </select>
+        ${isCustomBulan ? `<input type="text" placeholder="Tulis bulan..." value="${escapeHtml(it.customBulan || '')}" oninput="itemsBulan[${idx}].customBulan = this.value; updatePreview();" />` : ''}
         <select onchange="applyPresetItem(${idx}, this.value)">
-          <option value="" ${!it.preset ? 'selected' : ''}>Custom</option>
+          <option value="" ${!it.preset && !isCustomNom ? 'selected' : ''}>Rincian K/I/T</option>
+          <option value="custom" ${isCustomNom ? 'selected' : ''}>Custom Nominal (rb)</option>
           <option value="425" ${it.preset === '425' ? 'selected' : ''}>425 rb</option>
           <option value="450" ${it.preset === '450' ? 'selected' : ''}>450 rb</option>
           <option value="475" ${it.preset === '475' ? 'selected' : ''}>475 rb</option>
@@ -1117,12 +1146,14 @@
           <option value="675" ${it.preset === '675' ? 'selected' : ''}>675 rb</option>
           <option value="725" ${it.preset === '725' ? 'selected' : ''}>725 rb</option>
         </select>
-        <input type="number" title="Konsumsi" value="${it.k}" oninput="itemsBulan[${idx}].k = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
-        <input type="number" title="Infaq" value="${it.i}" oninput="itemsBulan[${idx}].i = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
-        <input type="number" title="Tabungan" value="${it.t}" oninput="itemsBulan[${idx}].t = Number(this.value||0); itemsBulan[${idx}].preset=''; updatePreview();" />
+        ${isCustomNom ? `<input type="number" title="Nominal Custom (ribuan)" placeholder="Nominal rb" value="${escapeHtml(it.customNominalRb ?? '')}" oninput="itemsBulan[${idx}].preset='custom'; itemsBulan[${idx}].customNominalRb = this.value; updatePreview();" />` : ''}
+        <input type="number" title="Konsumsi (rb)" placeholder="K" value="${it.k}" oninput="itemsBulan[${idx}].k = Number(this.value||0); if (itemsBulan[${idx}].preset !== 'custom') itemsBulan[${idx}].preset=''; updatePreview();" />
+        <input type="number" title="Infaq (rb)" placeholder="I" value="${it.i}" oninput="itemsBulan[${idx}].i = Number(this.value||0); if (itemsBulan[${idx}].preset !== 'custom') itemsBulan[${idx}].preset=''; updatePreview();" />
+        <input type="number" title="Tabungan (rb)" placeholder="T" value="${it.t}" oninput="itemsBulan[${idx}].t = Number(this.value||0); if (itemsBulan[${idx}].preset !== 'custom') itemsBulan[${idx}].preset=''; updatePreview();" />
         <button class="btn btn-outline btn-sm" onclick="hapusBarisBulan(${idx})" ${itemsBulan.length <= 1 ? 'disabled' : ''}>x</button>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function formatAngka(num) { return Number(num || 0).toLocaleString('en-US'); }
@@ -1145,7 +1176,7 @@
     let sumK = 0, sumI = 0, sumT = 0, sumRibu = 0;
     itemsBulan.forEach(it => {
       const k = Number(it.k || 0), i = Number(it.i || 0), t = Number(it.t || 0);
-      sumK += k; sumI += i; sumT += t; sumRibu += (k + i + t);
+      sumK += k; sumI += i; sumT += t; sumRibu += getItemNominalRb(it);
     });
     return { sumK, sumI, sumT, sumRibu, totalRp: sumRibu * 1000 };
   }
@@ -1165,17 +1196,22 @@
       const rowClass = rowNo % 2 === 0 ? 'row-alt' : 'row-plain';
       const it = itemsBulan[rowNo - 1];
       if (it) {
-        const nomRp = (Number(it.k || 0) + Number(it.i || 0) + Number(it.t || 0)) * 1000;
-        tbodyHtml += `<tr class="${rowClass}"><td class="kw-no">${rowNo}</td><td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN ${it.bulan} ${tahunH}</td><td><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(nomRp)}</span></div></td></tr>`;
+        const nomRp = getItemNominalRb(it) * 1000;
+        const lblBulan = escapeHtml(getItemBulanLabel(it));
+        tbodyHtml += `<tr class="${rowClass}"><td class="kw-no">${rowNo}</td><td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN ${lblBulan} ${tahunH}</td><td><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(nomRp)}</span></div></td></tr>`;
       } else {
         tbodyHtml += `<tr class="${rowClass}"><td class="kw-no">${rowNo}</td><td></td><td></td></tr>`;
       }
     }
 
+    const firstItem = itemsBulan[0] || { k: 0, i: 0, t: 0 };
+    const perBlnK = Number(firstItem.k || 0);
+    const perBlnI = Number(firstItem.i || 0);
+    const perBlnT = Number(firstItem.t || 0);
     const rincianParts = [];
-    if (sumK > 0) rincianParts.push(`KONSUMSI ${sumK} ;`);
-    if (sumI > 0) rincianParts.push(`INFAQ ${sumI} ;`);
-    if (sumT > 0) rincianParts.push(`TABUNGAN ${sumT} ;`);
+    if (perBlnK > 0) rincianParts.push(`KONSUMSI ${perBlnK} ;`);
+    if (perBlnI > 0) rincianParts.push(`INFAQ ${perBlnI} ;`);
+    if (perBlnT > 0) rincianParts.push(`TABUNGAN ${perBlnT} ;`);
 
     tbodyHtml += `
       <tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td><td></td></tr>
@@ -2743,14 +2779,14 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
   }
   function simpanKeSheet() {
     const statusEl = document.getElementById('saveStatus'), { sumK, sumI, sumT, sumRibu } = hitungRekapItems();
-    const payload = { action: 'simpanKwitansi', data: { tanggal: document.getElementById('pvTgl').textContent, metode: document.getElementById('inpMetode').value, nama: document.getElementById('pvNama').textContent, nim: document.getElementById('pvNim').textContent, total: sumRibu, bulan: itemsBulan.map(x => x.bulan).join(' + '), konsumsi: sumK, infaq: sumI, tabungan: sumT, bangunan: 0, pengembangan: 0 } };
+    const payload = { action: 'simpanKwitansi', data: { tanggal: document.getElementById('pvTgl').textContent, metode: document.getElementById('inpMetode').value, nama: document.getElementById('pvNama').textContent, nim: document.getElementById('pvNim').textContent, total: sumRibu, bulan: itemsBulan.map(x => getItemBulanLabel(x)).join(' + '), konsumsi: sumK, infaq: sumI, tabungan: sumT, bangunan: 0, pengembangan: 0 } };
     if (!navigator.onLine) { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); statusEl.textContent = `Offline: antrean (${q.length}).`; return; }
     statusEl.textContent = 'Menyimpan...';
     kirimPayloadKeSheet(payload).then(() => { statusEl.textContent = 'Terkirim.'; setTimeout(() => { if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true); }, 1500); }).catch(() => { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); });
   }
   function kirimWA() {
     const { totalRp } = hitungRekapItems();
-    const rincian = itemsBulan.map((it, i) => `${i + 1}. ${it.bulan}: Rp ${formatAngka((Number(it.k || 0) + Number(it.i || 0) + Number(it.t || 0)) * 1000)}`).join('%0A');
+    const rincian = itemsBulan.map((it, i) => `${i + 1}. ${getItemBulanLabel(it)}: Rp ${formatAngka(getItemNominalRb(it) * 1000)}`).join('%0A');
     window.open(`https://wa.me/?text=${encodeURIComponent(`Assalamu'alaikum. Bukti Syahriyah Darul Falah\nNama: ${document.getElementById('pvNama').textContent}\nNIM: ${document.getElementById('pvNim').textContent}\nTotal: Rp ${formatAngka(totalRp)}`) + '%0A' + rincian}`, '_blank');
   }
 
