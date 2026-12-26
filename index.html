@@ -240,6 +240,7 @@
     .btn { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn:hover { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline.active { background: var(--primary); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
     .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; }
@@ -568,6 +569,29 @@
           <button class="btn btn-outline" onclick="loadSheet(currentSheet)">Refresh</button>
         </div>
       </div>
+
+      <div id="rekapBulananBar" class="hidden" style="margin-bottom:10px; padding:10px; border:1px solid #d1fae5; background:#f6fbf8; border-radius:8px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <strong style="font-size:12px; color:var(--primary);">Kelompok PNG:</strong>
+            <button class="btn btn-sm btn-outline rk-flt active" data-grp="ALL" onclick="setRekapGroup('ALL', this)">Semua</button>
+            <button class="btn btn-sm btn-outline rk-flt" data-grp="PUTRA 01" onclick="setRekapGroup('PUTRA 01', this)">Putra 01</button>
+            <button class="btn btn-sm btn-outline rk-flt" data-grp="PUTRA 02" onclick="setRekapGroup('PUTRA 02', this)">Putra 02</button>
+            <button class="btn btn-sm btn-outline rk-flt" data-grp="PUTRI 01" onclick="setRekapGroup('PUTRI 01', this)">Putri 01</button>
+            <button class="btn btn-sm btn-outline rk-flt" data-grp="PUTRI 02" onclick="setRekapGroup('PUTRI 02', this)">Putri 02</button>
+            <button class="btn btn-sm btn-outline rk-flt" data-grp="PUTRI 03" onclick="setRekapGroup('PUTRI 03', this)">Putri 03</button>
+            <button class="btn btn-sm btn-outline rk-flt" data-grp="TOTAL" onclick="setRekapGroup('TOTAL', this)">Rekap Total</button>
+          </div>
+          <input type="text" id="rekapPeriode" value="BULAN INI • 1448 H" style="width:190px; padding:6px 8px; font-size:12px;" placeholder="Label periode..." />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn btn-sm" onclick="cetakRekapPNG(aktifRekapGroup, 'download')">Unduh PNG Kelompok Aktif</button>
+          <button class="btn btn-sm btn-outline" onclick="cetakRekapPNG(aktifRekapGroup, 'share')">Bagikan WA Kelompok Aktif</button>
+          <button class="btn btn-sm btn-outline" onclick="cetakSemuaRekapPNG()">Unduh Semua (6 PNG)</button>
+        </div>
+        <div id="rekapPngStatus" style="margin-top:6px; font-size:11px; color:var(--primary); font-weight:600;"></div>
+      </div>
+
       <div class="table-wrap" id="tableContainer">
         <div class="loading">Memuat data dari Google Sheet...</div>
       </div>
@@ -644,6 +668,16 @@
   let currentRows = [];
   let autoRefreshTimer = null;
 
+  const REKAP_GROUPS = ['PUTRA 01', 'PUTRA 02', 'PUTRI 01', 'PUTRI 02', 'PUTRI 03', 'TOTAL'];
+  const REKAP_BOUNDS = {
+    'PUTRA 01': { no: '80',  nim: '4602' },
+    'PUTRA 02': { no: '297', nim: '4760P' },
+    'PUTRI 01': { no: '192', nim: '4443' },
+    'PUTRI 02': { no: '245', nim: '4637' },
+    'PUTRI 03': { no: '296', nim: '4759' }
+  };
+  let aktifRekapGroup = 'ALL';
+
   document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
 
   function openTab(name, btnEl) {
@@ -663,6 +697,7 @@
       document.getElementById('view-kwitansi').classList.remove('hidden');
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
+      document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
       loadSheet(name);
       startAutoRefresh();
     }
@@ -929,6 +964,7 @@
   function loadSheet(name, isSilent = false) {
     currentSheet = name;
     document.getElementById('sheetTitle').textContent = name;
+    document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
     const container = document.getElementById('tableContainer');
     const syncEl = document.getElementById('syncStatus');
     if (!navigator.onLine) {
@@ -954,6 +990,134 @@
       });
   }
 
+  function normVal(v) { return String(v ?? '').trim().toUpperCase(); }
+
+  function cariIndexBatas(body, bound) {
+    const targetNim = normVal(bound.nim);
+    const targetNo = normVal(bound.no);
+
+    let idx = body.findIndex(r => normVal(r[1]) === targetNim);
+    if (idx !== -1) return idx;
+
+    idx = body.findIndex(r => normVal(r[0]) === targetNo && normVal(r[1]).includes(targetNim.replace(/P$/, '')));
+    if (idx !== -1) return idx;
+
+    return body.findIndex(r => normVal(r[0]) === targetNo);
+  }
+
+  function getRowsForGroup(rows, grp) {
+    if (!rows || !rows.length) return [];
+    const header = rows[0];
+    const body = rows.slice(1);
+
+    if (currentSheet !== 'REKAP BULANAN' || grp === 'ALL') return [header, ...body];
+
+    if (grp === 'TOTAL') {
+      const sliceTotal = body.slice(300, 305).filter(r => r.some(c => normVal(c) !== ''));
+      if (sliceTotal.length) {
+        return [header.slice(2, 31), ...sliceTotal.map(r => r.slice(2, 31))];
+      }
+      const fallback = body.filter(r => normVal(r.join(' ')).includes('TOTAL') || normVal(r.join(' ')).includes('JUMLAH'));
+      return [header, ...fallback];
+    }
+
+    const order = ['PUTRA 01', 'PUTRA 02', 'PUTRI 01', 'PUTRI 02', 'PUTRI 03'];
+    const pos = order.indexOf(grp);
+    if (pos === -1) return [header, ...body];
+
+    let startIdx = 0;
+    if (pos > 0) {
+      const prevEnd = cariIndexBatas(body, REKAP_BOUNDS[order[pos - 1]]);
+      startIdx = prevEnd !== -1 ? prevEnd + 1 : 0;
+    }
+
+    const endIdx = cariIndexBatas(body.slice(startIdx), REKAP_BOUNDS[grp]);
+    if (endIdx !== -1) {
+      return [header, ...body.slice(startIdx, startIdx + endIdx + 1)];
+    }
+
+    const targetKey = normVal(grp).replace(/\s+/g, '');
+    const matched = body.filter(r => normVal(r.join(' ')).replace(/\s+/g, '').includes(targetKey));
+    return [header, ...(matched.length ? matched : body)];
+  }
+
+  function setRekapGroup(grp, btn) {
+    aktifRekapGroup = grp;
+    document.querySelectorAll('.rk-flt').forEach(b => b.classList.toggle('active', b === btn));
+    filterTable();
+  }
+
+  function buildRekapCaptureNode(rows, labelGroup) {
+    const periode = (document.getElementById('rekapPeriode')?.value || '').trim();
+    const logoSrc = document.querySelector('.asset-logo')?.src || './logo.png';
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed; left:-9999px; top:0; width:960px; background:#fff; padding:18px; border:2px solid #0d8a4b; color:#111;';
+
+    const tblRows = rows.map((r, idx) => {
+      const tag = idx === 0 ? 'th' : 'td';
+      const bg = idx === 0 ? 'background:#0d8a4b;color:#fff;' : (idx % 2 === 0 ? 'background:#eef7f1;' : 'background:#fff;');
+      const cells = r.map(c => `<${tag} style="border:1px solid #374151;padding:5px 7px;font-size:11px;${bg}">${c ?? ''}</${tag}>`).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0d8a4b;padding-bottom:10px;margin-bottom:12px;">
+        <img src="${logoSrc}" style="width:48px;height:48px;object-fit:contain;" />
+        <div>
+          <div style="font-size:16px;font-weight:800;color:#0d8a4b;">REKAP BULANAN SYAHRIYAH — ${labelGroup}</div>
+          <div style="font-size:12px;color:#374151;">Ma'had Al Islam Darul Falah • ${periode}</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;">${tblRows}</table>
+    `;
+    document.body.appendChild(box);
+    return box;
+  }
+
+  async function cetakRekapPNG(grp = 'ALL', mode = 'download') {
+    const statusEl = document.getElementById('rekapPngStatus');
+    const label = grp === 'ALL' ? 'SEMUA' : grp;
+    const subset = getRowsForGroup(currentRows, grp);
+    if (subset.length <= 1) {
+      statusEl.textContent = `Data untuk ${label} kosong.`;
+      return;
+    }
+
+    statusEl.textContent = `Menyiapkan PNG ${label}...`;
+    const node = buildRekapCaptureNode(subset, label);
+    try {
+      const canvas = await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      const fileName = `Rekap_${label.replace(/\s+/g, '_')}.png`;
+
+      if (mode === 'share' && navigator.share) {
+        const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: `Rekap Bulanan ${label}` });
+          statusEl.textContent = `Berhasil membagikan ${fileName}.`;
+          return;
+        }
+      }
+
+      const a = document.createElement('a');
+      a.download = fileName;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      statusEl.textContent = `Berhasil mengunduh ${fileName}.`;
+    } catch (e) {
+      statusEl.textContent = `Gagal cetak ${label}: ${e.message}`;
+    } finally {
+      node.remove();
+    }
+  }
+
+  async function cetakSemuaRekapPNG() {
+    for (const grp of REKAP_GROUPS) {
+      await cetakRekapPNG(grp, 'download');
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
+
   function renderTable(rows) {
     const container = document.getElementById('tableContainer');
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
@@ -971,12 +1135,12 @@
   }
 
   function filterTable() {
+    if (!currentRows.length) return renderTable([]);
     const q = document.getElementById('sheetSearch').value.toLowerCase();
-    if (!q) return renderTable(currentRows);
-    const filtered = [currentRows[0]].concat(
-      currentRows.slice(1).filter(row => row.some(cell => String(cell).toLowerCase().includes(q)))
-    );
-    renderTable(filtered);
+    const base = q
+      ? [currentRows[0]].concat(currentRows.slice(1).filter(row => row.some(cell => String(cell).toLowerCase().includes(q))))
+      : currentRows;
+    renderTable(getRowsForGroup(base, aktifRekapGroup));
   }
 
   function pilihSantri() {
