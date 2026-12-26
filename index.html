@@ -95,7 +95,7 @@
     main { padding: 6px; max-width: 1240px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px; }
 
-    /* ===== DASHBOARD MENU UTAMA: 1 LAYAR, TANPA SCROLL (SAMSUNG A24 FIT) ===== */
+    /* ===== DASHBOARD MENU UTAMA ===== */
     #view-menu {
       height: calc(100dvh - 86px);
       min-height: 520px;
@@ -216,12 +216,63 @@
     .btn-outline.active { background: var(--primary); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
+    /* ===== RINGKASAN LEDGER (KONSUMSI, INFAQ, TABUNGAN, BANGUNAN) ===== */
+    .rekap-ledger-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ledger-stat {
+      background: #f6fbf8;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .ledger-stat .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .ledger-stat .val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ledger-stat.out .val { color: #b91c1c; }
+    .ledger-stat.meta .val { color: #1f2937; font-size: 12px; }
+    @media (max-width: 720px) {
+      .rekap-ledger-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    }
+
     .table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 6px; position: relative; }
     table.data-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; }
     table.data-tbl th, table.data-tbl td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
     table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 3; }
     table.data-tbl tbody tr:nth-child(even) td { background: #f9fafb; }
     table.data-tbl tbody tr:nth-child(odd) td { background: #ffffff; }
+
+    table.data-tbl.ledger-fit {
+      table-layout: fixed;
+      width: 100%;
+      white-space: normal;
+      font-size: 11px;
+    }
+    table.data-tbl.ledger-fit th,
+    table.data-tbl.ledger-fit td {
+      padding: 5px 6px;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+    table.data-tbl.ledger-fit th.num,
+    table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.data-tbl.ledger-fit th.ctr,
+    table.data-tbl.ledger-fit td.ctr { text-align: center; white-space: nowrap; }
 
     table.data-tbl.freeze-cols thead th:nth-child(1),
     table.data-tbl.freeze-cols tbody td:nth-child(1) { position: sticky; left: 0; min-width: 52px; text-align: center; }
@@ -236,7 +287,7 @@
     table.data-tbl.freeze-cols thead th:nth-child(2),
     table.data-tbl.freeze-cols thead th:nth-child(3) { z-index: 5; background: var(--primary-dark); }
 
-    /* ===== REKAP BULANAN FULL-FIT (SAMPAI INFAQ PENGEMBANGAN) ===== */
+    /* ===== REKAP BULANAN FULL-FIT ===== */
     .rekap-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11px; margin-bottom: 8px; }
     .legend-chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); }
     .legend-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #999; display: inline-block; }
@@ -254,7 +305,7 @@
     table.rekap-fit-tbl tbody tr.row-keluar td { background: #ff0000 !important; color: #000000; font-weight: 700; }
     table.rekap-fit-tbl tbody tr.row-keluar td.gap-before { border-left-color: #fff; }
 
-    /* ===== FORM KWITANSI RINGKAS (SETENGAH LAYAR) & AUTO-FIT PREVIEW ===== */
+    /* ===== FORM KWITANSI RINGKAS & AUTO-FIT PREVIEW ===== */
     #kw-form-card { padding: 8px 10px; margin-bottom: 8px; }
     .kw-form-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
     .kw-form-top h3 { margin: 0; font-size: 12.5px; color: var(--primary); }
@@ -270,6 +321,16 @@
       .form-group.span-santri { grid-column: 1 / -1; }
       .form-group.span-2 { grid-column: span 1; }
     }
+
+    .input-clear-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .input-clear-wrap input { padding-right: 28px !important; }
+    .btn-clear-input {
+      position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+      width: 20px; height: 20px; border: none; border-radius: 50%;
+      background: #e5e7eb; color: #374151; font-size: 14px; font-weight: 700;
+      line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-clear-input:hover { background: #d1d5db; color: #111827; }
 
     .autocomplete-wrap { position: relative; }
     .autocomplete-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid var(--primary); border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.14); }
@@ -297,7 +358,6 @@
     .kw-scroll { width: 100%; overflow: hidden; display: flex; justify-content: center; padding: 2px 0 8px; }
     .kw-stage { position: relative; width: 100%; max-width: 780px; margin: 0 auto; }
 
-    /* Isolasi font latin kwitansi agar kembali seperti desain awal */
     #kwitansi-preview,
     #kwitansi-preview *:not(.kw-bismillah-txt) {
       font-family: 'Segoe UI', Arial, sans-serif;
@@ -389,7 +449,7 @@
     .kartu-perhatian li { margin-bottom: 2px; }
 
     @media print {
-      header, .tabs, .toolbar, #rekapBulananBar, .kartu-toolbar, #kartuStatus, .table-wrap { display: none !important; }
+      header, .tabs, .toolbar, #rekapBulananBar, #ledgerSummaryBar, .kartu-toolbar, #kartuStatus, .table-wrap { display: none !important; }
       body, main, .card { background: #fff !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
       .kartu-stage, .kw-stage { height: auto !important; max-width: none !important; }
       .kartu-sheet, #kwitansi-preview { transform: none !important; border: none !important; width: 100% !important; min-width: 0 !important; }
@@ -480,12 +540,15 @@
     <div class="card" id="kw-form-card">
       <div class="kw-form-top">
         <h3>Input Kwitansi (1–5 Bulan)</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu</button>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu</button>
       </div>
       <div class="form-grid">
         <div class="form-group span-2 span-santri autocomplete-wrap" id="santriAutocompleteWrap">
           <label>NIM / Nama Santri</label>
-          <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete()" onkeydown="handleSantriKeydown(event)" />
+          <div class="input-clear-wrap">
+            <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete(); toggleClearBtn('inpCariSantri', 'btnClearSantri')" onkeydown="handleSantriKeydown(event)" />
+            <button type="button" id="btnClearSantri" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kw')">&times;</button>
+          </div>
           <div id="santriSuggestions" class="autocomplete-list hidden" role="listbox"></div>
         </div>
         <div class="form-group">
@@ -594,7 +657,7 @@
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
         <div class="toolbar-controls">
-          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
+          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu Utama</button>
           <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
           <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
             <option value="0">Auto: Mati</option>
@@ -603,6 +666,25 @@
             <option value="300000">Auto: 5 mnt</option>
           </select>
           <button class="btn btn-outline" onclick="refreshTabAktif()">Refresh</button>
+        </div>
+      </div>
+
+      <div id="ledgerSummaryBar" class="rekap-ledger-summary hidden">
+        <div class="ledger-stat">
+          <div class="lbl">Total Uang Masuk</div>
+          <div class="val" id="sumUangMasuk">Rp 0</div>
+        </div>
+        <div class="ledger-stat out">
+          <div class="lbl">Total Uang Keluar</div>
+          <div class="val" id="sumUangKeluar">Rp 0</div>
+        </div>
+        <div class="ledger-stat">
+          <div class="lbl">Saldo Akhir</div>
+          <div class="val" id="sumSaldoAkhir">Rp 0</div>
+        </div>
+        <div class="ledger-stat meta">
+          <div class="lbl">Tanggal Akhir</div>
+          <div class="val" id="sumTanggalAkhir">-</div>
         </div>
       </div>
 
@@ -636,7 +718,10 @@
       <div id="kartuSyahriyahBar" class="hidden">
         <div class="kartu-toolbar">
           <div class="autocomplete-wrap" id="kartuAutocompleteWrap" style="flex:1; min-width:220px;">
-            <input type="text" id="inpKartuSantri" autocomplete="off" placeholder="Ketik No / NIM / potongan nama santri..." onfocus="bukaSaranKartu()" oninput="filterKartuAutocomplete()" onkeydown="handleKartuKeydown(event)" />
+            <div class="input-clear-wrap">
+              <input type="text" id="inpKartuSantri" autocomplete="off" placeholder="Ketik No / NIM / potongan nama santri..." onfocus="bukaSaranKartu()" oninput="filterKartuAutocomplete(); toggleClearBtn('inpKartuSantri', 'btnClearKartu')" onkeydown="handleKartuKeydown(event)" />
+              <button type="button" id="btnClearKartu" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kartu')">&times;</button>
+            </div>
             <div id="kartuSuggestions" class="autocomplete-list hidden" role="listbox"></div>
           </div>
           <input type="text" id="inpKartuTA" value="TH 1447/1448" style="width:130px;" oninput="renderKartuSyahriyah()" />
@@ -669,6 +754,13 @@
   const KARTU_BASE_WIDTH = 720;
   const KWITANSI_BASE_WIDTH = 780;
   const REKAP_BASE_WIDTH = 1180;
+
+  const LEDGER_SHEETS = new Set([
+    'PENGELUARAN KONSUMSI',
+    'PENGELUARAN INFAQ',
+    'DATA TABUNGAN',
+    'PEMBAYARAN BANGUNAN'
+  ]);
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
@@ -773,10 +865,6 @@
   let aktifRekapGroup = 'ALL';
 
   const FREEZE_SHEETS = new Set([
-    'PENGELUARAN KONSUMSI',
-    'PENGELUARAN INFAQ',
-    'DATA TABUNGAN',
-    'PEMBAYARAN BANGUNAN',
     'REKAP PENGEMBANGAN',
     'DATA CETAK KARTU SYAHRIYAH'
   ]);
@@ -841,12 +929,15 @@
     } else if (name === 'KWITANSI') {
       stopAutoRefresh();
       document.getElementById('view-kwitansi').classList.remove('hidden');
+      toggleClearBtn('inpCariSantri', 'btnClearSantri');
       requestAnimationFrame(sesuaikanSkalaKwitansi);
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
       document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
+      document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
       sinkronkanVisibilitasKartu(name);
       if (name === KARTU_SHEET_NAME) {
+        toggleClearBtn('inpKartuSantri', 'btnClearKartu');
         renderKartuSyahriyah();
         sesuaikanSkalaKartu();
       }
@@ -984,7 +1075,7 @@
     tbodyHtml += `
       <tr class="row-alt">
         <td class="kw-no">6</td>
-        <td class="kw-rincian-cell">${rincianParts.join('    ')}</td>
+        <td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td>
         <td></td>
       </tr>
       <tr class="row-total">
@@ -1080,9 +1171,30 @@
     }
   }
 
-  /* ===== AUTOCOMPLETE SANTRI ===== */
+  /* ===== AUTOCOMPLETE SANTRI & TOMBOL CLEAR ===== */
+  function toggleClearBtn(inputId, btnId) {
+    const inp = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    if (!inp || !btn) return;
+    btn.classList.toggle('hidden', !inp.value.trim());
+  }
+
+  function clearPencarianSantri(target) {
+    if (target === 'kartu') {
+      const inp = document.getElementById('inpKartuSantri');
+      if (inp) { inp.value = ''; inp.focus(); }
+      toggleClearBtn('inpKartuSantri', 'btnClearKartu');
+      bukaSaranKartu();
+      return;
+    }
+    const inp = document.getElementById('inpCariSantri');
+    if (inp) { inp.value = ''; inp.focus(); }
+    toggleClearBtn('inpCariSantri', 'btnClearSantri');
+    bukaSaranSantri();
+  }
+
   function escapeHtml(str) {
-    return String(str ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function highlightTokens(text, tokens) {
@@ -1156,6 +1268,7 @@
     const nimClean = String(s.nim || '').trim();
     const namaClean = String(s.nama || '').trim().toUpperCase();
     document.getElementById('inpCariSantri').value = `${nimClean} - ${namaClean}`;
+    toggleClearBtn('inpCariSantri', 'btnClearSantri');
     document.getElementById('pvNim').textContent = nimClean;
     document.getElementById('pvNama').textContent = namaClean;
     tutupSaranSantri();
@@ -1273,6 +1386,7 @@
     const isRekap = name === 'REKAP BULANAN';
     const isKartu = name === KARTU_SHEET_NAME;
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
+    document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
     sinkronkanVisibilitasKartu(name);
 
     if (isKartu) {
@@ -1313,7 +1427,10 @@
           if (!kartuSantriAktif && daftarSantriCache.length) {
             kartuSantriAktif = daftarSantriCache[0];
             const inp = document.getElementById('inpKartuSantri');
-            if (inp && !inp.value) inp.value = `${kartuSantriAktif.nim} - ${kartuSantriAktif.nama}`;
+            if (inp && !inp.value) {
+              inp.value = `${kartuSantriAktif.nim} - ${kartuSantriAktif.nama}`;
+              toggleClearBtn('inpKartuSantri', 'btnClearKartu');
+            }
           }
           muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
         }
@@ -1325,6 +1442,91 @@
         syncEl.textContent = `Gagal sync (${formatJam()})`;
         if (!isSilent) container.innerHTML = `<div class="loading">Gagal memuat: ${err.message}</div>`;
       });
+  }
+
+  /* ===== LEDGER: PEMETAAN KOLOM, TOTAL & TANGGAL AKHIR ===== */
+  function parseNominalLedger(raw) {
+    if (raw === null || raw === undefined) return 0;
+    let s = String(raw).trim();
+    if (!s) return 0;
+    const neg = /^\(.*\)$/.test(s) || /^-/.test(s);
+    s = s.replace(/[^\d.,]/g, '');
+    if (!s) return 0;
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    else s = s.replace(',', '.');
+    const val = Number(s);
+    if (!Number.isFinite(val)) return 0;
+    return neg ? -Math.abs(val) : val;
+  }
+
+  function formatRupiahLedger(n) {
+    const sign = n < 0 ? '-' : '';
+    return `${sign}Rp ${Math.round(Math.abs(n)).toLocaleString('id-ID')}`;
+  }
+
+  function ekstrakTanggalTerakhir(rows) {
+    const polaTgl = /\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/g;
+    let terakhir = '';
+    (rows || []).forEach(r => {
+      const teks = (r || []).map(c => String(c ?? '').trim()).join(' ');
+      const matches = teks.match(polaTgl);
+      if (matches && matches.length) terakhir = matches[matches.length - 1];
+    });
+    return terakhir || '-';
+  }
+
+  function deteksiKolomLedger(header) {
+    const h = (header || []).map(c => String(c ?? '').trim().toLowerCase());
+    const findIdx = (preds) => h.findIndex(x => preds.some(p => p.test(x)));
+
+    const idxNo = findIdx([/^no\.?$/, /nomor/]);
+    const idxNim = findIdx([/^nim$/, /^nis$/, /hari/, /tgl/, /tanggal/]);
+    const idxNama = findIdx([/nama/, /keterangan/, /uraian/, /rincian/]);
+    const idxMasuk = findIdx([/masuk/, /debet/, /debit/, /penerimaan/, /setor/]);
+    const idxKeluar = findIdx([/keluar/, /kredit/, /credit/, /pengeluaran/, /tarik/]);
+    const idxSaldo = findIdx([/saldo/, /sisa/]);
+
+    return {
+      no: idxNo >= 0 ? idxNo : 0,
+      id: idxNim >= 0 ? idxNim : 1,
+      nama: idxNama >= 0 ? idxNama : 2,
+      masuk: idxMasuk >= 0 ? idxMasuk : 3,
+      keluar: idxKeluar >= 0 ? idxKeluar : 4,
+      saldo: idxSaldo >= 0 ? idxSaldo : 5
+    };
+  }
+
+  function updateLedgerSummary(rows) {
+    const bar = document.getElementById('ledgerSummaryBar');
+    const isLedger = LEDGER_SHEETS.has(currentSheet);
+    bar.classList.toggle('hidden', !isLedger);
+    if (!isLedger || !rows || rows.length < 2) return;
+
+    const map = deteksiKolomLedger(rows[0]);
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+    let saldoTerakhir = null;
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const labelGabung = `${r[map.id] ?? ''} ${r[map.nama] ?? ''}`.toUpperCase();
+      if (/^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(labelGabung.trim())) continue;
+
+      const m = parseNominalLedger(r[map.masuk]);
+      const k = parseNominalLedger(r[map.keluar]);
+      const sRaw = String(r[map.saldo] ?? '').trim();
+
+      totalMasuk += m;
+      totalKeluar += k;
+      if (sRaw !== '') saldoTerakhir = parseNominalLedger(sRaw);
+    }
+
+    const saldoAkhir = saldoTerakhir !== null ? saldoTerakhir : (totalMasuk - totalKeluar);
+    document.getElementById('sumUangMasuk').textContent = formatRupiahLedger(totalMasuk);
+    document.getElementById('sumUangKeluar').textContent = formatRupiahLedger(totalKeluar);
+    document.getElementById('sumSaldoAkhir').textContent = formatRupiahLedger(saldoAkhir);
+    document.getElementById('sumTanggalAkhir').textContent = ekstrakTanggalTerakhir(rows);
   }
 
   /* ===== WARNA ASLI & DETEKSI MERAH KELUAR ===== */
@@ -1358,7 +1560,7 @@
     return false;
   }
 
-  /* ===== PEMBERSIHAN HEADER & KOLOM REKAP BULANAN (SAMPAI INFAQ PENGEMBANGAN) ===== */
+  /* ===== PEMBERSIHAN HEADER & KOLOM REKAP BULANAN ===== */
   function isBarisTanggalAtauKosong(row) {
     if (!Array.isArray(row)) return true;
     const joined = row.map(c => String(c ?? '').trim()).join('');
@@ -1661,6 +1863,7 @@
     if (!s) return;
     kartuSantriAktif = s;
     document.getElementById('inpKartuSantri').value = `${s.nim} - ${s.nama}`;
+    toggleClearBtn('inpKartuSantri', 'btnClearKartu');
     document.getElementById('kartuSuggestions').classList.add('hidden');
     kartuActiveIndex = -1;
     muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
@@ -1880,11 +2083,45 @@
     const bgRows = dataset.bg || [];
     const hasPeng = Boolean(dataset.hasPeng);
     const container = document.getElementById('tableContainer');
+    updateLedgerSummary(rows);
+
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
 
     const header = rows[0];
     const headerBg = bgRows[0] || [];
     const pengIdx = hasPeng ? header.length - 1 : -1;
+
+    if (LEDGER_SHEETS.has(currentSheet)) {
+      const map = deteksiKolomLedger(header);
+      const cols = [
+        { key: 'no',     label: header[map.no]     || 'No',          cls: 'ctr', w: '7%'  },
+        { key: 'id',     label: header[map.id]     || 'NIM / Hari',  cls: 'ctr', w: '13%' },
+        { key: 'nama',   label: header[map.nama]   || 'Nama / Ket',  cls: '',    w: '32%' },
+        { key: 'masuk',  label: header[map.masuk]  || 'Masuk',       cls: 'num', w: '16%' },
+        { key: 'keluar', label: header[map.keluar] || 'Keluar',      cls: 'num', w: '16%' },
+        { key: 'saldo',  label: header[map.saldo]  || 'Saldo',       cls: 'num', w: '16%' }
+      ];
+      let html = `<table class="data-tbl ledger-fit"><colgroup>${cols.map(c => `<col style="width:${c.w}">`).join('')}</colgroup><thead><tr>`;
+      cols.forEach(c => { html += `<th class="${c.cls}">${escapeHtml(c.label)}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const bgRow = bgRows[i] || [];
+        html += '<tr>';
+        cols.forEach(c => {
+          const idx = map[c.key];
+          const val = r[idx] ?? '';
+          const bg = normalisasiBgHex(bgRow[idx]);
+          const styleAttr = bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : '';
+          html += `<td class="${c.cls}"${styleAttr}>${escapeHtml(val)}</td>`;
+        });
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+      return;
+    }
 
     if (currentSheet === 'REKAP BULANAN') {
       const colGroup = header.map((_, i) => {
@@ -2075,6 +2312,8 @@
   setPendingQueue(getPendingQueue());
   renderItemsForm();
   updatePreview();
+  toggleClearBtn('inpCariSantri', 'btnClearSantri');
+  toggleClearBtn('inpKartuSantri', 'btnClearKartu');
   loadSantri();
 </script>
 </body>
