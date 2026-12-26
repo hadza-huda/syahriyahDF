@@ -545,84 +545,9 @@
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
-      /* ===== SPLASH SCREEN (WHITE BG + LOGO + SYAHRIYAH DARUL FALAH) ===== */
-    #dfSplashScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 24px;
-      text-align: center;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-    #dfSplashScreen.df-splash-hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    #dfSplashScreen .df-splash-logo {
-      width: 112px;
-      height: 112px;
-      object-fit: contain;
-      display: block;
-    }
-    #dfSplashScreen .df-splash-title {
-      font-family: 'CinzelDF', 'Cinzel', Georgia, serif;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      color: #064e2b;
-      margin: 0;
-    }
-    #dfSplashScreen .df-splash-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: #4b5563;
-      margin: 0;
-    }
-    #dfSplashScreen .df-splash-bar {
-      width: 140px;
-      height: 4px;
-      border-radius: 999px;
-      background: #e5e7eb;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    #dfSplashScreen .df-splash-bar > i {
-      display: block;
-      width: 45%;
-      height: 100%;
-      background: #0d8a4b;
-      border-radius: 999px;
-      animation: dfSplashSlide 1s ease-in-out infinite alternate;
-    }
-    @keyframes dfSplashSlide {
-      from { transform: translateX(-10%); width: 35%; }
-      to { transform: translateX(130%); width: 55%; }
-    }
-
-      #view-sheet .card.tf-clean-mode .toolbar-head,
-    #view-sheet .card.tf-clean-mode .toolbar-one-line,
-    #view-sheet .card.tf-clean-mode #ledgerSummaryBar {
-      display: none !important;
-    }
-
   </style>
 </head>
 <body>
-
-<div id="dfSplashScreen" aria-hidden="true">
-  <img class="df-splash-logo asset-logo" src="./logo.png" alt="Logo Darul Falah" />
-  <h2 class="df-splash-title">SYAHRIYAH DARUL FALAH</h2>
-  <p class="df-splash-sub">Ma'had Al Islam Darul Falah • 2026–2027</p>
-  <div class="df-splash-bar"><i></i></div>
-</div>
-
 
 <header>
   <div class="brand" onclick="openTab('MENU')">
@@ -1089,15 +1014,7 @@
     document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif);
   }
 
-    function syncTfBelumDiambilHeader(isTfTab) {
-    const card = document.querySelector('#view-sheet .card');
-    if (card) card.classList.toggle('tf-clean-mode', isTfTab);
-    if (currentSheet === 'DATA TF INFAQ KONSUMSI') { syncTfBelumDiambilHeader(true); return; }
-    const bar = document.getElementById('ledgerSummaryBar');
-    if (bar) bar.classList.toggle('hidden', isTfTab || !LEDGER_SHEETS.has(currentSheet));
-  }
-
-function openTab(name, btnEl) {
+  function openTab(name, btnEl) {
     ringkasModeAktif = false;
     document.getElementById('ringkasKonsumsiPanel')?.classList.add('hidden');
     document.getElementById('btnRingkasLedger')?.classList.remove('active');
@@ -1121,7 +1038,7 @@ function openTab(name, btnEl) {
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
       document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
-      syncTfBelumDiambilHeader(name === 'DATA TF INFAQ KONSUMSI');
+      document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
       sinkronkanVisibilitasKartu(name);
       if (name === KARTU_SHEET_NAME) {
         toggleClearBtn('inpKartuSantri', 'btnClearKartu');
@@ -1439,7 +1356,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const isRekap = name === 'REKAP BULANAN';
     const isKartu = name === KARTU_SHEET_NAME;
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
-    syncTfBelumDiambilHeader(name === 'DATA TF INFAQ KONSUMSI');
+    document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
     sinkronkanVisibilitasKartu(name);
 
     if (isKartu) { renderKartuSyahriyah(); muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah()); }
@@ -1455,10 +1372,9 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       .then(async res => {
         if (res.status !== 'ok') {
           if (name === 'LAPORAN KONSUMSI') {
-            res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
-          } else {
-            throw new Error(res.message || 'Gagal memuat sheet');
+            return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
           }
+          throw new Error(res.message);
         }
         if (name === 'LAPORAN KONSUMSI' && (!Array.isArray(res.rows) || res.rows.length <= 1)) {
           const fb = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
@@ -2251,7 +2167,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const panel = document.getElementById('ringkasKonsumsiPanel');
     const tblWrap = document.getElementById('tableContainer');
     if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
-    if (tblWrap) tblWrap.classList.remove('hidden');
+    if (tblWrap) tblWrap.classList.add('hidden');
     panel.classList.remove('hidden');
 
     const data = hitungRingkasKonsumsi(rows || []);
@@ -2375,8 +2291,8 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const safeRows = Array.isArray(rows) ? rows : [];
     const defaults = [
       { key: 'KONSUMSI', label: 'Konsumsi', startCol: 0 },
-      { key: 'INFAQ', label: 'Infaq', startCol: 6 },
-      { key: 'TABUNGAN', label: 'Tabungan', startCol: 12 }
+      { key: 'INFAQ', label: 'Infaq', startCol: 5 },
+      { key: 'TABUNGAN', label: 'Tabungan', startCol: 11 }
     ];
     const maxCols = safeRows.reduce((m, r) => Math.max(m, (r || []).length), 0);
     const detected = [];
@@ -2384,12 +2300,12 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       const row = safeRows[rIdx] || [];
       for (let c = 0; c < row.length; c++) {
         const cell = String(row[c] ?? '').toUpperCase().trim();
-        if ((cell === 'KONSUMSI' || cell === 'TF KONSUMSI') && !detected.some(d => d.key === 'KONSUMSI')) {
-          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol: Math.max(0, c - 2) });
-        } else if ((cell === 'INFAQ' || cell === 'TF INFAQ') && !detected.some(d => d.key === 'INFAQ')) {
-          detected.push({ key: 'INFAQ', label: 'Infaq', startCol: Math.max(0, c - 2) });
-        } else if ((cell === 'TABUNGAN' || cell === 'TF TABUNGAN') && !detected.some(d => d.key === 'TABUNGAN')) {
-          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol: Math.max(0, c - 2) });
+        if (cell === 'KONSUMSI' && !detected.some(d => d.key === 'KONSUMSI')) {
+          detected.push({ key: 'KONSUMSI', label: 'Konsumsi', startCol: c });
+        } else if (cell === 'INFAQ' && !detected.some(d => d.key === 'INFAQ')) {
+          detected.push({ key: 'INFAQ', label: 'Infaq', startCol: c });
+        } else if (cell === 'TABUNGAN' && !detected.some(d => d.key === 'TABUNGAN')) {
+          detected.push({ key: 'TABUNGAN', label: 'Tabungan', startCol: c });
         }
       }
     }
@@ -2412,18 +2328,16 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
         const r = safeRows[i] || [];
         const noRaw = String(r[c] ?? '').trim();
         const tglRaw = String(r[c + 1] ?? '').trim();
-        const rekapRaw = String(r[c + 2] ?? '').trim();
-        const ketRaw = String(r[c + 3] ?? '').trim();
-        const nomRaw = r[c + 4];
+        const ketRaw = String(r[c + 2] ?? '').trim();
+        const nomRaw = r[c + 3];
 
-        const rekapUpper = rekapRaw.toUpperCase();
         const ketUpper = ketRaw.toUpperCase();
-        if (!rekapRaw && !ketRaw && !tglRaw) continue;
-        if (/^(KONSUMSI|INFAQ|TABUNGAN|TF KONSUMSI|TF INFAQ|TF TABUNGAN|NO|HARI|HARI \/ TGL|KETERANGAN|KET|NOMINAL|TOTAL|JUMLAH)$/i.test(rekapUpper) || /^(KET|KETERANGAN|NOMINAL)$/i.test(ketUpper)) continue;
-        if (/^TF$/i.test(noRaw) || /^TF$/i.test(rekapUpper)) continue;
+        if (!ketRaw && !tglRaw) continue;
+        if (/^(KONSUMSI|INFAQ|TABUNGAN|NO|HARI|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketUpper)) continue;
+        if (/^TF$/i.test(noRaw) || /^TF$/i.test(ketUpper)) continue;
 
-        const rekapMatch = rekapUpper.match(/REKAP\s*0*(\d+)/i);
-        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : (rekapRaw || '-');
+        const rekapMatch = ketUpper.match(/REKAP\s*0*(\d+)/i);
+        const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : ketRaw;
         const nom = parseNominalTfSheet(nomRaw);
         const sudah = isStatusTfSudahDiambil(ketRaw);
         const belum = isStatusTfBelumDiambil(ketRaw);
@@ -2455,8 +2369,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
 
     const grandTotalBelum = sections.reduce((sum, s) => sum + s.totalBelum, 0);
     const grandCountBelum = sections.reduce((sum, s) => sum + s.countBelum, 0);
-    const grandTotalSudah = sections.reduce((sum, s) => sum + s.totalSudah, 0);
-    return { sections, grandTotalBelum, grandCountBelum, grandTotalSudah };
+    return { sections, grandTotalBelum, grandCountBelum };
   }
 
   let activeTfSubTab = 'KONSUMSI'; // 'KONSUMSI' | 'INFAQ' | 'TABUNGAN' | 'SEMUA'
@@ -2543,7 +2456,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       ? `${activeStats.countBelum} rekap berstatus TF (Sudah diambil: ${formatRupiahLedger(activeStats.totalSudah)})`
       : `${data.grandCountBelum} rekap berstatus TF di 3 kelompok`;
 
-    if (tblWrap) tblWrap.classList.remove('hidden');
+    if (tblWrap) tblWrap.classList.add('hidden');
     panel.classList.remove('hidden');
     panel.innerHTML = `
       <div class="ringkas-head">
@@ -2575,126 +2488,12 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
   }
 
   function renderTable(dataset) {
-    const rows = (dataset && dataset.rows) || [], bgRows = (dataset && dataset.bg) || [], hasPeng = Boolean(dataset && dataset.hasPeng);
+    const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
     const container = document.getElementById('tableContainer');
-    if (!container) return;
-    try {
-      updateLedgerSummary(rows);
-    } catch (e) {
-      console.warn('updateLedgerSummary error:', e);
-    }
+    updateLedgerSummary(rows);
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
 
     const header = rows[0], headerBg = bgRows[0] || [], pengIdx = hasPeng ? header.length - 1 : -1;
-
-    if (currentSheet === 'DATA TF INFAQ KONSUMSI') {
-      const dataTf = hitungTfBelumDiambil(rows);
-      const byKey = {};
-      dataTf.sections.forEach(s => { byKey[s.key] = s; });
-      const kStats = byKey.KONSUMSI || { key: 'KONSUMSI', label: 'Konsumsi', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
-      const iStats = byKey.INFAQ || { key: 'INFAQ', label: 'Infaq', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
-      const tStats = byKey.TABUNGAN || { key: 'TABUNGAN', label: 'Tabungan', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
-
-      const activeSec =
-        activeTfSubTab === 'INFAQ' ? iStats :
-        activeTfSubTab === 'TABUNGAN' ? tStats :
-        activeTfSubTab === 'SEMUA' ? null : kStats;
-
-      const listSecs = activeSec ? [activeSec] : [kStats, iStats, tStats];
-      const tfSubBar = `
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu</button>
-          <button type="button" class="btn btn-sm ${activeTfSubTab === 'KONSUMSI' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('KONSUMSI')">TF KONSUMSI (${formatRupiahLedger(kStats.totalBelum)})</button>
-          <button type="button" class="btn btn-sm ${activeTfSubTab === 'INFAQ' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('INFAQ')">TF INFAQ (${formatRupiahLedger(iStats.totalBelum)})</button>
-          <button type="button" class="btn btn-sm ${activeTfSubTab === 'TABUNGAN' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('TABUNGAN')">TF TABUNGAN (${formatRupiahLedger(tStats.totalBelum)})</button>
-          <button type="button" class="btn btn-sm ${activeTfSubTab === 'SEMUA' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('SEMUA')">SEMUA (${formatRupiahLedger(dataTf.grandTotalBelum)})</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="refreshTabAktif()">Refresh</button>
-        </div>
-        <div class="ringkas-tbl-wrap" style="margin-bottom:10px;">
-          <table class="ringkas-tbl">
-            <thead>
-              <tr>
-                <th>Kelompok</th>
-                <th class="num">Sudah Diambil (TF-SDH)</th>
-                <th class="num">Belum Diambil (TF)</th>
-                <th class="num">Jumlah Total TF</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="lbl">TF KONSUMSI (A–E)</td>
-                <td class="num" style="color:#096939;font-weight:700;">${formatRupiahLedger(kStats.totalSudah)}</td>
-                <td class="num" style="color:#b91c1c;font-weight:700;">${formatRupiahLedger(kStats.totalBelum)}</td>
-                <td class="num">${formatRupiahLedger(kStats.totalSudah + kStats.totalBelum)}</td>
-              </tr>
-              <tr>
-                <td class="lbl">TF INFAQ (G–K)</td>
-                <td class="num" style="color:#096939;font-weight:700;">${formatRupiahLedger(iStats.totalSudah)}</td>
-                <td class="num" style="color:#b91c1c;font-weight:700;">${formatRupiahLedger(iStats.totalBelum)}</td>
-                <td class="num">${formatRupiahLedger(iStats.totalSudah + iStats.totalBelum)}</td>
-              </tr>
-              <tr>
-                <td class="lbl">TF TABUNGAN (M–Q)</td>
-                <td class="num" style="color:#096939;font-weight:700;">${formatRupiahLedger(tStats.totalSudah)}</td>
-                <td class="num" style="color:#b91c1c;font-weight:700;">${formatRupiahLedger(tStats.totalBelum)}</td>
-                <td class="num">${formatRupiahLedger(tStats.totalSudah + tStats.totalBelum)}</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td><strong>JUMLAH TF TOTAL</strong></td>
-                <td class="num" style="color:#096939;"><strong>${formatRupiahLedger(dataTf.grandTotalSudah)}</strong></td>
-                <td class="num" style="color:#b91c1c;"><strong>${formatRupiahLedger(dataTf.grandTotalBelum)}</strong></td>
-                <td class="num"><strong>${formatRupiahLedger(dataTf.grandTotalSudah + dataTf.grandTotalBelum)}</strong></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      `;
-
-      let html = tfSubBar;
-      listSecs.forEach(sec => {
-        const bodyRows = sec.items.length
-          ? sec.items.map(it => `
-              <tr>
-                <td class="ctr">${escapeHtml(it.no)}</td>
-                <td class="ctr">${escapeHtml(it.harTgl)}</td>
-                <td class="col-ket">${escapeHtml(it.rekap)} <span style="font-size:10px;color:#92400e;font-weight:700;">(${escapeHtml(it.status)})</span></td>
-                <td class="num">${formatRupiahLedger(it.nominal)}</td>
-              </tr>
-            `).join('')
-          : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Tidak ada TF belum diambil pada kelompok ${escapeHtml(sec.label)}.</td></tr>`;
-
-        html += `
-          <div style="margin-bottom:10px;">
-            <table class="data-tbl ledger-fit">
-              <thead>
-                <tr>
-                  <th colspan="4" style="background:#064e2b;color:#fffbe0;text-align:left;">KELOMPOK ${escapeHtml(sec.label.toUpperCase())} — TF BELUM DIAMBIL (${sec.countBelum} item)</th>
-                </tr>
-                <tr>
-                  <th class="ctr" style="width:54px;">NO</th>
-                  <th class="ctr" style="width:92px;">HARI / TGL</th>
-                  <th class="col-ket">KETERANGAN</th>
-                  <th class="num" style="width:120px;">NOMINAL</th>
-                </tr>
-              </thead>
-              <tbody>${bodyRows}</tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="3"><strong>TOTAL TF BELUM DIAMBIL — ${escapeHtml(sec.label.toUpperCase())}</strong></td>
-                  <td class="num"><strong>${formatRupiahLedger(sec.totalBelum)}</strong></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-      renderTfBelumDiambilBanner(rows);
-      return;
-    }
 
     if (LEDGER_SHEETS.has(currentSheet)) {
       const map = deteksiKolomLedger(rows);
@@ -2808,13 +2607,9 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     container.innerHTML = html + '</tbody></table>';
       renderTfBelumDiambilBanner(rows);
     renderLaporanKonsumsitab(rows);
-      console.error('renderTable error:', err);
-      container.innerHTML = `<div class="loading" style="color:#b91c1c;">Error render tabel (${escapeHtml(currentSheet)}): ${escapeHtml(err.message || err)}</div>`;
-    }
   }
 
-  
-function filterTable() {
+  function filterTable() {
     if (!currentRows.length) return renderTable({ rows: [], bg: [], hasPeng: false });
     const q = document.getElementById('sheetSearch').value.toLowerCase();
     let baseRows = currentRows, baseBg = currentBgColors;
@@ -2863,22 +2658,6 @@ function filterTable() {
   toggleClearBtn('inpCariSantri', 'btnClearSantri');
   toggleClearBtn('inpKartuSantri', 'btnClearKartu');
   loadSantri();
-</script>
-<script>
-  (function initDfSplashScreen() {
-    function hideSplash() {
-      const el = document.getElementById('dfSplashScreen');
-      if (!el || el.classList.contains('df-splash-hide')) return;
-      el.classList.add('df-splash-hide');
-      setTimeout(() => { el.remove(); }, 420);
-    }
-    if (document.readyState === 'complete') {
-      setTimeout(hideSplash, 650);
-    } else {
-      window.addEventListener('load', () => setTimeout(hideSplash, 650), { once: true });
-      setTimeout(hideSplash, 2600);
-    }
-  })();
 </script>
 </body>
 </html>
