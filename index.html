@@ -4,9 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Syahriyah & Kwitansi - Darul Falah</title>
+  <meta name="theme-color" content="#0d8a4b" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="32x32" href="./logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
+    @font-face {
+      font-family: 'KaligrafiDF';
+      src: local('Amiri Bold'), local('Amiri'),
+           url('./Amiri-Bold.woff2') format('woff2'),
+           url('https://fonts.gstatic.com/s/amiri/v27/J7acNPd8CGxBHpUrtLMS7w.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --primary: #0d8a4b;
       --primary-dark: #096939;
@@ -28,46 +43,167 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 12px 16px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 50;
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    header .brand { display: flex; align-items: center; gap: 10px; }
+    header .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     header img { width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
     header h1 { font-size: 16px; margin: 0; line-height: 1.2; }
     header small { font-size: 11px; opacity: 0.9; }
+    .net-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); white-space: nowrap;
+    }
+    .net-pill.offline { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
 
     .tabs {
-      display: flex;
-      overflow-x: auto;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 6px 8px;
-      gap: 6px;
-      position: sticky;
-      top: 58px;
-      z-index: 40;
-      -webkit-overflow-scrolling: touch;
+      display: flex; overflow-x: auto; background: #fff; border-bottom: 1px solid var(--border);
+      padding: 6px 8px; gap: 6px; position: sticky; top: 54px; z-index: 40; -webkit-overflow-scrolling: touch;
     }
     .tab-btn {
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      white-space: nowrap; border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    main { padding: 14px; max-width: 1100px; margin: 0 auto; }
+    main { padding: 12px; max-width: 1160px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px; }
+
+    /* ===== DASHBOARD MENU UTAMA (STYLE EXCEL/SHEET) ===== */
+    .dash-frame {
+      background: #e66100;
+      padding: 12px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    }
+    .dash-inner {
+      background: #92d050;
+      padding: 10px 12px 14px;
+      border: 2px solid #c95400;
+    }
+    .dash-banner {
+      background: #ffff00;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      margin-bottom: 14px;
+      border-radius: 2px;
+    }
+    .dash-banner img.dash-logo {
+      width: 68px; height: 68px; object-fit: contain;
+    }
+    .dash-banner-title { text-align: center; }
+    .dash-banner-title h2 {
+      margin: 0; font-size: 20px; font-weight: 800; color: #000; font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.4px;
+    }
+    .dash-banner-title p {
+      margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #111;
+    }
+    .dash-banner img.dash-utlubu {
+      height: 58px; max-width: 240px; object-fit: contain;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash-banner { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+    @media (max-width: 560px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    .dash-panel {
+      background: #4b8ea1;
+      border: 2px solid #163640;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dash-panel.dark { background: #2c5b82; }
+    .dash-arrow {
+      background: #ff0000;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      padding: 7px 14px 7px 8px;
+      letter-spacing: 0.5px;
+      border: 2px solid #fff;
+      clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
+      text-transform: uppercase;
+    }
+    .dash-btn {
+      background: linear-gradient(180deg, #d07875 0%, #b44e4a 52%, #8e3532 100%);
+      color: #fff;
+      border: 1px solid #6b2421;
+      border-radius: 6px;
+      padding: 12px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.45), 0 3px 5px rgba(0,0,0,0.32);
+      text-transform: uppercase;
+      line-height: 1.25;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .dash-btn:hover { filter: brightness(1.08); }
+    .dash-btn:active { transform: translateY(1px); }
+
+    .dash-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 12px;
+      align-items: end;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px) {
+      .dash-bottom { grid-template-columns: 1fr; }
+    }
+    .dash-note {
+      background: #e29592;
+      border: 2px solid #1f1f1f;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.4;
+    }
+    .dash-credit {
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #000;
+      padding-bottom: 6px;
+    }
+    .dash-info-box {
+      background: #ffcc00;
+      border: 2px solid #111;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-style: italic;
+      font-weight: 600;
+      color: #111;
+      line-height: 1.38;
+    }
+
+    /* ===== TOOLBAR & TABLE ===== */
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
     .toolbar-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input[type="text"], input[type="number"], input[type="date"], select {
@@ -88,103 +224,44 @@
     table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 2; }
     table.data-tbl tbody tr:nth-child(even) { background: #f9fafb; }
 
+    /* ===== FORM KWITANSI ===== */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-
-    .items-box {
-      border: 1px solid #d1fae5;
-      background: #f6fbf8;
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    .items-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .item-row {
-      display: grid;
-      grid-template-columns: 1.3fr 1.5fr 0.8fr 0.8fr 0.8fr auto;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    @media (max-width: 720px) {
-      .item-row { grid-template-columns: 1fr 1fr; }
-    }
+    .items-box { border: 1px solid #d1fae5; background: #f6fbf8; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+    .items-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .item-row { display: grid; grid-template-columns: 1.3fr 1.5fr 0.8fr 0.8fr 0.8fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+    @media (max-width: 720px) { .item-row { grid-template-columns: 1fr 1fr; } }
 
     .kw-scroll { overflow-x: auto; padding-bottom: 6px; }
     #kwitansi-preview {
-      display: flex;
-      width: 780px;
-      min-width: 780px;
-      border: 2px solid #0d8a4b;
-      background: #fff;
-      margin: 0 auto;
-      color: #000;
+      display: flex; width: 780px; min-width: 780px; border: 2px solid #0d8a4b; background: #fff; margin: 0 auto; color: #000;
     }
     .kw-strip {
-      width: 48px;
-      background: #0d8a4b;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 48px; background: #0d8a4b; color: #fff; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; flex-shrink: 0;
     }
     .kw-strip span {
-      display: inline-block;
-      transform: rotate(-90deg);
-      transform-origin: center center;
-      white-space: nowrap;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 6px;
-      line-height: 1;
+      display: inline-block; transform: rotate(-90deg); transform-origin: center center;
+      white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: 6px; line-height: 1;
     }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
-
-    .kw-header {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: start;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
+    .kw-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px; margin-bottom: 6px; }
     .kw-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .kw-logo { width: 56px; height: 56px; object-fit: contain; flex-shrink: 0; }
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
     .kw-title-box .badge-df {
-      display: inline-block; background: #0d8a4b; color: #fff;
-      font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; letter-spacing: 0.5px;
+      display: inline-block; background: #0d8a4b; color: #fff; font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; letter-spacing: 0.5px;
     }
     .kw-title-box p { margin: 0; font-size: 11px; color: #0d8a4b; font-style: italic; font-weight: 700; }
-
     .kw-bismillah-txt {
-      direction: rtl;
-      text-align: center;
-      color: #0d8a4b;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.4;
-      padding-top: 2px;
-      white-space: nowrap;
-      user-select: none;
+      direction: rtl; text-align: center; color: #0d8a4b;
+      font-family: 'KaligrafiDF', 'Amiri', serif; font-size: 26px; font-weight: 700; line-height: 1.45;
+      padding-top: 2px; white-space: nowrap; user-select: none;
     }
-
     .kw-header-right { text-align: right; white-space: nowrap; }
     .kw-tgl-row { font-size: 12px; font-weight: 700; color: #0d8a4b; margin-bottom: 6px; }
     .kw-tgl-row span.val { color: #000; margin-left: 10px; }
-    .kw-badge-bukti {
-      background: #0d8a4b; color: #fff; font-weight: 800; font-size: 15px;
-      padding: 4px 14px; letter-spacing: 0.5px; display: inline-block;
-    }
+    .kw-badge-bukti { background: #0d8a4b; color: #fff; font-weight: 800; font-size: 15px; padding: 4px 14px; letter-spacing: 0.5px; display: inline-block; }
 
     .kw-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin: 6px 0 4px; }
     .kw-meta .lbl { color: #0d8a4b; }
@@ -202,28 +279,23 @@
     .kw-rincian-cell { font-size: 11px; font-weight: 700; letter-spacing: 0.2px; }
     .kw-total-val { font-weight: 800; }
 
-    .kw-terbilang {
-      display: flex; align-items: center;
-      border: 1px solid #0d8a4b; background: #e8f5ee;
-      margin-top: 5px; margin-bottom: 10px; font-size: 12px;
-    }
-    .kw-terbilang .lbl {
-      background: #fff; color: #0d8a4b; font-weight: 800;
-      padding: 4px 8px; border-right: 1px solid #0d8a4b; font-style: normal;
-    }
+    .kw-terbilang { display: flex; align-items: center; border: 1px solid #0d8a4b; background: #e8f5ee; margin-top: 5px; margin-bottom: 10px; font-size: 12px; }
+    .kw-terbilang .lbl { background: #fff; color: #0d8a4b; font-weight: 800; padding: 4px 8px; border-right: 1px solid #0d8a4b; }
     .kw-terbilang .val { padding: 4px 10px; font-style: italic; font-weight: 600; color: #000; }
 
     .kw-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; }
     .kw-bank { color: #0d8a4b; line-height: 1.38; font-weight: 600; }
     .kw-bank strong { font-size: 12px; }
     .kw-signs { display: flex; gap: 22px; text-align: center; }
-    .kw-sign-box { position: relative; width: 118px; color: #0d8a4b; font-weight: 600; }
-    .kw-sign-box img.ttd {
-      position: absolute; left: 50%; transform: translateX(-50%);
-      bottom: 10px; height: 56px; pointer-events: none;
+    .kw-sign-box { position: relative; width: 126px; color: #0d8a4b; font-weight: 600; }
+    .kw-sign-box img.ttd { position: relative; display: block; margin: 2px auto -18px; height: 54px; z-index: 2; pointer-events: none; }
+    .stempel-biru {
+      position: absolute; left: 50%; top: 12px; width: 96px; height: 96px;
+      transform: translateX(-50%) rotate(-14deg); opacity: 0.72; z-index: 1; pointer-events: none;
     }
-    .kw-sign-space { height: 42px; }
-    .kw-sign-name { color: #000; font-weight: 500; font-size: 11px; }
+    .stempel-biru.hidden { display: none !important; }
+    .kw-sign-space { height: 22px; }
+    .kw-sign-name { color: #000; font-weight: 500; font-size: 11px; position: relative; z-index: 3; }
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
@@ -232,23 +304,103 @@
 <body>
 
 <header>
-  <div class="brand">
+  <div class="brand" onclick="openTab('MENU')">
     <img class="asset-logo" src="./logo.png" alt="Logo" />
     <div>
       <h1>Syahriyah Darul Falah</h1>
       <small>Ma'had Al Islam Darul Falah • 2026–2027</small>
     </div>
   </div>
+  <div class="net-pill" id="netBadge">Online</div>
 </header>
 
 <div class="tabs" id="tabBar">
-  <button class="tab-btn active" data-tab="KWITANSI" onclick="openTab('KWITANSI', this)">+ Kwitansi Pembayaran</button>
+  <button class="tab-btn active" data-tab="MENU" onclick="openTab('MENU', this)">Menu Utama</button>
+  <button class="tab-btn" data-tab="KWITANSI" onclick="openTab('KWITANSI', this)">Kwitansi</button>
+  <button class="tab-btn" data-tab="Sheet4" onclick="openTab('Sheet4', this)">DATA BUKU</button>
+  <button class="tab-btn" data-tab="DATA REKAP" onclick="openTab('DATA REKAP', this)">DATA REKAP</button>
+  <button class="tab-btn" data-tab="REKAP BULANAN" onclick="openTab('REKAP BULANAN', this)">REKAP BULANAN</button>
+  <button class="tab-btn" data-tab="PENGELUARAN KONSUMSI" onclick="openTab('PENGELUARAN KONSUMSI', this)">REKAP KONSUMSI</button>
+  <button class="tab-btn" data-tab="PENGELUARAN INFAQ" onclick="openTab('PENGELUARAN INFAQ', this)">REKAP INFAQ</button>
+  <button class="tab-btn" data-tab="DATA TABUNGAN" onclick="openTab('DATA TABUNGAN', this)">REKAP TABUNGAN</button>
+  <button class="tab-btn" data-tab="PEMBAYARAN BANGUNAN" onclick="openTab('PEMBAYARAN BANGUNAN', this)">REKAP BANGUNAN</button>
+  <button class="tab-btn" data-tab="REKAP PENGEMBANGAN" onclick="openTab('REKAP PENGEMBANGAN', this)">REKAP PENGEMBANGAN</button>
+  <button class="tab-btn" data-tab="DATA CETAK KARTU SYAHRIYAH" onclick="openTab('DATA CETAK KARTU SYAHRIYAH', this)">DATA CETAK KARTU</button>
 </div>
 
 <main>
-  <section id="view-kwitansi">
+  <!-- DASHBOARD MENU UTAMA -->
+  <section id="view-menu">
+    <div class="dash-frame">
+      <div class="dash-inner">
+        <div class="dash-banner">
+          <img class="dash-logo asset-logo" src="./logo.png" alt="Logo Darul Falah" />
+          <div class="dash-banner-title">
+            <h2>FORM SYAHRIYAH SANTRI MA'HAD AL ISLAM DARUL FALAH</h2>
+            <p>PILANGBANGU, SEPAT, MASARAN, SRAGEN</p>
+          </div>
+          <img class="dash-utlubu" src="./utlubu.png" alt="Uthlubul Ilma" onerror="this.style.display='none'" />
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-panel">
+            <div class="dash-arrow">PEMBAYARAN</div>
+            <button class="dash-btn" onclick="openTab('KWITANSI')">KWITANSI</button>
+            <button class="dash-btn" onclick="openTab('Sheet4')">DATA BUKU</button>
+            <button class="dash-btn" onclick="openTab('DATA REKAP')">DATA REKAP</button>
+          </div>
+
+          <div class="dash-panel">
+            <div class="dash-arrow">RINCIAN</div>
+            <button class="dash-btn" onclick="openTab('PENGELUARAN KONSUMSI')">REKAP KONSUMSI</button>
+            <button class="dash-btn" onclick="openTab('PENGELUARAN INFAQ')">REKAP INFAQ</button>
+            <button class="dash-btn" onclick="openTab('DATA TABUNGAN')">REKAP TABUNGAN</button>
+          </div>
+
+          <div class="dash-panel">
+            <div class="dash-arrow">REKAPITULASI</div>
+            <button class="dash-btn" onclick="openTab('REKAP BULANAN')">REKAP BULANAN</button>
+            <button class="dash-btn" onclick="openTab('PEMBAYARAN BANGUNAN')">REKAP BANGUNAN</button>
+            <button class="dash-btn" onclick="openTab('REKAP PENGEMBANGAN')">REKAP PENGEMBANGAN</button>
+          </div>
+
+          <div class="dash-panel">
+            <div class="dash-arrow">CETAK</div>
+            <button class="dash-btn" onclick="openTab('DATA CETAK KARTU SYAHRIYAH')">DATA CETAK KARTU</button>
+            <button class="dash-btn" onclick="openTab('KWITANSI')">CETAK KWITANSI</button>
+          </div>
+
+          <div class="dash-panel dark">
+            <div class="dash-arrow">PENGEMBANG</div>
+            <button class="dash-btn" onclick="openTab('PROFIL')">PROFIL PENGEMBANG</button>
+          </div>
+        </div>
+
+        <div class="dash-bottom">
+          <div class="dash-note">
+            Petunjuk:<br/>
+            Pilih menu sesuai kebutuhan.<br/>
+            Mode offline aktif untuk cetak kwitansi.
+          </div>
+          <div class="dash-credit">Dibuat oleh : Huda Nurrahim (085186062242)</div>
+          <div class="dash-info-box">
+            Aplikasi Syahriyah & Kwitansi<br/>
+            Ma'had Al Islam Darul Falah<br/>
+            Pilangbangu, Sepat, Masaran, Sragen<br/>
+            Tahun Ajaran 2026–2027
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KWITANSI -->
+  <section id="view-kwitansi" class="hidden">
     <div class="card" id="kw-form-card">
-      <h3 style="margin:0 0 10px; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran (1–5 Bulan Sekaligus)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran (1–5 Bulan Sekaligus)</h3>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
+      </div>
       <div class="form-grid">
         <div class="form-group">
           <label>Cari Santri (NIM / Nama)</label>
@@ -280,6 +432,13 @@
           <label>Tahun Hijriyah</label>
           <input type="text" id="inpTahunH" value="1448 H" oninput="updatePreview()" />
         </div>
+        <div class="form-group">
+          <label>Stempel Biru Bendahara</label>
+          <select id="inpStempel" onchange="toggleStempel()">
+            <option value="on" selected>Tampilkan Stempel Biru</option>
+            <option value="off">Sembunyikan Stempel</option>
+          </select>
+        </div>
       </div>
 
       <div class="items-box">
@@ -292,6 +451,7 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button class="btn" onclick="simpanKeSheet()">Simpan ke Sheet & Refresh</button>
+        <button class="btn btn-outline" id="btnSyncQueue" onclick="flushPendingQueue(true)">Sync Antrean (0)</button>
         <button class="btn btn-outline" onclick="downloadGambarKwitansi()">Unduh Gambar Kwitansi (PNG)</button>
         <button class="btn btn-outline" onclick="bagikanGambarWA()">Bagikan Gambar WA</button>
         <button class="btn btn-outline" onclick="kirimWA()">Kirim Ringkasan WA</button>
@@ -350,6 +510,23 @@
             <div class="kw-signs">
               <div class="kw-sign-box">
                 Bendahara
+                <svg class="stempel-biru" id="stempelBiruSvg" viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <path id="ringAtas" d="M 18,60 A 42,42 0 1,1 102,60" />
+                    <path id="ringBawah" d="M 100,64 A 40,40 0 1,1 20,64" />
+                  </defs>
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="#0f4ca8" stroke-width="3.2" stroke-dasharray="180 4 90 4" />
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#0f4ca8" stroke-width="1.6" />
+                  <circle cx="60" cy="60" r="27" fill="none" stroke="#0f4ca8" stroke-width="1.4" stroke-dasharray="3 2" />
+                  <text fill="#0f4ca8" font-size="7.4" font-weight="800" letter-spacing="1.2">
+                    <textPath href="#ringAtas" startOffset="50%" text-anchor="middle">PP AL ISLAM DARUL FALAH</textPath>
+                  </text>
+                  <text fill="#0f4ca8" font-size="7.2" font-weight="800" letter-spacing="1.6">
+                    <textPath href="#ringBawah" startOffset="50%" text-anchor="middle">SEPAT • SRAGEN</textPath>
+                  </text>
+                  <text x="60" y="57" text-anchor="middle" fill="#0f4ca8" font-size="11" font-weight="900">DF</text>
+                  <text x="60" y="69" text-anchor="middle" fill="#0f4ca8" font-size="6.4" font-weight="800">BENDAHARA</text>
+                </svg>
                 <img class="ttd asset-ttd" src="./ttd.png" alt="TTD & Stempel" />
                 <div class="kw-sign-space"></div>
                 <div class="kw-sign-name">(....Huda Nur R....)</div>
@@ -371,6 +548,7 @@
     </div>
   </section>
 
+  <!-- SHEET VIEW -->
   <section id="view-sheet" class="hidden">
     <div class="card">
       <div class="toolbar">
@@ -379,6 +557,7 @@
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
         <div class="toolbar-controls">
+          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
           <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
           <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
             <option value="0">Auto: Mati</option>
@@ -394,10 +573,26 @@
       </div>
     </div>
   </section>
+
+  <!-- PROFIL PENGEMBANG -->
+  <section id="view-profil" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary);">Profil Pengembang</h3>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
+      </div>
+      <p style="margin:4px 0;"><strong>Nama:</strong> Huda Nurrahim</p>
+      <p style="margin:4px 0;"><strong>Lembaga:</strong> Ma'had Al Islam Darul Falah, Pilangbangu, Sepat, Masaran, Sragen</p>
+      <p style="margin:4px 0;"><strong>WhatsApp:</strong> <a href="https://wa.me/6285186062242" target="_blank">0851 8606 2242</a></p>
+      <p style="margin:4px 0;"><strong>Rekening BRI:</strong> 6883 0102817 0536 a.n PP AL ISLAM DARUL FALAH</p>
+    </div>
+  </section>
 </main>
 
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRM6deFHWoisEjqYUcvjhCQYqkL2myLZ8EbDxXf-5Ob7yZvsaWa9d-aV1WiZ3i_R3n/exec';
+  const SANTRI_CACHE_KEY = 'df_santri_cache_v1';
+  const QUEUE_CACHE_KEY = 'df_pending_queue_v1';
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
@@ -416,6 +611,29 @@
   pasangFallbackGambar('.asset-logo', LOGO_SOURCES);
   pasangFallbackGambar('.asset-ttd', TTD_SOURCES);
 
+  function toggleStempel() {
+    const val = document.getElementById('inpStempel').value;
+    document.getElementById('stempelBiruSvg').classList.toggle('hidden', val === 'off');
+  }
+
+  function updateNetBadge() {
+    const badge = document.getElementById('netBadge');
+    const online = navigator.onLine;
+    badge.textContent = online ? 'Online' : 'Offline';
+    badge.classList.toggle('offline', !online);
+  }
+
+  function getPendingQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_CACHE_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function setPendingQueue(arr) {
+    localStorage.setItem(QUEUE_CACHE_KEY, JSON.stringify(arr));
+    const btn = document.getElementById('btnSyncQueue');
+    if (btn) btn.textContent = `Sync Antrean (${arr.length})`;
+  }
+
   const BULAN_HIJRIYAH = [
     'SYAWAL', "DZ. QA'DAH", 'DZ. HIJAH', 'MUHARRAM', 'SHAFAR',
     'RABIUL AWAL', 'RABIUL AKHIR', 'JUMADIL AWAL', 'JUMADIL AKHIR',
@@ -433,51 +651,54 @@
     725: { k: 285, i: 215, t: 225 }
   };
 
-  const SHEETS_LIST = [
-    'Sheet4', 'DATA REKAP', 'REKAP BULANAN', 'RINCI KONSUMSI & INFAQ S2',
-    'REKAP PENGEMBANGAN', 'PEMBAYARAN BANGUNAN', 'PENGELUARAN KONSUMSI',
-    'PENGELUARAN INFAQ', 'DATA TF INFAQ KONSUMSI', 'DATA CETAK KARTU SYAHRIYAH',
-    'KAS KONSUMSI & INFAQ', 'DATA TABUNGAN', 'PENGELUARAN PENGEMBANGAN'
-  ];
-
-  let itemsBulan = [
-    { bulan: 'RAJAB', preset: '675', k: 285, i: 190, t: 200 }
-  ];
-
+  let itemsBulan = [{ bulan: 'RAJAB', preset: '675', k: 285, i: 190, t: 200 }];
   let currentSheet = '';
   let currentRows = [];
   let autoRefreshTimer = null;
 
-  const tabBar = document.getElementById('tabBar');
-  SHEETS_LIST.forEach(name => {
-    const btn = document.createElement('button');
-    btn.className = 'tab-btn';
-    btn.dataset.tab = name;
-    btn.textContent = name;
-    btn.onclick = () => openTab(name, btn);
-    tabBar.appendChild(btn);
-  });
-
   document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
+
+  function openTab(name, btnEl) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${name}"]`);
+    if (targetBtn) targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+    document.getElementById('view-menu').classList.add('hidden');
+    document.getElementById('view-kwitansi').classList.add('hidden');
+    document.getElementById('view-sheet').classList.add('hidden');
+    document.getElementById('view-profil').classList.add('hidden');
+
+    if (name === 'MENU') {
+      stopAutoRefresh();
+      document.getElementById('view-menu').classList.remove('hidden');
+    } else if (name === 'KWITANSI') {
+      stopAutoRefresh();
+      document.getElementById('view-kwitansi').classList.remove('hidden');
+    } else if (name === 'PROFIL') {
+      stopAutoRefresh();
+      document.getElementById('view-profil').classList.remove('hidden');
+    } else {
+      document.getElementById('view-sheet').classList.remove('hidden');
+      loadSheet(name);
+      startAutoRefresh();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function setJumlahBulan() {
     const target = Number(document.getElementById('inpJumlahBulan').value || 1);
     while (itemsBulan.length < target) {
       const nextIdx = itemsBulan.length;
-      const bulanDefault = BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length];
-      itemsBulan.push({ bulan: bulanDefault, preset: '675', k: 285, i: 190, t: 200 });
+      itemsBulan.push({ bulan: BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length], preset: '675', k: 285, i: 190, t: 200 });
     }
-    if (itemsBulan.length > target) {
-      itemsBulan = itemsBulan.slice(0, target);
-    }
+    if (itemsBulan.length > target) itemsBulan = itemsBulan.slice(0, target);
     renderItemsForm();
     updatePreview();
   }
 
   function tambahBarisBulan() {
     if (itemsBulan.length >= 5) return;
-    const nextIdx = itemsBulan.length;
-    itemsBulan.push({ bulan: BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length], preset: '675', k: 285, i: 190, t: 200 });
+    itemsBulan.push({ bulan: BULAN_HIJRIYAH[itemsBulan.length % BULAN_HIJRIYAH.length], preset: '675', k: 285, i: 190, t: 200 });
     document.getElementById('inpJumlahBulan').value = String(itemsBulan.length);
     renderItemsForm();
     updatePreview();
@@ -494,11 +715,7 @@
   function applyPresetItem(idx, val) {
     itemsBulan[idx].preset = val;
     const p = PRESET_SYAHRIYAH[Number(val)];
-    if (p) {
-      itemsBulan[idx].k = p.k;
-      itemsBulan[idx].i = p.i;
-      itemsBulan[idx].t = p.t;
-    }
+    if (p) { itemsBulan[idx].k = p.k; itemsBulan[idx].i = p.i; itemsBulan[idx].t = p.t; }
     renderItemsForm();
     updatePreview();
   }
@@ -548,11 +765,8 @@
   function hitungRekapItems() {
     let sumK = 0, sumI = 0, sumT = 0, sumRibu = 0;
     itemsBulan.forEach(it => {
-      const k = Number(it.k || 0);
-      const i = Number(it.i || 0);
-      const t = Number(it.t || 0);
-      sumK += k; sumI += i; sumT += t;
-      sumRibu += (k + i + t);
+      const k = Number(it.k || 0), i = Number(it.i || 0), t = Number(it.t || 0);
+      sumK += k; sumI += i; sumT += t; sumRibu += (k + i + t);
     });
     return { sumK, sumI, sumT, sumRibu, totalRp: sumRibu * 1000 };
   }
@@ -610,6 +824,7 @@
   }
 
   async function tungguGambarSiap() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const imgs = Array.from(document.querySelectorAll('#kwitansi-preview img')).filter(img => img.offsetParent !== null);
     await Promise.all(imgs.map(img => {
       if (img.complete && img.naturalWidth > 0) return Promise.resolve();
@@ -623,8 +838,7 @@
 
   async function renderKwitansiCanvas() {
     await tungguGambarSiap();
-    const el = document.getElementById('kwitansi-preview');
-    return await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    return await html2canvas(document.getElementById('kwitansi-preview'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
   }
 
   function namaFileKwitansi() {
@@ -660,10 +874,7 @@
       const file = new File([blob], namaFile, { type: 'image/png' });
 
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        await navigator.share({
-          files: [file],
-          title: 'Bukti Pembayaran Syahriyah Darul Falah'
-        });
+        await navigator.share({ files: [file], title: 'Bukti Pembayaran Syahriyah Darul Falah' });
         statusEl.textContent = 'Gambar kwitansi berhasil dibagikan.';
         return;
       }
@@ -676,24 +887,28 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-
       statusEl.textContent = 'Perangkat ini tidak mendukung kirim file otomatis ke WA. Gambar sudah diunduh—lampirkan manual di WhatsApp.';
     } catch (err) {
-      if (err && err.name === 'AbortError') {
-        statusEl.textContent = 'Berbagi dibatalkan.';
-      } else {
-        statusEl.textContent = 'Gagal membagikan gambar: ' + (err.message || err);
-      }
+      statusEl.textContent = (err && err.name === 'AbortError') ? 'Berbagi dibatalkan.' : 'Gagal membagikan gambar: ' + (err.message || err);
     }
   }
 
+  function terapkanSantriKeDatalist(list) {
+    document.getElementById('listSantri').innerHTML = (list || []).map(s => `<option value="${s.nim} - ${s.nama}">`).join('');
+  }
+
   function loadSantri() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(SANTRI_CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length) terapkanSantriKeDatalist(cached);
+    } catch {}
+    if (!navigator.onLine) return;
     fetch(`${APPS_SCRIPT_URL}?action=santri&_t=${Date.now()}`)
       .then(r => r.json())
       .then(res => {
-        if (res.status === 'ok') {
-          const dl = document.getElementById('listSantri');
-          dl.innerHTML = (res.santri || []).map(s => `<option value="${s.nim} - ${s.nama}">`).join('');
+        if (res.status === 'ok' && Array.isArray(res.santri)) {
+          localStorage.setItem(SANTRI_CACHE_KEY, JSON.stringify(res.santri));
+          terapkanSantriKeDatalist(res.santri);
         }
       })
       .catch(() => {});
@@ -706,10 +921,9 @@
   function startAutoRefresh() {
     stopAutoRefresh();
     const ms = Number(document.getElementById('autoRefreshInterval').value || 0);
-    const syncEl = document.getElementById('syncStatus');
-    if (ms <= 0) { syncEl.textContent = 'Auto-sync mati'; return; }
+    if (ms <= 0) { document.getElementById('syncStatus').textContent = 'Auto-sync mati'; return; }
     autoRefreshTimer = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !navigator.onLine) return;
       if (currentSheet) loadSheet(currentSheet, true);
       loadSantri();
     }, ms);
@@ -722,30 +936,22 @@
   function restartAutoRefresh() { startAutoRefresh(); }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && currentSheet) { loadSheet(currentSheet, true); loadSantri(); }
-  });
-
-  function openTab(name, btnEl) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-    if (btnEl) btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-
-    if (name === 'KWITANSI') {
-      stopAutoRefresh();
-      document.getElementById('view-kwitansi').classList.remove('hidden');
-      document.getElementById('view-sheet').classList.add('hidden');
-    } else {
-      document.getElementById('view-kwitansi').classList.add('hidden');
-      document.getElementById('view-sheet').classList.remove('hidden');
-      loadSheet(name);
-      startAutoRefresh();
+    if (!document.hidden && currentSheet && navigator.onLine) {
+      loadSheet(currentSheet, true);
+      loadSantri();
     }
-  }
+  });
 
   function loadSheet(name, isSilent = false) {
     currentSheet = name;
     document.getElementById('sheetTitle').textContent = name;
     const container = document.getElementById('tableContainer');
     const syncEl = document.getElementById('syncStatus');
+    if (!navigator.onLine) {
+      syncEl.textContent = 'Offline • Tab Sheet butuh koneksi';
+      container.innerHTML = '<div class="loading">Sedang offline. Hubungkan internet untuk memuat data Sheet terbaru.</div>';
+      return;
+    }
     if (!isSilent) container.innerHTML = '<div class="loading">Memuat data dari Google Sheet...</div>';
     syncEl.textContent = 'Menyinkronkan...';
 
@@ -800,6 +1006,39 @@
     }
   }
 
+  async function kirimPayloadKeSheet(payload) {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function flushPendingQueue(manual = false) {
+    const statusEl = document.getElementById('saveStatus');
+    const queue = getPendingQueue();
+    if (!queue.length) {
+      if (manual) statusEl.textContent = 'Tidak ada antrean offline.';
+      return;
+    }
+    if (!navigator.onLine) {
+      if (manual) statusEl.textContent = `Masih offline. ${queue.length} data menunggu koneksi.`;
+      return;
+    }
+
+    statusEl.textContent = `Menyinkronkan ${queue.length} antrean ke Sheet...`;
+    const sisa = [];
+    for (const item of queue) {
+      try { await kirimPayloadKeSheet(item); }
+      catch { sisa.push(item); }
+    }
+    setPendingQueue(sisa);
+    statusEl.textContent = sisa.length
+      ? `Sebagian tersinkron. Sisa antrean: ${sisa.length}.`
+      : 'Semua antrean offline berhasil dikirim ke Sheet.';
+    if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true);
+  }
+
   function simpanKeSheet() {
     const statusEl = document.getElementById('saveStatus');
     const { sumK, sumI, sumT, sumRibu } = hitungRekapItems();
@@ -818,17 +1057,26 @@
       }
     };
 
+    if (!navigator.onLine) {
+      const q = getPendingQueue();
+      q.push(payload);
+      setPendingQueue(q);
+      statusEl.textContent = `Mode offline: kwitansi disimpan ke antrean (${q.length}). Akan dikirim saat online.`;
+      return;
+    }
+
     statusEl.textContent = 'Menyimpan ke DATA REKAP...';
-    fetch(APPS_SCRIPT_URL, {
-      method: 'POST', mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    })
-    .then(() => {
-      statusEl.textContent = 'Permintaan simpan terkirim. Memuat ulang DATA REKAP...';
-      setTimeout(() => { if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true); }, 1500);
-    })
-    .catch(err => { statusEl.textContent = 'Gagal menyimpan: ' + err.message; });
+    kirimPayloadKeSheet(payload)
+      .then(() => {
+        statusEl.textContent = 'Permintaan simpan terkirim. Memuat ulang DATA REKAP...';
+        setTimeout(() => { if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true); }, 1500);
+      })
+      .catch(() => {
+        const q = getPendingQueue();
+        q.push(payload);
+        setPendingQueue(q);
+        statusEl.textContent = `Gagal kirim langsung, masuk antrean offline (${q.length}).`;
+      });
   }
 
   function kirimWA() {
@@ -845,6 +1093,17 @@
     window.open(`https://wa.me/?text=${text}`, '_blank');
   }
 
+  window.addEventListener('online', () => { updateNetBadge(); flushPendingQueue(false); loadSantri(); });
+  window.addEventListener('offline', updateNetBadge);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  updateNetBadge();
+  setPendingQueue(getPendingQueue());
   renderItemsForm();
   updatePreview();
   loadSantri();
