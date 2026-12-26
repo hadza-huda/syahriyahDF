@@ -499,7 +499,45 @@
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
-  </style>
+  
+    /* ===== PENYEGARAN DASHBOARD: BACKGROUND & LOGO DARUL FALAH ===== */
+    .islamic-menu-shell {
+      background-image:
+        linear-gradient(180deg, rgba(255, 250, 232, 0.12), rgba(255, 250, 232, 0.22)),
+        url("./back.png");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      border: 2px solid #c99b2b;
+      box-shadow: 0 8px 26px rgba(4, 48, 26, 0.24), inset 0 0 0 2px rgba(255, 239, 176, 0.8);
+    }
+    .islamic-hero {
+      background: linear-gradient(135deg, rgba(3, 61, 34, 0.96), rgba(9, 117, 62, 0.94) 55%, rgba(4, 73, 40, 0.96));
+      border-color: #e7c45a;
+      box-shadow: 0 3px 10px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .islamic-panel {
+      background: rgba(255, 251, 235, 0.93);
+      border-color: #d8b64c;
+      box-shadow: 0 3px 10px rgba(18, 59, 34, 0.15), inset 0 0 0 1px rgba(255,255,255,.7);
+    }
+    .islamic-btn {
+      box-shadow: 0 3px 7px rgba(64, 12, 12, 0.2), inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    .islamic-btn:focus-visible {
+      outline: 3px solid #f9df7c;
+      outline-offset: 2px;
+    }
+    .islamic-hero-logo, header .brand img, .kw-logo, .kartu-kop img {
+      object-fit: contain;
+    }
+    @media (max-width: 720px) {
+      .islamic-menu-shell {
+        background-position: center center;
+        background-size: cover;
+      }
+    }
+</style>
 </head>
 <body>
 
