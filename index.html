@@ -1288,7 +1288,13 @@
     document.getElementById('inpCariSantri').value = `${nimClean} - ${namaClean}`;
     toggleClearBtn('inpCariSantri', 'btnClearSantri');
     document.getElementById('pvNim').textContent = nimClean;
-    document.getElementById('pvNama').textContent = namaClean;
+      function formatNamaSantriSopan(nama) {
+    const raw = String(nama || '').trim();
+    if (!raw) return '';
+    return raw.replace(/\b(BIN|BINTI)\s+(?!BP\.?\s*)/gi, (_, rel) => `${rel.toUpperCase()} Bp. `);
+  }
+
+document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean);
     tutupSaranSantri();
   }
   function handleSantriKeydown(e) {
@@ -1302,7 +1308,7 @@
   function filterSantriAutocomplete() {
     const val = document.getElementById('inpCariSantri').value;
     bukaSaranSantri();
-    if (!val.includes(' - ') && val.trim()) document.getElementById('pvNama').textContent = val.trim().toUpperCase();
+    if (!val.includes(' - ') && val.trim()) document.getElementById('pvNama').textContent = formatNamaSantriSopan(val.trim().toUpperCase());
   }
   document.addEventListener('click', (e) => {
     if (!document.getElementById('santriAutocompleteWrap')?.contains(e.target)) tutupSaranSantri();
