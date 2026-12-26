@@ -1,10 +1,12 @@
-const CACHE_NAME = 'syahriyah-df-v2';
+const CACHE_NAME = 'syahriyah-df-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './logo.png',
   './ttd.png',
+  './setempel.png',
+  './utlubu.png',
   './bismillah.png',
   './favicon.ico',
   './Amiri-Bold.woff2'
