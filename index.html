@@ -1455,9 +1455,10 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       .then(async res => {
         if (res.status !== 'ok') {
           if (name === 'LAPORAN KONSUMSI') {
-            return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+            res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+          } else {
+            throw new Error(res.message || 'Gagal memuat sheet');
           }
-          throw new Error(res.message);
         }
         if (name === 'LAPORAN KONSUMSI' && (!Array.isArray(res.rows) || res.rows.length <= 1)) {
           const fb = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
@@ -2574,9 +2575,14 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
   }
 
   function renderTable(dataset) {
-    const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
+    const rows = (dataset && dataset.rows) || [], bgRows = (dataset && dataset.bg) || [], hasPeng = Boolean(dataset && dataset.hasPeng);
     const container = document.getElementById('tableContainer');
-    updateLedgerSummary(rows);
+    if (!container) return;
+    try {
+      updateLedgerSummary(rows);
+    } catch (e) {
+      console.warn('updateLedgerSummary error:', e);
+    }
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
 
     const header = rows[0], headerBg = bgRows[0] || [], pengIdx = hasPeng ? header.length - 1 : -1;
@@ -2802,6 +2808,10 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     container.innerHTML = html + '</tbody></table>';
       renderTfBelumDiambilBanner(rows);
     renderLaporanKonsumsitab(rows);
+      } catch (err) {
+      console.error('renderTable error:', err);
+      container.innerHTML = `<div class="loading" style="color:#b91c1c;">Error render tabel (${escapeHtml(currentSheet)}): ${escapeHtml(err.message || err)}</div>`;
+    }
   }
 
   function filterTable() {
