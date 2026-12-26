@@ -368,7 +368,7 @@
     .kw-sign-space { height: 22px; }
     .kw-sign-name { color: #000; font-weight: 500; font-size: 11px; position: relative; z-index: 3; }
 
-    /* ===== KARTU SYAHRIYAH BULANAN ===== */
+    /* ===== KARTU SYAHRIYAH BULANAN (PERSIS CONTOH) ===== */
     .kartu-toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
       background: #f6fbf8; border: 1px solid #d1fae5; border-radius: 8px;
@@ -376,36 +376,53 @@
     }
     .kartu-scroll { overflow-x: auto; padding-bottom: 8px; }
     .kartu-sheet {
-      width: 740px; min-width: 740px; margin: 0 auto;
-      background: #fff; border: 2px solid #111; padding: 14px 16px; color: #111;
+      width: 720px; min-width: 720px; margin: 0 auto;
+      background: #fff; padding: 18px 22px 16px; color: #000;
+      border: 1px solid #e5e7eb;
+      font-family: Arial, 'Segoe UI', sans-serif;
     }
     .kartu-kop {
-      display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; gap: 8px;
-      border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 8px;
+      display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 14px;
+      margin-bottom: 14px;
     }
-    .kartu-kop img { width: 70px; height: 70px; object-fit: contain; margin: 0 auto; }
-    .kartu-kop-center { text-align: center; }
-    .kartu-kop-center h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
-    .kartu-kop-center .ar { font-family: 'KaligrafiDF', 'Amiri', serif; font-size: 20px; line-height: 1.3; }
-    .kartu-kop-center small { font-size: 11px; font-weight: 600; }
-    .kartu-meta {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px;
-      font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    .kartu-kop img { width: 108px; height: 108px; object-fit: contain; margin: 0 auto; filter: grayscale(100%) contrast(1.15); }
+    .kartu-kop-right { text-align: center; }
+    .kartu-kop-right h3 {
+      margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: 0.3px;
+      font-family: Georgia, 'Times New Roman', serif;
     }
-    .kartu-meta div { border-bottom: 1px dotted #9ca3af; padding: 2px 0; }
-    table.kartu-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 8px; }
-    table.kartu-tbl th, table.kartu-tbl td { border: 1px solid #111; padding: 4px 6px; }
-    table.kartu-tbl th { background: #e5e7eb; font-weight: 800; text-align: center; }
-    table.kartu-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    table.kartu-tbl td.ctr { text-align: center; }
-    .kartu-foot { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; font-size: 11px; align-items: start; }
-    .kartu-note { border: 1px solid #111; padding: 7px 9px; background: #fafafa; line-height: 1.45; }
-    .kartu-note strong { display: block; margin-bottom: 3px; text-transform: uppercase; }
+    .kartu-kop-right .ar {
+      font-family: 'KaligrafiDF', 'Amiri', serif; font-size: 28px; font-weight: 700; line-height: 1.35; margin: 2px 0 6px;
+    }
+    .kartu-kop-right small { font-size: 16px; font-weight: 700; }
+
+    .kartu-id-row {
+      display: grid; grid-template-columns: 108px 46px 1fr; gap: 8px; align-items: start;
+      margin-bottom: 10px; font-size: 13px;
+    }
+    .kartu-id-box { border: 1.2px solid #000; text-align: center; }
+    .kartu-id-box .id-lbl { font-weight: 800; padding: 3px 6px; border-bottom: 1.2px solid #000; font-size: 13px; }
+    .kartu-id-box .id-val { font-weight: 700; padding: 3px 6px; color: #0b57a4; font-size: 13px; min-height: 22px; }
+    .kartu-id-no { text-align: center; padding-top: 25px; color: #0b57a4; font-weight: 700; font-size: 13px; }
+    .kartu-id-sub { text-align: center; font-size: 12.5px; margin-top: 3px; font-weight: 500; }
+
+    table.kartu-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 10px; }
+    table.kartu-tbl th, table.kartu-tbl td { border: 1.2px solid #000; padding: 4px 7px; height: 26px; }
+    table.kartu-tbl th { font-weight: 500; text-align: center; background: #fff; font-size: 13.5px; }
+    table.kartu-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+    table.kartu-tbl td.ctr { text-align: center; font-size: 12.5px; }
+    table.kartu-tbl td.infaq-lbl { text-align: center; font-size: 13px; letter-spacing: 0.2px; }
+    table.kartu-tbl td.ttd-cell { text-align: left; font-size: 11px; vertical-align: middle; padding-left: 6px; }
+
+    .kartu-perhatian { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+    .kartu-perhatian-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .kartu-perhatian ol { margin: 0; padding-left: 20px; }
+    .kartu-perhatian li { margin-bottom: 2px; }
 
     @media print {
       header, .tabs, .toolbar, #rekapBulananBar, .kartu-toolbar, #kartuStatus, .table-wrap { display: none !important; }
       body, main, .card { background: #fff !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-      .kartu-sheet { border: 2px solid #000 !important; width: 100% !important; min-width: 0 !important; }
+      .kartu-sheet { border: none !important; width: 100% !important; min-width: 0 !important; }
     }
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
@@ -488,7 +505,7 @@
             Pilih menu sesuai kebutuhan. Mode offline aktif untuk cetak kwitansi.
           </div>
           <div class="dash-info-box">
-            Aplikasi Syahriyah & Kwitansi • Ma'had Al Islam Darul Falah<br/>
+            Aplikasi Syahriyah &amp; Kwitansi • Ma'had Al Islam Darul Falah<br/>
             Tahun Ajaran 2026–2027
           </div>
         </div>
@@ -501,7 +518,7 @@
     <div class="card" id="kw-form-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h3 style="margin:0; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran (1–5 Bulan Sekaligus)</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu Utama</button>
       </div>
       <div class="form-grid">
         <div class="form-group autocomplete-wrap" id="santriAutocompleteWrap">
@@ -651,7 +668,7 @@
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
         <div class="toolbar-controls">
-          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
+          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu Utama</button>
           <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
           <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
             <option value="0">Auto: Mati</option>
@@ -853,6 +870,9 @@
       const isKartu = name === KARTU_SHEET_NAME;
       document.getElementById('kartuSyahriyahBar').classList.toggle('hidden', !isKartu);
       document.getElementById('tableContainer').classList.toggle('hidden', isKartu && !tampilkanTabelRawKartu);
+      if (isKartu) {
+        renderKartuSyahriyah();
+      }
       loadSheet(name);
       startAutoRefresh();
     }
@@ -980,7 +1000,7 @@
     tbodyHtml += `
       <tr class="row-alt">
         <td class="kw-no">6</td>
-        <td class="kw-rincian-cell">${rincianParts.join('    ')}</td>
+        <td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td>
         <td></td>
       </tr>
       <tr class="row-total">
@@ -1070,10 +1090,10 @@
   /* ===== AUTOCOMPLETE SANTRI ===== */
   function escapeHtml(str) {
     return String(str ?? '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function highlightTokens(text, tokens) {
@@ -1268,6 +1288,7 @@
     document.getElementById('tableContainer').classList.toggle('hidden', isKartu && !tampilkanTabelRawKartu);
 
     if (isKartu) {
+      renderKartuSyahriyah();
       fetchRekapBulananSekali().then(() => renderKartuSyahriyah());
     }
 
@@ -1287,8 +1308,20 @@
         if (res.status !== 'ok') throw new Error(res.message);
         currentRows = res.rows || [];
         if (isRekap) rekapBulananCache = currentRows;
+        if (isKartu) {
+          if (!daftarSantriCache.length && currentRows.length > 1) {
+            daftarSantriCache = currentRows.slice(1)
+              .filter(r => r && (r[1] || r[2]))
+              .map(r => ({ no: r[0] ?? '', nim: r[1] ?? '', nama: r[2] ?? '' }));
+          }
+          if (!kartuSantriAktif && daftarSantriCache.length) {
+            kartuSantriAktif = daftarSantriCache[0];
+            const inp = document.getElementById('inpKartuSantri');
+            if (inp && !inp.value) inp.value = `${kartuSantriAktif.nim} - ${kartuSantriAktif.nama}`;
+          }
+          fetchRekapBulananSekali().then(() => renderKartuSyahriyah());
+        }
         filterTable();
-        if (isKartu) renderKartuSyahriyah();
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
         syncEl.textContent = menit > 0 ? `Update ${formatJam()} • Auto ${menit} mnt` : `Update ${formatJam()} • Auto mati`;
       })
@@ -1339,20 +1372,23 @@
     const statusEl = document.getElementById('kartuStatus');
     if (!box) return;
     const ta = escapeHtml(document.getElementById('inpKartuTA')?.value || 'TH 1447/1448');
-    const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR' };
+    const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '1 ALY', alamat: 'Pilangbangu, Sepat, Masaran, Sragen' };
     const rekap = cariBarisRekapSantri(s.nim, s.nama);
+
+    const kelasTxt = escapeHtml(s.kelas || '1 ALY');
+    const alamatTxt = escapeHtml(s.alamat || 'Pilangbangu, Sepat, Masaran, Sragen');
 
     if (statusEl) {
       statusEl.textContent = rekap
         ? `Data tersinkron dari REKAP BULANAN untuk ${rekap.nama} (${rekap.nim}).`
-        : 'Menampilkan preview kartu (buka REKAP BULANAN atau pilih santri untuk mencocokkan nilai).';
+        : 'Menampilkan preview kartu (pilih santri atau buka REKAP BULANAN untuk mencocokkan nilai).';
     }
 
     const rowsHtml = BULAN_KARTU_MAP.map(bm => {
       const rawVal = rekap ? rekap.byMonth[bm.label] : '';
       const numVal = Number(String(rawVal ?? '').replace(/[^\d.-]/g, ''));
       const hasNum = Number.isFinite(numVal) && numVal > 0;
-      const jumlahText = hasNum ? `Rp ${numVal.toLocaleString('id-ID')}` : (rawVal ? escapeHtml(rawVal) : '');
+      const jumlahText = hasNum ? numVal.toLocaleString('id-ID') : (rawVal ? escapeHtml(rawVal) : '');
       return `
         <tr>
           <td>${escapeHtml(bm.label)}</td>
@@ -1367,52 +1403,71 @@
 
     box.innerHTML = `
       <div class="kartu-kop">
-        <img class="asset-logo" src="./logo.png" alt="Logo" />
-        <div class="kartu-kop-center">
+        <img class="asset-logo" src="./logo.png" alt="Logo Darul Falah" />
+        <div class="kartu-kop-right">
           <h3>KARTU SYAHRIYAH ${ta}</h3>
-          <div class="ar">المعهد الإسلامي دار الفلاح</div>
+          <div class="ar" lang="ar" dir="rtl">المعهد الإسلامي دار الفلاح</div>
           <small>Pilangbangu, Sepat, Masaran, Sragen</small>
         </div>
-        <div></div>
       </div>
 
-      <div class="kartu-meta">
-        <div>NIS / No: <span>${escapeHtml(rekap?.nim || s.nim)} / ${escapeHtml(rekap?.no || s.no || '-')}</span></div>
-        <div>NAMA: <span>${escapeHtml(rekap?.nama || s.nama)}</span></div>
+      <div class="kartu-id-row">
+        <div>
+          <div class="kartu-id-box">
+            <div class="id-lbl">NIS:</div>
+            <div class="id-val">${escapeHtml(rekap?.nim || s.nim)}</div>
+          </div>
+          <div class="kartu-id-sub">${kelasTxt}</div>
+        </div>
+        <div class="kartu-id-no">${escapeHtml(rekap?.no || s.no || '')}</div>
+        <div>
+          <div class="kartu-id-box">
+            <div class="id-lbl">NAMA</div>
+            <div class="id-val">${escapeHtml(rekap?.nama || s.nama)}</div>
+          </div>
+          <div class="kartu-id-sub">${alamatTxt}</div>
+        </div>
       </div>
 
       <table class="kartu-tbl">
         <thead>
           <tr>
-            <th>Bulan</th><th>Konsumsi</th><th>Infaq</th><th>Tabungan</th>
-            <th>Jumlah</th><th>Penerima</th><th>Tgl.Trm</th>
+            <th style="width:16%;">Bulan</th>
+            <th style="width:14%;">Konsumsi</th>
+            <th style="width:10%;">Infaq</th>
+            <th style="width:14%;">Tabungan</th>
+            <th style="width:13%;">Jumlah</th>
+            <th style="width:17%;">Penerima</th>
+            <th style="width:16%;">Tgl.Trm</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHtml}
           <tr>
-            <td colspan="4"><strong>INFAQ PENGEMBANGAN</strong></td>
-            <td class="num"></td><td class="ctr">TTD</td><td class="ctr">TTD</td>
+            <td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td>
+            <td></td>
+            <td class="ttd-cell">TTD</td>
+            <td></td>
+            <td class="ttd-cell">TTD</td>
           </tr>
           <tr>
-            <td colspan="4"><strong>INFAQ PEMBANGUNAN</strong></td>
-            <td class="num"></td><td class="ctr"></td><td class="ctr"></td>
+            <td colspan="3" class="infaq-lbl">INFAQ PEMBANGUNAN</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
           </tr>
         </tbody>
       </table>
 
-      <div class="kartu-foot">
-        <div class="kartu-note">
-          <strong>Perhatian:</strong>
-          Kartu Syahriyah dibawa saat pembayaran.<br/>
-          Rincian dan jumlah uang diisi sendiri oleh wali santri.<br/>
-          Pembayaran syahriyah dibayar pada bulan sebelumnya.<br/>
-          Dimohon dengan sangat untuk tidak terlambat (nunggak).
-        </div>
-        <div class="kartu-note" style="text-align:center;">
-          Mengetahui, Bendahara<br/><br/><br/>
-          <strong>(....Huda Nur R....)</strong>
-        </div>
+      <div class="kartu-perhatian">
+        <div class="kartu-perhatian-title">Perhatian:</div>
+        <ol>
+          <li><strong>Kartu Syahriyah</strong> dibawa saat pembayaran.</li>
+          <li>Rincian dan jumlah uang diisi sendiri oleh wali santri.</li>
+          <li>Pembayaran syahriyah dibayar pada bulan sebelumnya.</li>
+          <li>Dimohon dengan sangat untuk tidak terlambat (nunggak).</li>
+        </ol>
       </div>
     `;
     pasangFallbackGambar('#kartuSyahriyahPreview .asset-logo', LOGO_SOURCES);
