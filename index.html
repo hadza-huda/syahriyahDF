@@ -567,6 +567,7 @@
   <button class="tab-btn" data-tab="DATA REKAP" onclick="openTab('DATA REKAP', this)">DATA REKAP</button>
   <button class="tab-btn" data-tab="REKAP BULANAN" onclick="openTab('REKAP BULANAN', this)">REKAP BULANAN</button>
   <button class="tab-btn" data-tab="PENGELUARAN KONSUMSI" onclick="openTab('PENGELUARAN KONSUMSI', this)">REKAP KONSUMSI</button>
+  <button class="tab-btn" data-tab="LAPORAN KONSUMSI" onclick="openTab('LAPORAN KONSUMSI', this)">LAPORAN KONSUMSI</button>
   <button class="tab-btn" data-tab="PENGELUARAN INFAQ" onclick="openTab('PENGELUARAN INFAQ', this)">REKAP INFAQ</button>
   <button class="tab-btn" data-tab="DATA TABUNGAN" onclick="openTab('DATA TABUNGAN', this)">REKAP TABUNGAN</button>
   <button class="tab-btn" data-tab="PEMBAYARAN BANGUNAN" onclick="openTab('PEMBAYARAN BANGUNAN', this)">REKAP BANGUNAN</button>
@@ -851,12 +852,14 @@
     'PENGELUARAN INFAQ',
     'DATA TABUNGAN',
     'PEMBAYARAN BANGUNAN',
-    'DATA TF INFAQ KONSUMSI'
+    'DATA TF INFAQ KONSUMSI',
+    'LAPORAN KONSUMSI'
   ]);
 
   const LEDGER_HAR_TGL_SHEETS = new Set([
     'PENGELUARAN KONSUMSI',
-    'PENGELUARAN INFAQ'
+    'PENGELUARAN INFAQ',
+    'LAPORAN KONSUMSI'
   ]);
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
@@ -2119,6 +2122,102 @@
     for (const grp of REKAP_GROUPS) { await cetakRekapPNG(grp, 'download'); await new Promise(r => setTimeout(r, 350)); }
   }
 
+  function renderLaporanKonsumsitab(rows) {
+    const panel = document.getElementById('ringkasKonsumsiPanel');
+    const tblWrap = document.getElementById('tableContainer');
+    if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
+    if (tblWrap) tblWrap.classList.add('hidden');
+    panel.classList.remove('hidden');
+
+    const data = hitungRingkasKonsumsi(rows || []);
+    const saldoBuku = data.totalMasukSheet - data.totalKeluarSheet;
+    const savedPinjaman = Number(localStorage.getItem('df_laporan_konsumsi_pinjaman_v1') || '34000000');
+    const savedKasCash = Number(localStorage.getItem('df_laporan_konsumsi_kas_v1') || '0');
+    const totalRekonsiliasi = savedKasCash + savedPinjaman;
+    const selisihRiil = totalRekonsiliasi - saldoBuku;
+
+    const bulanRowsHtml = data.bulanRows.map(b => {
+      const jml = b.p1 + b.p2 + b.lain;
+      return `<tr>
+        <td class="lbl">${escapeHtml(b.label)}</td>
+        <td class="num">${b.p1 ? formatAngkaTitikLedger(b.p1) : '-'}</td>
+        <td class="num">${b.p2 ? formatAngkaTitikLedger(b.p2) : '-'}</td>
+        <td class="num">${b.lain ? formatAngkaTitikLedger(b.lain) : '-'}</td>
+        <td class="num">${formatRupiahLedger(jml)}</td>
+      </tr>`;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="ringkas-head">
+        <strong>LAPORAN KONSUMSI (Rekonsiliasi Saldo Riil — Sumber: PENGELUARAN KONSUMSI)</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Laporan</button>
+      </div>
+      <div class="ringkas-kpis">
+        <div class="ringkas-kpi">
+          <div class="k-lbl">Total Masuk (Buku)</div>
+          <div class="k-val">${formatRupiahLedger(data.totalMasukSheet)}</div>
+          <div class="k-sub">Semua baris masuk sheet</div>
+        </div>
+        <div class="ringkas-kpi">
+          <div class="k-lbl">Total Keluar (Buku)</div>
+          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalKeluarSheet)}</div>
+          <div class="k-sub">Semua baris keluar sheet</div>
+        </div>
+        <div class="ringkas-kpi">
+          <div class="k-lbl">Saldo Akhir Riil (Buku)</div>
+          <div class="k-val" style="color:${saldoBuku < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(saldoBuku)}</div>
+          <div class="k-sub">Acuan saldo akhir sama dengan hitungan tidak ringkas</div>
+        </div>
+      </div>
+
+      <div class="ringkas-tbl-wrap" style="padding:8px;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--primary-dark);">Rekonsiliasi Posisi Kas & Pinjaman (Rp 34.000.000)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;align-items:end;">
+          <label style="font-size:11px;font-weight:700;">
+            Kas Tunai / Rekening Saat Ini
+            <input id="lapKasInput" type="number" value="${savedKasCash}" style="width:100%;padding:5px 7px;border:1px solid var(--border);border-radius:6px;margin-top:2px;" onchange="updateLaporanKonsumsirekon()" />
+          </label>
+          <label style="font-size:11px;font-weight:700;">
+            Pinjaman Kas / Talangan (TF Belum Cair)
+            <input id="lapPinjamInput" type="number" value="${savedPinjaman}" style="width:100%;padding:5px 7px;border:1px solid var(--border);border-radius:6px;margin-top:2px;" onchange="updateLaporanKonsumsirekon()" />
+          </label>
+          <div style="font-size:11px;padding:6px 8px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;">
+            <div>Total Rekonsiliasi: <strong>${formatRupiahLedger(totalRekonsiliasi)}</strong></div>
+            <div>Selisih vs Saldo Buku: <strong style="color:${selisihRiil === 0 ? '#096939' : '#b91c1c'};">${formatRupiahLedger(selisihRiil)}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ringkas-tbl-wrap">
+        <table class="ringkas-tbl">
+          <thead><tr><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead>
+          <tbody>${bulanRowsHtml || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data bulanan.</td></tr>'}</tbody>
+          <tfoot>
+            <tr>
+              <td>Total Bulanan</td>
+              <td class="num">${formatAngkaTitikLedger(data.totalP1)}</td>
+              <td class="num">${formatAngkaTitikLedger(data.totalP2)}</td>
+              <td class="num">${formatAngkaTitikLedger(data.totalLain)}</td>
+              <td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td>
+            </tr>
+            <tr>
+              <td colspan="4">Saldo Akhir Buku (Masuk − Keluar, Sama dengan Tidak Ringkas)</td>
+              <td class="num">${formatRupiahLedger(saldoBuku)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  }
+
+  function updateLaporanKonsumsirekon() {
+    const kas = Number(document.getElementById('lapKasInput')?.value || 0);
+    const pinjam = Number(document.getElementById('lapPinjamInput')?.value || 0);
+    localStorage.setItem('df_laporan_konsumsi_kas_v1', String(kas));
+    localStorage.setItem('df_laporan_konsumsi_pinjaman_v1', String(pinjam));
+    renderLaporanKonsumsitab(currentRows);
+  }
+
   function renderTfBelumDiambilBanner(rows) {
     const panel = document.getElementById('ringkasKonsumsiPanel');
     if (!panel) return;
@@ -2274,6 +2373,7 @@
     }
     container.innerHTML = html + '</tbody></table>';
       renderTfBelumDiambilBanner(rows);
+    renderLaporanKonsumsitab(rows);
   }
 
   function filterTable() {
