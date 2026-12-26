@@ -142,40 +142,32 @@
       padding: 8px 4px;
     }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
-    .kw-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
-   .kw-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-.kw-header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.kw-bismillah {
-  height: 78px;
-  width: auto;
-  max-width: 240px;
-  object-fit: contain;
-  flex: 1 1 auto;
-  align-self: center;
-  margin-top: 0;
-}
-.kw-header-right {
-  text-align: right;
-  flex-shrink: 0;
-}
+
+    /* Grid 3 kolom proporsional agar Bismillah pas di tengah */
+    .kw-header {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .kw-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .kw-logo { width: 56px; height: 56px; object-fit: contain; flex-shrink: 0; }
+    .kw-bismillah {
+      height: 58px;
+      max-width: 175px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 4px;
+    }
     .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; }
     .kw-title-box .badge-df {
       display: inline-block; background: #0d8a4b; color: #fff;
       font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; letter-spacing: 0.5px;
     }
     .kw-title-box p { margin: 0; font-size: 11px; color: #0d8a4b; font-style: italic; font-weight: 700; }
-    .kw-header-right { text-align: right; }
+    .kw-header-right { text-align: right; white-space: nowrap; }
     .kw-tgl-row { font-size: 12px; font-weight: 700; color: #0d8a4b; margin-bottom: 6px; }
     .kw-tgl-row span.val { color: #000; margin-left: 10px; }
     .kw-badge-bukti {
