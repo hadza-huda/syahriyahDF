@@ -2374,6 +2374,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
         if (!labelRaw && !ketRaw) continue;
         if (/^(TF\s*)?(KONSUMSI|INFAQ|TABUNGAN)$/i.test(labelUpper)) continue;
         if (/^(NO|HARI\s*\/\s*TGL|KET|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketUpper)) continue;
+        if (/\bTF\s*TOTAL\b/i.test(labelUpper) || /\bTF\s*TOTAL\b/i.test(ketUpper) || /^(TOTAL|JUMLAH)\s*TF\b/i.test(labelUpper)) continue;
 
         const rekapMatch = labelUpper.match(/REKAP\s*0*(\d+)/i);
         const rekapLabel = rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : (labelRaw || ketRaw);
