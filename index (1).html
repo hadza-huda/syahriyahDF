@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Syahriyah & Kwitansi - Darul Falah</title>
+  <style>
+    :root {
+      --primary: #0d8a4b;
+      --primary-dark: #096939;
+      --accent: #e6f4ec;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header .brand { display: flex; align-items: center; gap: 10px; }
+    header img { width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
+    header h1 { font-size: 16px; margin: 0; line-height: 1.2; }
+    header small { font-size: 11px; opacity: 0.9; }
+
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      gap: 6px;
+      position: sticky;
+      top: 58px;
+      z-index: 40;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main { padding: 14px; max-width: 1100px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .search-box { width: 220px; max-width: 100%; }
+    .interval-select { width: auto; min-width: 110px; }
+    .sync-badge {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 68vh;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    table.data-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    table.data-tbl th, table.data-tbl td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.data-tbl thead th {
+      position: sticky;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      z-index: 2;
+    }
+    table.data-tbl tbody tr:nth-child(even) { background: #f9fafb; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+
+    #kwitansi-preview {
+      display: flex;
+      border: 2px solid var(--primary);
+      background: #fff;
+      max-width: 820px;
+      margin: 0 auto;
+      color: #000;
+      overflow: hidden;
+    }
+    .kw-strip {
+      background: var(--primary);
+      color: #fff;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      padding: 12px 6px;
+    }
+    .kw-body { flex: 1; padding: 14px 18px; }
+    .kw-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .kw-header-left { display: flex; align-items: center; gap: 10px; }
+    .kw-logo { width: 58px; height: 58px; object-fit: contain; }
+    .kw-title-box h2 { margin: 0; font-size: 15px; color: var(--primary); }
+    .kw-title-box .badge-df {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 2px 8px;
+      margin: 2px 0;
+    }
+    .kw-title-box p { margin: 0; font-size: 11px; color: var(--primary); font-style: italic; font-weight: 600; }
+    .kw-header-right { text-align: right; }
+    .kw-header-right .tgl { font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+    .kw-header-right .badge-bukti {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-block;
+    }
+    .kw-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .kw-meta span.lbl { color: var(--primary); }
+    table.kw-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    table.kw-table th {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid #000;
+      padding: 5px;
+    }
+    table.kw-table td {
+      border: 1px solid #000;
+      padding: 5px 8px;
+      height: 24px;
+    }
+    .kw-terbilang {
+      background: var(--accent);
+      border: 1px solid var(--primary);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    .kw-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11px;
+    }
+    .kw-bank { color: var(--primary); line-height: 1.4; font-weight: 600; }
+    .kw-signs { display: flex; gap: 28px; text-align: center; }
+    .kw-sign-box { position: relative; min-width: 105px; }
+    .kw-sign-box img.ttd {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 8px;
+      height: 54px;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .kw-sign-space { height: 42px; }
+
+    .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+
+    @media print {
+      header, .tabs, #view-sheet, #kw-form-card, .no-print { display: none !important; }
+      body { background: #fff; }
+      main { padding: 0; max-width: 100%; }
+      #kwitansi-preview { border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="brand">
+    <img src="https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j" alt="Logo" />
+    <div>
+      <h1>Syahriyah Darul Falah</h1>
+      <small>Ma'had Al Islam Darul Falah • 2026–2027</small>
+    </div>
+  </div>
+</header>
+
+<div class="tabs no-print" id="tabBar">
+  <button class="tab-btn active" data-tab="KWITANSI" onclick="openTab('KWITANSI', this)">+ Kwitansi Pembayaran</button>
+</div>
+
+<main>
+  <section id="view-kwitansi">
+    <div class="card no-print" id="kw-form-card">
+      <h3 style="margin:0 0 10px; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cari Santri (NIM / Nama)</label>
+          <input type="text" id="inpCariSantri" list="listSantri" placeholder="Ketik NIM atau Nama..." oninput="pilihSantri()" />
+          <datalist id="listSantri"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="inpTanggal" onchange="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Metode</label>
+          <select id="inpMetode" onchange="updatePreview()">
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="TUNAI">TUNAI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bulan (mis: ROJAB 1448 H)</label>
+          <input type="text" id="inpBulan" value="ROJAB 1448 H" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Konsumsi (dalam ribuan, mis: 285)</label>
+          <input type="number" id="inpKonsumsi" value="285" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Infaq (dalam ribuan, mis: 190)</label>
+          <input type="number" id="inpInfaq" value="190" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Tabungan (dalam ribuan, mis: 200)</label>
+          <input type="number" id="inpTabungan" value="200" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Bangunan (ribuan)</label>
+          <input type="number" id="inpBangunan" value="0" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Pengembangan (ribuan)</label>
+          <input type="number" id="inpPengembangan" value="0" oninput="updatePreview()" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn" onclick="simpanKeSheet()">Simpan ke Sheet & Refresh</button>
+        <button class="btn btn-outline" onclick="window.print()">Cetak / PDF Kwitansi</button>
+        <button class="btn btn-outline" onclick="kirimWA()">Kirim Ringkasan WA</button>
+      </div>
+      <div id="saveStatus" style="margin-top:8px; font-size:12px; color:var(--primary); font-weight:600;"></div>
+    </div>
+
+    <div id="kwitansi-preview">
+      <div class="kw-strip">KWITANSI</div>
+      <div class="kw-body">
+        <div class="kw-header">
+          <div class="kw-header-left">
+            <img class="kw-logo" src="https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j" alt="Logo Darul Falah" />
+            <div class="kw-title-box">
+              <h2>Ma'had Al Islam</h2>
+              <div class="badge-df">DARUL FALAH</div>
+              <p>Pilangbangu, Sepat, Masaran, Sragen</p>
+            </div>
+          </div>
+          <div class="kw-header-right">
+            <div class="tgl">Tanggal: <span id="pvTgl">01.12.2026</span></div>
+            <div class="badge-bukti">BUKTI PEMBAYARAN</div>
+          </div>
+        </div>
+
+        <div class="kw-meta">
+          <div><span class="lbl">Pembayaran Santri:</span> <span id="pvNama">HAMDAN HANAFI BIN BP. MUHAMAD TARYONO</span></div>
+          <div><span class="lbl">NIM :</span> <span id="pvNim">4708</span></div>
+        </div>
+
+        <table class="kw-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">No.</th>
+              <th>Keterangan Pembayaran</th>
+              <th style="width:150px;">Nominal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;">1</td>
+              <td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN <span id="pvBulan">ROJAB 1448 H</span></td>
+              <td style="text-align:right; font-weight:700;" id="pvNominal1">Rp 675,000</td>
+            </tr>
+            <tr><td style="text-align:center;">2</td><td></td><td></td></tr>
+            <tr><td style="text-align:center;">3</td><td></td><td></td></tr>
+            <tr><td style="text-align:center;">4</td><td></td><td></td></tr>
+            <tr><td style="text-align:center;">5</td><td></td><td></td></tr>
+            <tr>
+              <td style="text-align:center;">6</td>
+              <td style="font-size:11px; font-weight:700;" id="pvRincian">KONSUMSI 285 ; INFAQ 190 ; TABUNGAN 200 ;</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td colspan="2" style="font-weight:700; display:flex; justify-content:space-between; border:none;">
+                <span id="pvMetode">TRANSFER</span>
+                <span>TOTAL :</span>
+              </td>
+              <td style="text-align:right; font-weight:800;" id="pvTotal">Rp 675,000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="kw-terbilang">
+          <strong>TERBILANG:</strong> <span id="pvTerbilang">enam ratus tujuh puluh lima ribu rupiah</span>
+        </div>
+
+        <div class="kw-footer">
+          <div class="kw-bank">
+            Rekening BRI:<br/>
+            <strong>6883 0102817 0536</strong><br/>
+            a.n PP AL ISLAM DARUL FALAH<br/>
+            wa.me/+62851 8606 2242 (Huda Nur R)
+          </div>
+          <div class="kw-signs">
+            <div class="kw-sign-box">
+              Bendahara
+              <img class="ttd" src="https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD" alt="TTD & Stempel" />
+              <div class="kw-sign-space"></div>
+              (....Huda Nur R....)
+            </div>
+            <div class="kw-sign-box">
+              Penerima
+              <div class="kw-sign-space"></div>
+              (........................)
+            </div>
+            <div class="kw-sign-box">
+              Pembayar
+              <div class="kw-sign-space"></div>
+              (........................)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-sheet" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <strong id="sheetTitle" style="color:var(--primary);">Memuat...</strong>
+          <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
+        </div>
+        <div class="toolbar-controls">
+          <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
+          <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
+            <option value="0">Auto: Mati</option>
+            <option value="60000">Auto: 1 mnt</option>
+            <option value="120000" selected>Auto: 2 mnt</option>
+            <option value="300000">Auto: 5 mnt</option>
+          </select>
+          <button class="btn btn-outline" onclick="loadSheet(currentSheet)">Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="tableContainer">
+        <div class="loading">Memuat data dari Google Sheet...</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRM6deFHWoisEjqYUcvjhCQYqkL2myLZ8EbDxXf-5Ob7yZvsaWa9d-aV1WiZ3i_R3n/exec';
+
+  const SHEETS_LIST = [
+    'Sheet4',
+    'DATA REKAP',
+    'REKAP BULANAN',
+    'RINCI KONSUMSI & INFAQ S2',
+    'REKAP PENGEMBANGAN',
+    'PEMBAYARAN BANGUNAN',
+    'PENGELUARAN KONSUMSI',
+    'PENGELUARAN INFAQ',
+    'DATA TF INFAQ KONSUMSI',
+    'DATA CETAK KARTU SYAHRIYAH',
+    'KAS KONSUMSI & INFAQ',
+    'DATA TABUNGAN',
+    'PENGELUARAN PENGEMBANGAN'
+  ];
+
+  let currentSheet = '';
+  let currentRows = [];
+  let daftarSantri = [];
+  let autoRefreshTimer = null;
+
+  const tabBar = document.getElementById('tabBar');
+  SHEETS_LIST.forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn';
+    btn.dataset.tab = name;
+    btn.textContent = name;
+    btn.onclick = () => openTab(name, btn);
+    tabBar.appendChild(btn);
+  });
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('inpTanggal').value = today;
+
+  function loadSantri() {
+    fetch(`${APPS_SCRIPT_URL}?action=santri&_t=${Date.now()}`)
+      .then(r => r.json())
+      .then(res => {
+        if (res.status === 'ok') {
+          daftarSantri = res.santri || [];
+          const dl = document.getElementById('listSantri');
+          dl.innerHTML = daftarSantri.map(s => `<option value="${s.nim} - ${s.nama}">`).join('');
+        }
+      })
+      .catch(() => {});
+  }
+
+  function formatJam(dateObj = new Date()) {
+    return dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function startAutoRefresh() {
+    stopAutoRefresh();
+    const ms = Number(document.getElementById('autoRefreshInterval').value || 0);
+    const syncEl = document.getElementById('syncStatus');
+    if (ms <= 0) {
+      syncEl.textContent = 'Auto-sync mati';
+      return;
+    }
+    autoRefreshTimer = setInterval(() => {
+      if (document.hidden) return;
+      if (currentSheet) {
+        loadSheet(currentSheet, true);
+      }
+      loadSantri();
+    }, ms);
+  }
+
+  function stopAutoRefresh() {
+    if (autoRefreshTimer) {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = null;
+    }
+  }
+
+  function restartAutoRefresh() {
+    startAutoRefresh();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentSheet) {
+      loadSheet(currentSheet, true);
+      loadSantri();
+    }
+  });
+
+  function openTab(name, btnEl) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    if (btnEl) btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+    if (name === 'KWITANSI') {
+      stopAutoRefresh();
+      document.getElementById('view-kwitansi').classList.remove('hidden');
+      document.getElementById('view-sheet').classList.add('hidden');
+    } else {
+      document.getElementById('view-kwitansi').classList.add('hidden');
+      document.getElementById('view-sheet').classList.remove('hidden');
+      loadSheet(name);
+      startAutoRefresh();
+    }
+  }
+
+  function loadSheet(name, isSilent = false) {
+    currentSheet = name;
+    document.getElementById('sheetTitle').textContent = name;
+    const container = document.getElementById('tableContainer');
+    const syncEl = document.getElementById('syncStatus');
+
+    if (!isSilent) {
+      container.innerHTML = '<div class="loading">Memuat data dari Google Sheet...</div>';
+    }
+    syncEl.textContent = 'Menyinkronkan...';
+
+    fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(name)}&_t=${Date.now()}`)
+      .then(r => r.json())
+      .then(res => {
+        if (res.status !== 'ok') throw new Error(res.message);
+        currentRows = res.rows || [];
+        filterTable();
+        const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
+        syncEl.textContent = menit > 0
+          ? `Update ${formatJam()} • Auto ${menit} mnt`
+          : `Update ${formatJam()} • Auto mati`;
+      })
+      .catch(err => {
+        syncEl.textContent = `Gagal sync (${formatJam()})`;
+        if (!isSilent) {
+          container.innerHTML = `<div class="loading">Gagal memuat: ${err.message}</div>`;
+        }
+      });
+  }
+
+  function renderTable(rows) {
+    const container = document.getElementById('tableContainer');
+    if (!rows.length) {
+      container.innerHTML = '<div class="loading">Tidak ada data.</div>';
+      return;
+    }
+    const header = rows[0];
+    let html = '<table class="data-tbl"><thead><tr>';
+    header.forEach(h => html += `<th>${h || ''}</th>`);
+    html += '</tr></thead><tbody>';
+
+    for (let i = 1; i < rows.length; i++) {
+      html += '<tr>';
+      rows[i].forEach(c => html += `<td>${c || ''}</td>`);
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  function filterTable() {
+    const q = document.getElementById('sheetSearch').value.toLowerCase();
+    if (!q) return renderTable(currentRows);
+    const filtered = [currentRows[0]].concat(
+      currentRows.slice(1).filter(row => row.some(cell => String(cell).toLowerCase().includes(q)))
+    );
+    renderTable(filtered);
+  }
+
+  function pilihSantri() {
+    const val = document.getElementById('inpCariSantri').value;
+    const parts = val.split(' - ');
+    if (parts.length >= 2) {
+      document.getElementById('pvNim').textContent = parts[0].trim();
+      document.getElementById('pvNama').textContent = parts.slice(1).join(' - ').trim();
+    } else if (val.trim()) {
+      document.getElementById('pvNama').textContent = val.trim().toUpperCase();
+    }
+  }
+
+  function formatRupiah(num) {
+    return 'Rp ' + Number(num || 0).toLocaleString('en-US');
+  }
+
+  function terbilang(n) {
+    const angka = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+    n = Math.floor(n);
+    if (n < 12) return angka[n];
+    if (n < 20) return terbilang(n - 10) + ' belas';
+    if (n < 100) return terbilang(n / 10) + ' puluh ' + terbilang(n % 10);
+    if (n < 200) return 'seratus ' + terbilang(n - 100);
+    if (n < 1000) return terbilang(n / 100) + ' ratus ' + terbilang(n % 100);
+    if (n < 2000) return 'seribu ' + terbilang(n - 1000);
+    if (n < 1000000) return terbilang(n / 1000) + ' ribu ' + terbilang(n % 1000);
+    if (n < 1000000000) return terbilang(n / 1000000) + ' juta ' + terbilang(n % 1000000);
+    return '';
+  }
+
+  function updatePreview() {
+    const rawDate = document.getElementById('inpTanggal').value;
+    if (rawDate) {
+      const [y, m, d] = rawDate.split('-');
+      document.getElementById('pvTgl').textContent = `${d}.${m}.${y}`;
+    }
+    const bulan = document.getElementById('inpBulan').value.toUpperCase();
+    const metode = document.getElementById('inpMetode').value;
+    const k = Number(document.getElementById('inpKonsumsi').value || 0);
+    const i = Number(document.getElementById('inpInfaq').value || 0);
+    const t = Number(document.getElementById('inpTabungan').value || 0);
+    const b = Number(document.getElementById('inpBangunan').value || 0);
+    const p = Number(document.getElementById('inpPengembangan').value || 0);
+
+    const totalRibu = k + i + t + b + p;
+    const totalRp = totalRibu * 1000;
+
+    let rincian = [];
+    if (k > 0) rincian.push(`KONSUMSI ${k}`);
+    if (i > 0) rincian.push(`INFAQ ${i}`);
+    if (t > 0) rincian.push(`TABUNGAN ${t}`);
+    if (b > 0) rincian.push(`BANGUNAN ${b}`);
+    if (p > 0) rincian.push(`PENGEMBANGAN ${p}`);
+
+    document.getElementById('pvBulan').textContent = bulan;
+    document.getElementById('pvMetode').textContent = metode;
+    document.getElementById('pvRincian').textContent = rincian.join(' ; ') + (rincian.length ? ' ;' : '');
+    document.getElementById('pvNominal1').textContent = formatRupiah(totalRp);
+    document.getElementById('pvTotal').textContent = formatRupiah(totalRp);
+    document.getElementById('pvTerbilang').textContent = (terbilang(totalRp).replace(/\s+/g, ' ').trim() + ' rupiah');
+  }
+
+  function simpanKeSheet() {
+    const statusEl = document.getElementById('saveStatus');
+    const k = Number(document.getElementById('inpKonsumsi').value || 0);
+    const i = Number(document.getElementById('inpInfaq').value || 0);
+    const t = Number(document.getElementById('inpTabungan').value || 0);
+    const b = Number(document.getElementById('inpBangunan').value || 0);
+    const p = Number(document.getElementById('inpPengembangan').value || 0);
+
+    const payload = {
+      action: 'simpanKwitansi',
+      data: {
+        tanggal: document.getElementById('pvTgl').textContent,
+        metode: document.getElementById('inpMetode').value,
+        nama: document.getElementById('pvNama').textContent,
+        nim: document.getElementById('pvNim').textContent,
+        total: k + i + t + b + p,
+        bulan: document.getElementById('inpBulan').value.toUpperCase(),
+        konsumsi: k,
+        infaq: i,
+        tabungan: t,
+        bangunan: b,
+        pengembangan: p
+      }
+    };
+
+    statusEl.textContent = 'Menyimpan ke DATA REKAP...';
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      statusEl.textContent = 'Permintaan simpan terkirim. Memuat ulang DATA REKAP...';
+      setTimeout(() => {
+        if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true);
+      }, 1500);
+    })
+    .catch(err => {
+      statusEl.textContent = 'Gagal menyimpan: ' + err.message;
+    });
+  }
+
+  function kirimWA() {
+    const nama = document.getElementById('pvNama').textContent;
+    const nim = document.getElementById('pvNim').textContent;
+    const bulan = document.getElementById('pvBulan').textContent;
+    const total = document.getElementById('pvTotal').textContent;
+    const tgl = document.getElementById('pvTgl').textContent;
+    const text = `Assalamu'alaikum. Bukti Pembayaran Syahriyah Darul Falah%0ATanggal: ${tgl}%0ANama: ${nama}%0ANIM: ${nim}%0ABulan: ${bulan}%0ATotal: ${total}%0ATerima kasih.`;
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+  }
+
+  updatePreview();
+  loadSantri();
+</script>
+</body>
+</html>
