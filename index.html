@@ -134,12 +134,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      font-size: 28px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .kw-strip span {
+      display: inline-block;
+      transform: rotate(-90deg);
+      transform-origin: center center;
+      white-space: nowrap;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: 5px;
-      padding: 8px 4px;
+      letter-spacing: 6px;
+      line-height: 1;
     }
     .kw-body { flex: 1; padding: 10px 14px 12px; }
     .kw-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
@@ -271,7 +278,7 @@
 
     <div class="kw-scroll">
       <div id="kwitansi-preview">
-        <div class="kw-strip">KWITANSI</div>
+        <div class="kw-strip"><span>KWITANSI</span></div>
         <div class="kw-body">
           <div class="kw-header">
             <div class="kw-header-left">
@@ -560,7 +567,7 @@
     tbodyHtml += `
       <tr>
         <td class="kw-no">6</td>
-        <td class="kw-rincian-cell">${rincianParts.join('    ')}</td>
+        <td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td>
         <td></td>
       </tr>
       <tr>
@@ -577,7 +584,20 @@
     document.getElementById('pvTerbilang').textContent = (terbilang(totalRp).replace(/\s+/g, ' ').trim() + ' rupiah');
   }
 
+  async function tungguGambarSiap() {
+    const imgs = Array.from(document.querySelectorAll('#kwitansi-preview img')).filter(img => img.offsetParent !== null);
+    await Promise.all(imgs.map(img => {
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise(resolve => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+        setTimeout(resolve, 1500);
+      });
+    }));
+  }
+
   async function renderKwitansiCanvas() {
+    await tungguGambarSiap();
     const el = document.getElementById('kwitansi-preview');
     return await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
   }
@@ -605,29 +625,40 @@
 
   async function bagikanGambarWA() {
     const statusEl = document.getElementById('saveStatus');
-    statusEl.textContent = 'Menyiapkan gambar untuk dibagikan...';
+    statusEl.textContent = 'Menyiapkan gambar kwitansi...';
     try {
       const canvas = await renderKwitansiCanvas();
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      const file = new File([blob], namaFileKwitansi(), { type: 'image/png' });
-      const daftarBulan = itemsBulan.map(x => x.bulan).join(', ');
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal membuat blob PNG')), 'image/png');
+      });
+      const namaFile = namaFileKwitansi();
+      const file = new File([blob], namaFile, { type: 'image/png' });
+
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({
-          title: 'Bukti Pembayaran Syahriyah Darul Falah',
-          text: `Kwitansi ${document.getElementById('pvNama').textContent} (${daftarBulan})`,
-          files: [file]
+          files: [file],
+          title: 'Bukti Pembayaran Syahriyah Darul Falah'
         });
-        statusEl.textContent = 'Menu bagikan dibuka.';
-      } else {
-        const link = document.createElement('a');
-        link.download = namaFileKwitansi();
-        link.href = URL.createObjectURL(blob);
-        link.click();
-        kirimWA();
-        statusEl.textContent = 'Gambar diunduh; silakan lampirkan di chat WhatsApp.';
+        statusEl.textContent = 'Gambar kwitansi berhasil dibagikan.';
+        return;
       }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = namaFile;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      statusEl.textContent = 'Perangkat ini tidak mendukung kirim file otomatis ke WA. Gambar sudah diunduh—lampirkan manual di WhatsApp.';
     } catch (err) {
-      statusEl.textContent = 'Gagal membagikan gambar: ' + err.message;
+      if (err && err.name === 'AbortError') {
+        statusEl.textContent = 'Berbagi dibatalkan.';
+      } else {
+        statusEl.textContent = 'Gagal membagikan gambar: ' + (err.message || err);
+      }
     }
   }
 
