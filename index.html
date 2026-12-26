@@ -249,9 +249,25 @@
     table.data-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 2; }
     table.data-tbl tbody tr:nth-child(even) { background: #f9fafb; }
 
-    /* ===== FORM KWITANSI ===== */
+    /* ===== FORM KWITANSI & AUTOCOMPLETE ===== */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .autocomplete-wrap { position: relative; }
+    .autocomplete-list {
+      position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
+      max-height: 220px; overflow-y: auto; background: #fff;
+      border: 1px solid var(--primary); border-top: none;
+      border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+    }
+    .autocomplete-item {
+      padding: 8px 10px; font-size: 12px; cursor: pointer;
+      border-bottom: 1px solid #eef2f7; display: flex; gap: 8px; align-items: baseline;
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover, .autocomplete-item.active { background: var(--accent); }
+    .autocomplete-nim { font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+    .autocomplete-empty { padding: 8px 10px; font-size: 12px; color: var(--muted); }
+
     .items-box { border: 1px solid #d1fae5; background: #f6fbf8; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
     .items-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .item-row { display: grid; grid-template-columns: 1.3fr 1.5fr 0.8fr 0.8fr 0.8fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
@@ -419,12 +435,18 @@
         <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
       </div>
       <div class="form-grid">
-        <div class="form-group">
+        <div class="form-group autocomplete-wrap" id="santriAutocompleteWrap">
           <label>Cari Santri (NIM / Nama)</label>
-          <input type="text" id="inpCariSantri" placeholder="Ketik NIM atau Nama..." oninput="filterSantriSelect()" />
-          <select id="selSantri" style="margin-top:6px;" onchange="pilihSantriDropdown()">
-            <option value="">-- Pilih Santri --</option>
-          </select>
+          <input
+            type="text"
+            id="inpCariSantri"
+            autocomplete="off"
+            placeholder="Ketik NIM atau potongan nama..."
+            onfocus="bukaSaranSantri()"
+            oninput="filterSantriAutocomplete()"
+            onkeydown="handleSantriKeydown(event)"
+          />
+          <div id="santriSuggestions" class="autocomplete-list hidden" role="listbox"></div>
         </div>
         <div class="form-group">
           <label>Jumlah Bulan Sekaligus</label>
@@ -667,6 +689,8 @@
 
   let itemsBulan = [{ bulan: 'RAJAB', preset: '675', k: 285, i: 190, t: 200 }];
   let daftarSantriCache = [];
+  let santriMatchesCurrent = [];
+  let santriActiveIndex = -1;
   let currentSheet = '';
   let currentRows = [];
   let autoRefreshTimer = null;
@@ -915,47 +939,147 @@
     }
   }
 
-  function renderSantriOptions(list, filterText = '') {
-    const q = String(filterText || '').trim().toLowerCase();
-    const sel = document.getElementById('selSantri');
-    if (!sel) return;
+  /* ===== AUTOCOMPLETE SANTRI ===== */
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
 
-    const filtered = (list || []).filter(s => {
-      if (!q) return true;
-      return String(s.nim || '').toLowerCase().includes(q) ||
-             String(s.nama || '').toLowerCase().includes(q);
+  function highlightTokens(text, tokens) {
+    let out = escapeHtml(text);
+    tokens.forEach(tok => {
+      if (!tok) return;
+      const safe = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp(`(${safe})`, 'gi'), '<mark style="background:#fef08a;padding:0 1px;">$1</mark>');
     });
+    return out;
+  }
 
-    sel.innerHTML = '<option value="">-- Pilih Santri --</option>' +
-      filtered.map(s => `<option value="${s.nim}|||${s.nama}">${s.nim} - ${s.nama}</option>`).join('');
+  function cocokkanSantri(list, query) {
+    const tokens = String(query || '')
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    if (!tokens.length) return { matches: (list || []).slice(0, 30), tokens: [] };
+
+    const matches = (list || []).filter(s => {
+      const hay = `${s.nim || ''} ${s.nama || ''}`.toLowerCase();
+      return tokens.every(t => hay.includes(t));
+    }).slice(0, 40);
+
+    return { matches, tokens };
+  }
+
+  function updateActiveSuggestion() {
+    const box = document.getElementById('santriSuggestions');
+    if (!box) return;
+    const items = box.querySelectorAll('.autocomplete-item');
+    items.forEach((el, idx) => el.classList.toggle('active', idx === santriActiveIndex));
+    if (santriActiveIndex >= 0 && items[santriActiveIndex]) {
+      items[santriActiveIndex].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function renderSantriSuggestions(query = '') {
+    const box = document.getElementById('santriSuggestions');
+    if (!box) return;
+
+    const { matches, tokens } = cocokkanSantri(daftarSantriCache, query);
+    santriMatchesCurrent = matches;
+    santriActiveIndex = -1;
+
+    if (!daftarSantriCache.length) {
+      box.innerHTML = '<div class="autocomplete-empty">Database santri belum termuat / kosong.</div>';
+      box.classList.remove('hidden');
+      return;
+    }
+
+    if (!matches.length) {
+      box.innerHTML = '<div class="autocomplete-empty">Tidak ada santri yang cocok.</div>';
+      box.classList.remove('hidden');
+      return;
+    }
+
+    box.innerHTML = matches.map((s, i) => `
+      <div class="autocomplete-item" data-idx="${i}" onmousedown="pilihSantriItemByIndex(${i})">
+        <span class="autocomplete-nim">${highlightTokens(s.nim, tokens)}</span>
+        <span>${highlightTokens(s.nama, tokens)}</span>
+      </div>
+    `).join('');
+    box.classList.remove('hidden');
+  }
+
+  function bukaSaranSantri() {
+    renderSantriSuggestions(document.getElementById('inpCariSantri')?.value || '');
+  }
+
+  function tutupSaranSantri() {
+    document.getElementById('santriSuggestions')?.classList.add('hidden');
+    santriActiveIndex = -1;
+  }
+
+  function pilihSantriItemByIndex(idx) {
+    const s = santriMatchesCurrent[idx];
+    if (!s) return;
+    const nimClean = String(s.nim || '').trim();
+    const namaClean = String(s.nama || '').trim().toUpperCase();
+    document.getElementById('inpCariSantri').value = `${nimClean} - ${namaClean}`;
+    document.getElementById('pvNim').textContent = nimClean;
+    document.getElementById('pvNama').textContent = namaClean;
+    tutupSaranSantri();
+  }
+
+  function handleSantriKeydown(e) {
+    const box = document.getElementById('santriSuggestions');
+    const isOpen = box && !box.classList.contains('hidden');
+
+    if (e.key === 'ArrowDown') {
+      if (!isOpen) { bukaSaranSantri(); return; }
+      e.preventDefault();
+      if (!santriMatchesCurrent.length) return;
+      santriActiveIndex = (santriActiveIndex + 1) % santriMatchesCurrent.length;
+      updateActiveSuggestion();
+    } else if (e.key === 'ArrowUp') {
+      if (!isOpen) return;
+      e.preventDefault();
+      if (!santriMatchesCurrent.length) return;
+      santriActiveIndex = (santriActiveIndex - 1 + santriMatchesCurrent.length) % santriMatchesCurrent.length;
+      updateActiveSuggestion();
+    } else if (e.key === 'Enter') {
+      if (isOpen && santriActiveIndex >= 0) {
+        e.preventDefault();
+        pilihSantriItemByIndex(santriActiveIndex);
+      }
+    } else if (e.key === 'Escape') {
+      tutupSaranSantri();
+    }
   }
 
   function terapkanSantriKeDatalist(list) {
     daftarSantriCache = Array.isArray(list) ? list : [];
-    renderSantriOptions(daftarSantriCache, document.getElementById('inpCariSantri')?.value || '');
+    const box = document.getElementById('santriSuggestions');
+    if (box && !box.classList.contains('hidden')) {
+      renderSantriSuggestions(document.getElementById('inpCariSantri')?.value || '');
+    }
   }
 
-  function filterSantriSelect() {
+  function filterSantriAutocomplete() {
     const val = document.getElementById('inpCariSantri').value;
-    renderSantriOptions(daftarSantriCache, val);
-    const parts = val.split(' - ');
-    if (parts.length >= 2) {
-      document.getElementById('pvNim').textContent = parts[0].trim();
-      document.getElementById('pvNama').textContent = parts.slice(1).join(' - ').trim().toUpperCase();
-    } else if (val.trim()) {
+    renderSantriSuggestions(val);
+    if (!val.includes(' - ') && val.trim()) {
       document.getElementById('pvNama').textContent = val.trim().toUpperCase();
     }
   }
 
-  function pilihSantriDropdown() {
-    const raw = document.getElementById('selSantri').value;
-    if (!raw) return;
-    const [nim, ...namaParts] = raw.split('|||');
-    const nama = namaParts.join('|||').trim();
-    document.getElementById('pvNim').textContent = (nim || '').trim();
-    document.getElementById('pvNama').textContent = nama.toUpperCase();
-    document.getElementById('inpCariSantri').value = `${nim} - ${nama}`;
-  }
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('santriAutocompleteWrap');
+    if (wrap && !wrap.contains(e.target)) tutupSaranSantri();
+  });
 
   function loadSantri() {
     try {
