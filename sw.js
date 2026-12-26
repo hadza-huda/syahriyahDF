@@ -1,7 +1,8 @@
-const CACHE_NAME = 'syahriyah-df-v1';
+const CACHE_NAME = 'syahriyah-df-v2';
 const ASSETS = [
   './',
   './index.html',
+  './manifest.json',
   './logo.png',
   './ttd.png',
   './bismillah.png',
