@@ -398,6 +398,27 @@
       border: 1px solid #e5e7eb;
       font-family: Arial, 'Segoe UI', sans-serif;
     }
+    .kartu-sheet.kartu-putra {
+      background: #eefaf2;
+      border-color: #a7d9b8;
+    }
+    .kartu-sheet.kartu-putra table.kartu-tbl th {
+      background: #dff3e6;
+    }
+    .kartu-sheet.kartu-putra tr.paid-row td {
+      background: #e1f5e8;
+    }
+    .kartu-sheet.kartu-putri {
+      background: #fff0f4;
+      border-color: #f1b8c9;
+    }
+    .kartu-sheet.kartu-putri table.kartu-tbl th {
+      background: #fce0e9;
+    }
+    .kartu-sheet.kartu-putri tr.paid-row td {
+      background: #fde5ed;
+    }
+
     .kartu-kop {
       display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 14px;
       margin-bottom: 14px;
@@ -430,7 +451,6 @@
     table.kartu-tbl td.ctr { text-align: center; font-size: 12px; }
     table.kartu-tbl td.infaq-lbl { text-align: center; font-size: 13px; letter-spacing: 0.2px; }
     table.kartu-tbl td.ttd-cell { text-align: left; font-size: 11px; vertical-align: middle; padding-left: 6px; }
-    table.kartu-tbl tr.paid-row td { background: #f2fbf6; }
 
     .kartu-perhatian { font-size: 14px; line-height: 1.45; margin-top: 6px; }
     .kartu-perhatian-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
@@ -524,7 +544,7 @@
             Pilih menu sesuai kebutuhan. Mode offline aktif untuk cetak kwitansi.
           </div>
           <div class="dash-info-box">
-            Aplikasi Syahriyah &amp; Kwitansi • Ma'had Al Islam Darul Falah<br/>
+            Aplikasi Syahriyah & Kwitansi • Ma'had Al Islam Darul Falah<br/>
             Tahun Ajaran 2026–2027
           </div>
         </div>
@@ -537,7 +557,7 @@
     <div class="card" id="kw-form-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h3 style="margin:0; font-size:15px; color:var(--primary);">Input Kwitansi Pembayaran (1–5 Bulan Sekaligus)</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu Utama</button>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
       </div>
       <div class="form-grid">
         <div class="form-group autocomplete-wrap" id="santriAutocompleteWrap">
@@ -687,7 +707,7 @@
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
         <div class="toolbar-controls">
-          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu Utama</button>
+          <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu Utama</button>
           <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
           <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
             <option value="0">Auto: Mati</option>
@@ -744,7 +764,7 @@
 
         <div class="kartu-scroll">
           <div class="kartu-stage" id="kartuSyahriyahStage">
-            <div id="kartuSyahriyahPreview" class="kartu-sheet"></div>
+            <div id="kartuSyahriyahPreview" class="kartu-sheet kartu-putra"></div>
           </div>
         </div>
         <div id="kartuStatus" style="margin:6px 0 10px; font-size:12px; color:var(--primary); font-weight:600;"></div>
@@ -813,18 +833,18 @@
   ];
 
   const BULAN_KARTU_MAP = [
-    { label: 'Syawal',     keys: ['SYAWAL'] },
-    { label: "Dz.qo'dah",  keys: ["DZ. QA'DAH", 'DZ QA DAH', 'DZQADAH', 'ZULKAIDAH'] },
-    { label: 'Dz.hijjah',  keys: ['DZ. HIJJAH', 'DZ. HIJAH', 'DZULHIJJAH'] },
-    { label: 'Muharom',    keys: ['MUHARRAM', 'MUHARAM'] },
-    { label: 'Sofar',      keys: ['SHAFAR', 'SOFAR'] },
-    { label: 'Rb. Awal',   keys: ['RB. AWAL', 'RABIUL AWAL', 'RABI AWAL'] },
-    { label: 'Rb. Akhir',  keys: ['RB. AKHIR', 'RABIUL AKHIR', 'RABI AKHIR'] },
-    { label: 'Jmd. Awal',  keys: ['JM. AWAL', 'JUMADIL AWAL', 'JUMADI AWAL'] },
-    { label: 'Jmd. Akhir', keys: ['JM. AKHIR', 'JUMADIL AKHIR', 'JUMADI AKHIR'] },
+    { label: 'Syawal',     keys: ['SYAWAL', 'SHAWAL'] },
+    { label: "Dz.qo'dah",  keys: ["DZ. QA'DAH", 'DZ QODAH', 'DZ QA DAH', 'DZQADAH', 'DZQODAH', 'ZULKAIDAH', 'ZULQADAH'] },
+    { label: 'Dz.hijjah',  keys: ['DZ. HIJJAH', 'DZ. HIJAH', 'DZ HIJJAH', 'DZULHIJJAH', 'ZULHIJJAH'] },
+    { label: 'Muharom',    keys: ['MUHARROM', 'MUHARRAM', 'MUHARAM'] },
+    { label: 'Sofar',      keys: ['SHOFAR', 'SHAFAR', 'SOFAR', 'SAFAR'] },
+    { label: 'Rb. Awal',   keys: ['ROBIUL AWAL', 'RABIUL AWAL', 'ROBI AWAL', 'RABI AWAL', 'RB. AWAL', 'RB AWAL'] },
+    { label: 'Rb. Akhir',  keys: ['ROBIUL AKHIR', 'RABIUL AKHIR', 'ROBI AKHIR', 'RABI AKHIR', 'RB. AKHIR', 'RB AKHIR'] },
+    { label: 'Jmd. Awal',  keys: ['JUMADIL AWAL', 'JUMADI AWAL', 'JM. AWAL', 'JMD. AWAL', 'JMD AWAL'] },
+    { label: 'Jmd. Akhir', keys: ['JUMADIL AKHIR', 'JUMADI AKHIR', 'JM. AKHIR', 'JMD. AKHIR', 'JMD AKHIR'] },
     { label: 'Rojab',      keys: ['RAJAB', 'ROJAB'] },
-    { label: "Sya'ban",    keys: ["SYA'BAN", 'SYABAN'] },
-    { label: 'Romadlon',   keys: ['RAMADLAN', 'RAMADHAN', 'ROMADLON'] }
+    { label: "Sya'ban",    keys: ["SYA'BAN", 'SYABAN', 'SHABAN'] },
+    { label: 'Romadlon',   keys: ['RAMADLAN', 'RAMADHAN', 'ROMADLON', 'ROMADHON'] }
   ];
 
   const PRESET_SYAHRIYAH = {
@@ -1040,7 +1060,7 @@
     tbodyHtml += `
       <tr class="row-alt">
         <td class="kw-no">6</td>
-        <td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td>
+        <td class="kw-rincian-cell">${rincianParts.join('    ')}</td>
         <td></td>
       </tr>
       <tr class="row-total">
@@ -1130,10 +1150,10 @@
   /* ===== AUTOCOMPLETE SANTRI (KWITANSI & KARTU) ===== */
   function escapeHtml(str) {
     return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
   }
 
   function highlightTokens(text, tokens) {
@@ -1165,7 +1185,7 @@
 
   function renderDropdownSantri(boxId, list, query, activeIdx, onSelectFnName) {
     const box = document.getElementById(boxId);
-    if (!box) return;
+    if (!box) return { matches: [], tokens: [] };
     const { matches, tokens } = cocokkanSantri(list, query);
 
     if (!list.length) {
@@ -1252,13 +1272,9 @@
   function terapkanSantriKeDatalist(list) {
     daftarSantriCache = Array.isArray(list) ? list : [];
     const boxKw = document.getElementById('santriSuggestions');
-    if (boxKw && !boxKw.classList.contains('hidden')) {
-      bukaSaranSantri();
-    }
+    if (boxKw && !boxKw.classList.contains('hidden')) bukaSaranSantri();
     const boxKa = document.getElementById('kartuSuggestions');
-    if (boxKa && !boxKa.classList.contains('hidden')) {
-      bukaSaranKartu();
-    }
+    if (boxKa && !boxKa.classList.contains('hidden')) bukaSaranKartu();
   }
 
   function filterSantriAutocomplete() {
@@ -1398,11 +1414,29 @@
   }
 
   /* ===== KARTU SYAHRIYAH BULANAN + SINKRON DATA REKAP / DATA BUKU ===== */
+  function normalisasiKeyBanding(text) {
+    return String(text ?? '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, ' ')
+      .trim();
+  }
+
   function normalisasiBulanKey(text) {
-    const t = String(text ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const normText = normalisasiKeyBanding(text);
+    if (!normText) return '';
+
     for (const bm of BULAN_KARTU_MAP) {
-      if (t.includes(bm.label.toUpperCase().replace(/[^A-Z0-9]/g, ''))) return bm.label;
-      if (bm.keys.some(k => t.includes(k.replace(/[^A-Z0-9]/g, '')))) return bm.label;
+      const candidates = [bm.label, ...(bm.keys || [])];
+      const matched = candidates.some(k => {
+        const nk = normalisasiKeyBanding(k);
+        if (!nk) return false;
+        return (
+          normText === nk ||
+          normText.includes(nk) ||
+          normText.replace(/\s+/g, '') === nk.replace(/\s+/g, '')
+        );
+      });
+      if (matched) return bm.label;
     }
     return '';
   }
@@ -1449,7 +1483,10 @@
       if (pengVal > 0) acc.pengembangan += keRupiahKartu(pengVal);
 
       const bulanRaw = idxBulan >= 0 ? r[idxBulan] : '';
-      const bulanParts = String(bulanRaw ?? '').split(/\+|,|;/);
+      const bulanParts = String(bulanRaw ?? '')
+        .split(/\s*(?:\+|,|;|\||\/|&|\bdan\b)\s*/i)
+        .filter(Boolean);
+
       const kVal = idxK >= 0 ? parseAngkaKartu(r[idxK]) : 0;
       const iVal = idxI >= 0 ? parseAngkaKartu(r[idxI]) : 0;
       const tVal = idxT >= 0 ? parseAngkaKartu(r[idxT]) : 0;
@@ -1487,10 +1524,19 @@
 
     const byMonth = {};
     header.forEach((h, idx) => {
-      const m = BULAN_KARTU_MAP.find(bm => bm.keys.some(k => h.includes(k)));
+      const m = BULAN_KARTU_MAP.find(bm =>
+        [bm.label, ...(bm.keys || [])].some(k => normalisasiKeyBanding(h) === normalisasiKeyBanding(k))
+      );
       if (m) byMonth[m.label] = row[idx] ?? '';
     });
     return { no: row[0] ?? '', nim: row[1] ?? nim, nama: row[2] ?? nama, byMonth };
+  }
+
+  function deteksiGenderKartu(nama, rekapObj) {
+    const namaUpper = String(rekapObj?.nama || nama || '').toUpperCase();
+    if (/\bBINTI\b/.test(namaUpper)) return 'putri';
+    if (/\bBIN\b/.test(namaUpper)) return 'putra';
+    return 'putra';
   }
 
   function sesuaikanSkalaKartu() {
@@ -1519,6 +1565,10 @@
     const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '1 ALY', alamat: 'Pilangbangu, Sepat, Masaran, Sragen' };
 
     const rekap = cariBarisRekapSantri(s.nim, s.nama);
+    const gender = deteksiGenderKartu(s.nama, rekap);
+    box.classList.remove('kartu-putra', 'kartu-putri');
+    box.classList.add(gender === 'putri' ? 'kartu-putri' : 'kartu-putra');
+
     const dariDataRekap = ekstrakRincianDariRows(dataRekapCache, s.nim, s.nama);
     const dariDataBuku = ekstrakRincianDariRows(dataBukuCache, s.nim, s.nama);
     const dariPeng = ekstrakRincianDariRows(rekapPengembanganCache, s.nim, s.nama);
@@ -1534,7 +1584,7 @@
       if (dataBukuCache.length) sumber.push('DATA BUKU');
       if (rekapBulananCache.length) sumber.push('REKAP BULANAN');
       statusEl.textContent = sumber.length
-        ? `Tersinkron dari ${sumber.join(', ')} untuk ${rekap?.nama || s.nama} (${rekap?.nim || s.nim}).`
+        ? `Tersinkron dari ${sumber.join(', ')} untuk ${rekap?.nama || s.nama} (${rekap?.nim || s.nim}) • ${gender === 'putri' ? 'Putri' : 'Putra'}.`
         : 'Menampilkan preview kartu (memuat data pembayaran...).';
     }
 
@@ -1607,14 +1657,14 @@
           ${rowsHtml}
           <tr>
             <td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td>
+            <td class="ctr"></td>
             <td class="num">${fmt(totalPengembangan)}</td>
             <td class="ttd-cell">TTD</td>
-            <td></td>
             <td class="ttd-cell">TTD</td>
           </tr>
           <tr>
             <td colspan="3" class="infaq-lbl">INFAQ PEMBANGUNAN</td>
-            <td></td>
+            <td class="ctr"></td>
             <td></td>
             <td></td>
             <td></td>
@@ -1702,7 +1752,7 @@
       return await html2canvas(sheet, {
         scale: 2,
         useCORS: true,
-        backgroundColor: '#ffffff',
+        backgroundColor: null,
         width: sheet.offsetWidth,
         height: sheet.offsetHeight
       });
