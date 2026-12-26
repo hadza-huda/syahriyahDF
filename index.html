@@ -545,9 +545,78 @@
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
+      /* ===== SPLASH SCREEN (WHITE BG + LOGO + SYAHRIYAH DARUL FALAH) ===== */
+    #dfSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #dfSplashScreen.df-splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #dfSplashScreen .df-splash-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      display: block;
+    }
+    #dfSplashScreen .df-splash-title {
+      font-family: 'CinzelDF', 'Cinzel', Georgia, serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #064e2b;
+      margin: 0;
+    }
+    #dfSplashScreen .df-splash-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+      margin: 0;
+    }
+    #dfSplashScreen .df-splash-bar {
+      width: 140px;
+      height: 4px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    #dfSplashScreen .df-splash-bar > i {
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: #0d8a4b;
+      border-radius: 999px;
+      animation: dfSplashSlide 1s ease-in-out infinite alternate;
+    }
+    @keyframes dfSplashSlide {
+      from { transform: translateX(-10%); width: 35%; }
+      to { transform: translateX(130%); width: 55%; }
+    }
+
   </style>
 </head>
 <body>
+
+<div id="dfSplashScreen" aria-hidden="true">
+  <img class="df-splash-logo asset-logo" src="./logo.png" alt="Logo Darul Falah" />
+  <h2 class="df-splash-title">SYAHRIYAH DARUL FALAH</h2>
+  <p class="df-splash-sub">Ma'had Al Islam Darul Falah • 2026–2027</p>
+  <div class="df-splash-bar"><i></i></div>
+</div>
+
 
 <header>
   <div class="brand" onclick="openTab('MENU')">
@@ -2658,6 +2727,22 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
   toggleClearBtn('inpCariSantri', 'btnClearSantri');
   toggleClearBtn('inpKartuSantri', 'btnClearKartu');
   loadSantri();
+</script>
+<script>
+  (function initDfSplashScreen() {
+    function hideSplash() {
+      const el = document.getElementById('dfSplashScreen');
+      if (!el || el.classList.contains('df-splash-hide')) return;
+      el.classList.add('df-splash-hide');
+      setTimeout(() => { el.remove(); }, 420);
+    }
+    if (document.readyState === 'complete') {
+      setTimeout(hideSplash, 650);
+    } else {
+      window.addEventListener('load', () => setTimeout(hideSplash, 650), { once: true });
+      setTimeout(hideSplash, 2600);
+    }
+  })();
 </script>
 </body>
 </html>
