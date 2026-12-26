@@ -1532,18 +1532,18 @@
 
   /* ===== LAPORAN RINGKAS KONSUMSI (REKAP 01 - AKHIR vs PENGELUARAN (1) & (2)) ===== */
   const BULAN_HIJRIYAH_RINGKAS = [
-    { key: 'SYAWAL',      label: 'Syawal',      pat: /\bSYAWAL\b/i },
-    { key: 'DZ_QODAH',    label: "Dz. Qo'dah",  pat: /\b(DZ\.?\s*Q[OA]'?DAH|ZULKAIDAH)\b/i },
-    { key: 'DZ_HIJJAH',   label: 'Dz. Hijjah',  pat: /\b(DZ\.?\s*HIJJ?AH|ZULHIJJAH|IDUL\s*ADHA)\b/i },
-    { key: 'MUHARRAM',    label: 'Muharram',    pat: /\bMUHARR?AM\b/i },
-    { key: 'SHAFAR',      label: 'Shafar',      pat: /\b(SHAFAR|SHOFAR|SOFAR)\b/i },
-    { key: 'RABIUL_AWAL', label: 'Rabiul Awal', pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AWAL\b/i },
-    { key: 'RABIUL_AKHIR',label: 'Rabiul Akhir',pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AKHIR\b/i },
-    { key: 'JUMADIL_AWAL',label: 'Jumadil Awal',pat: /\b(JUMADIL|JMD\.?)\s*AWAL\b/i },
-    { key: 'JUMADIL_AKHIR',label:'Jumadil Akhir',pat: /\b(JUMADIL|JMD\.?)\s*AKHIR\b/i },
-    { key: 'RAJAB',       label: 'Rajab',       pat: /\bRAJAB\b/i },
-    { key: 'SYABAN',      label: "Sya'ban",     pat: /\bSYA'?BAN\b/i },
-    { key: 'RAMADLAN',    label: 'Ramadlan',    pat: /\b(RAMADLAN|RAMADHAN|ROMADLON)\b/i }
+    { key: 'SYAWAL',        label: 'Syawal',        pat: /\bSYAWAL\b/i },
+    { key: 'DZ_QODAH',      label: "Dzul Qodah",    pat: /\b(DZ\.?\s*Q[OA]'?DAH|DZUL\s*Q[OA]'?DAH|ZULKAIDAH)\b/i },
+    { key: 'DZ_HIJJAH',     label: 'Dzul Hijjah',   pat: /\b(DZ\.?\s*HIJJ?AH|DZUL\s*HIJJ?AH|ZULHIJJAH|IDUL\s*ADHA)\b/i },
+    { key: 'MUHARRAM',      label: 'Muharrom',      pat: /\bMUHARR?AM\b/i },
+    { key: 'SHAFAR',        label: 'Shofar',        pat: /\b(SHAFAR|SHOFAR|SOFAR)\b/i },
+    { key: 'RABIUL_AWAL',   label: 'Robiul Awal',   pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AWAL\b/i },
+    { key: 'RABIUL_AKHIR',  label: 'Robiul Akhir',  pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AKHIR\b/i },
+    { key: 'JUMADIL_AWAL',  label: 'Jumadil Awal',  pat: /\b(JUMADIL|JMD\.?)\s*AWAL\b/i },
+    { key: 'JUMADIL_AKHIR', label: 'Jumadil Akhir', pat: /\b(JUMADIL|JMD\.?)\s*AKHIR\b/i },
+    { key: 'RAJAB',         label: 'Rojab',         pat: /\b(RAJAB|ROJAB)\b/i },
+    { key: 'SYABAN',        label: "Sya'ban",       pat: /\bSYA'?BAN\b/i },
+    { key: 'RAMADLAN',      label: 'Ramadhan',      pat: /\b(RAMADLAN|RAMADHAN|ROMADLON)\b/i }
   ];
 
   function toggleRingkasKonsumsi() {
@@ -1568,8 +1568,11 @@
     const bulanMap = new Map();
     BULAN_HIJRIYAH_RINGKAS.forEach(b => bulanMap.set(b.key, { ...b, p1: 0, p2: 0, lain: 0 }));
 
+    let totalMasukSheet = 0;
     let totalRekapMasuk = 0;
-    let totalKeluarSemua = 0;
+    let totalKeluarSheet = 0;
+    let totalKeluarBulanan = 0;
+    let totalKeluarNonBulanan = 0;
     let lastHarTgl = '';
 
     for (let i = startIdx; i < (rows || []).length; i++) {
@@ -1586,11 +1589,13 @@
 
       const masuk = parseNominalLedger(r[map.masuk]);
       const keluar = parseNominalLedger(r[map.keluar]);
-      totalKeluarSemua += keluar;
+      totalMasukSheet += masuk;
+      totalKeluarSheet += keluar;
 
       const rekapMatch = ketUpper.match(/\bREKAP\s*0*(\d+)\b/);
-      if (rekapMatch && masuk > 0) {
-        const noRekap = Number(rekapMatch[1]);
+      const isTfMasuk = /^TF\b/.test(ketUpper);
+      if ((rekapMatch || isTfMasuk) && masuk > 0) {
+        const noRekap = rekapMatch ? Number(rekapMatch[1]) : null;
         rekapEntries.push({
           label: ket,
           noRekap,
@@ -1604,26 +1609,37 @@
         const matchedBulan = BULAN_HIJRIYAH_RINGKAS.find(b => b.pat.test(ketUpper));
         if (matchedBulan) {
           const entry = bulanMap.get(matchedBulan.key);
-          if (/\(\s*1\s*\)|\bKE\s*1\b|\b1\s*$/i.test(ketUpper)) entry.p1 += keluar;
-          else if (/\(\s*2\s*\)|\bKE\s*2\b|\b2\s*$/i.test(ketUpper)) entry.p2 += keluar;
+          const m = ketUpper.match(/(?:\(\s*([12])\s*\)|\bKE\s*([12])\b|\b([12])\s*$)/i);
+          const tahap = m ? (m[1] || m[2] || m[3]) : '';
+          if (tahap === '1') entry.p1 += keluar;
+          else if (tahap === '2') entry.p2 += keluar;
           else entry.lain += keluar;
+          totalKeluarBulanan += keluar;
+        } else {
+          totalKeluarNonBulanan += keluar;
         }
       }
     }
 
-    const firstRekap = rekapEntries.length ? `Rekap ${String(rekapEntries[0].noRekap).padStart(2, '0')}` : 'Rekap 01';
-    const lastRekap = rekapEntries.length ? `Rekap ${String(rekapEntries[rekapEntries.length - 1].noRekap).padStart(2, '0')}` : 'Akhir';
+    const numberedRekaps = rekapEntries.filter(r => r.noRekap !== null);
+    const firstRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[0].noRekap).padStart(2, '0')}` : 'Rekap 01';
+    const lastRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[numberedRekaps.length - 1].noRekap).padStart(2, '0')}` : 'Akhir';
     const bulanRows = Array.from(bulanMap.values()).filter(b => (b.p1 + b.p2 + b.lain) > 0);
     const totalP1 = bulanRows.reduce((a, b) => a + b.p1, 0);
     const totalP2 = bulanRows.reduce((a, b) => a + b.p2, 0);
     const totalLain = bulanRows.reduce((a, b) => a + b.lain, 0);
     const totalPengBulanan = totalP1 + totalP2 + totalLain;
+    const selisihMasukSheet = totalMasukSheet - totalRekapMasuk;
 
     return {
       rekapEntries,
       rangeLabel: `${firstRekap} – ${lastRekap}`,
+      totalMasukSheet,
       totalRekapMasuk,
-      totalKeluarSemua,
+      selisihMasukSheet,
+      totalKeluarSheet,
+      totalKeluarBulanan,
+      totalKeluarNonBulanan,
       bulanRows,
       totalP1,
       totalP2,
@@ -1636,7 +1652,8 @@
     const panel = document.getElementById('ringkasKonsumsiPanel');
     if (!panel) return;
     const data = hitungRingkasKonsumsi(currentRows);
-    const selisih = data.totalRekapMasuk - data.totalPengBulanan;
+    const selisihSheet = data.totalMasukSheet - data.totalKeluarSheet;
+    const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
 
     const rekapListHtml = data.rekapEntries.length
       ? data.rekapEntries.map(it =>
@@ -1666,17 +1683,17 @@
         <div class="ringkas-kpi">
           <div class="k-lbl">Pemasukan (${escapeHtml(data.rangeLabel)})</div>
           <div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div>
-          <div class="k-sub">${data.rekapEntries.length} entri rekap</div>
+          <div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div>
         </div>
         <div class="ringkas-kpi">
           <div class="k-lbl">Pengeluaran Bulanan (1)+(2)</div>
           <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div>
-          <div class="k-sub">Total keluar sheet: ${formatRupiahLedger(data.totalKeluarSemua)}</div>
+          <div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)} (non-bulan: ${formatRupiahLedger(data.totalKeluarNonBulanan)})</div>
         </div>
         <div class="ringkas-kpi">
           <div class="k-lbl">Selisih Rekap vs Bulanan</div>
-          <div class="k-val" style="color:${selisih < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisih)}</div>
-          <div class="k-sub">Pemasukan rekap dikurangi pengeluaran</div>
+          <div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div>
+          <div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div>
         </div>
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:8px;">
