@@ -2372,6 +2372,13 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     return { sections, grandTotalBelum, grandCountBelum };
   }
 
+  let activeTfSubTab = 'KONSUMSI'; // 'KONSUMSI' | 'INFAQ' | 'TABUNGAN' | 'SEMUA'
+
+  function setTfSubTab(key) {
+    activeTfSubTab = key;
+    renderTfBelumDiambilBanner(currentRows);
+  }
+
   function renderTfBelumDiambilBanner(rows) {
     const panel = document.getElementById('ringkasKonsumsiPanel');
     const tblWrap = document.getElementById('tableContainer');
@@ -2384,9 +2391,14 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
     const data = hitungTfBelumDiambil(rows);
     const byKey = {};
     data.sections.forEach(s => { byKey[s.key] = s; });
-    const kStats = byKey.KONSUMSI || { totalBelum: 0, countBelum: 0, items: [] };
-    const iStats = byKey.INFAQ || { totalBelum: 0, countBelum: 0, items: [] };
-    const tStats = byKey.TABUNGAN || { totalBelum: 0, countBelum: 0, items: [] };
+    const kStats = byKey.KONSUMSI || { key: 'KONSUMSI', label: 'Konsumsi', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+    const iStats = byKey.INFAQ || { key: 'INFAQ', label: 'Infaq', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+    const tStats = byKey.TABUNGAN || { key: 'TABUNGAN', label: 'Tabungan', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+
+    const activeStats =
+      activeTfSubTab === 'INFAQ' ? iStats :
+      activeTfSubTab === 'TABUNGAN' ? tStats :
+      activeTfSubTab === 'SEMUA' ? null : kStats;
 
     const buildSectionTable = (sec) => {
       const rowsHtml = sec.items.length
@@ -2428,39 +2440,49 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       `;
     };
 
+    const subTabsHtml = `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <button type="button" class="btn btn-sm ${activeTfSubTab === 'KONSUMSI' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('KONSUMSI')">TF KONSUMSI (${formatRupiahLedger(kStats.totalBelum)})</button>
+        <button type="button" class="btn btn-sm ${activeTfSubTab === 'INFAQ' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('INFAQ')">TF INFAQ (${formatRupiahLedger(iStats.totalBelum)})</button>
+        <button type="button" class="btn btn-sm ${activeTfSubTab === 'TABUNGAN' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('TABUNGAN')">TF TABUNGAN (${formatRupiahLedger(tStats.totalBelum)})</button>
+        <button type="button" class="btn btn-sm ${activeTfSubTab === 'SEMUA' ? 'btn-primary' : 'btn-outline'}" onclick="setTfSubTab('SEMUA')">SEMUA (${formatRupiahLedger(data.grandTotalBelum)})</button>
+      </div>
+    `;
+
+    const sectionsToRender = activeStats ? [activeStats] : [kStats, iStats, tStats];
+    const kpiTitle = activeStats ? `TF Belum Diambil — ${activeStats.label}` : 'Total Keseluruhan TF Belum Diambil';
+    const kpiVal = activeStats ? activeStats.totalBelum : data.grandTotalBelum;
+    const kpiSub = activeStats
+      ? `${activeStats.countBelum} rekap berstatus TF (Sudah diambil: ${formatRupiahLedger(activeStats.totalSudah)})`
+      : `${data.grandCountBelum} rekap berstatus TF di 3 kelompok`;
+
     if (tblWrap) tblWrap.classList.add('hidden');
     panel.classList.remove('hidden');
     panel.innerHTML = `
       <div class="ringkas-head">
-        <strong>TF Belum Diambil — Sumber: DATA TF INFAQ KONSUMSI</strong>
+        <strong>TF Belum Diambil — ${escapeHtml(activeStats ? 'TF ' + activeStats.label.toUpperCase() : 'SEMUA KELOMPOK')}</strong>
         <div style="display:flex;gap:6px;align-items:center;">
-          <span style="font-size:11px;color:var(--muted);">${data.grandCountBelum} item belum diambil</span>
           <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tableContainer')?.classList.toggle('hidden')">Lihat/Sembunyi Sheet Asli</button>
         </div>
       </div>
+      ${subTabsHtml}
       <div class="ringkas-kpis">
         <div class="ringkas-kpi">
-          <div class="k-lbl">TF Belum Diambil — Konsumsi</div>
-          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(kStats.totalBelum)}</div>
-          <div class="k-sub">${kStats.countBelum} rekap berstatus TF</div>
+          <div class="k-lbl">${escapeHtml(kpiTitle)}</div>
+          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(kpiVal)}</div>
+          <div class="k-sub">${escapeHtml(kpiSub)}</div>
         </div>
         <div class="ringkas-kpi">
-          <div class="k-lbl">TF Belum Diambil — Infaq</div>
-          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(iStats.totalBelum)}</div>
-          <div class="k-sub">${iStats.countBelum} rekap berstatus TF</div>
+          <div class="k-lbl">Ringkasan 3 Kelompok</div>
+          <div class="k-sub" style="margin-top:4px;line-height:1.5;">
+            Konsumsi: <strong>${formatRupiahLedger(kStats.totalBelum)}</strong><br/>
+            Infaq: <strong>${formatRupiahLedger(iStats.totalBelum)}</strong><br/>
+            Tabungan: <strong>${formatRupiahLedger(tStats.totalBelum)}</strong>
+          </div>
         </div>
-        <div class="ringkas-kpi">
-          <div class="k-lbl">TF Belum Diambil — Tabungan</div>
-          <div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(tStats.totalBelum)}</div>
-          <div class="k-sub">${tStats.countBelum} rekap berstatus TF</div>
-        </div>
-      </div>
-      <div class="ringkas-kpi" style="margin-bottom:8px;">
-        <div class="k-lbl">Total Keseluruhan TF Belum Diambil (Konsumsi + Infaq + Tabungan)</div>
-        <div class="k-val" style="color:var(--primary-dark);">${formatRupiahLedger(data.grandTotalBelum)}</div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;">
-        ${data.sections.map(buildSectionTable).join('')}
+        ${sectionsToRender.map(buildSectionTable).join('')}
       </div>
     `;
   }
