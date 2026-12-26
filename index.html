@@ -1370,24 +1370,46 @@
   function deteksiKolomLedger(rows) {
     const header = (rows && rows[0]) || [];
     const sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
-    const h = header.map((c, i) => `${isLabelTahun(c) ? '' : String(c ?? '').trim()} ${isLabelTahun(sub[i]) ? '' : String(sub[i] ?? '').trim()}`.trim().toLowerCase());
+    const h = header.map((c, i) =>
+      `${isLabelTahun(c) ? '' : String(c ?? '').trim()} ${isLabelTahun(sub[i]) ? '' : String(sub[i] ?? '').trim()}`.trim().toLowerCase()
+    );
     const findIdx = (preds) => h.findIndex(x => preds.some(p => p.test(x)));
 
+    const isKonsumsiOrInfaq = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
     const idxNo = findIdx([/^no\.?$/, /nomor/]);
-    const idxNim = findIdx([/^nim$/, /^nis$/, /hari/, /tgl/, /tanggal/]);
-    const idxNama = findIdx([/nama/, /keterangan/, /uraian/, /rincian/]);
-    const idxMasuk = findIdx([/masuk/, /debet/, /debit/, /penerimaan/, /setor/, /infaq/, /konsumsi/]);
+    const idxHar = findIdx([/^har$/, /^hari$/]);
+    const idxTgl = findIdx([/^tgl$/, /tanggal/]);
+    const idxKet = findIdx([/keterangan/, /uraian/, /rincian/, /nama/]);
+    const idxMasuk = findIdx([/masuk/, /debet/, /debit/, /penerimaan/, /setor/]);
     const idxKeluar = findIdx([/keluar/, /kredit/, /credit/, /pengeluaran/, /tarik/]);
     const idxSaldo = findIdx([/saldo/, /sisa/]);
 
+    if (isKonsumsiOrInfaq && header.length >= 7) {
+      return {
+        no: idxNo >= 0 ? idxNo : 0,
+        har: idxHar >= 0 ? idxHar : 1,
+        tgl: idxTgl >= 0 ? idxTgl : 2,
+        id: idxHar >= 0 ? idxHar : 1,
+        nama: idxKet >= 0 ? idxKet : 3,
+        masuk: idxMasuk >= 0 ? idxMasuk : 4,
+        keluar: idxKeluar >= 0 ? idxKeluar : 5,
+        saldo: idxSaldo >= 0 ? idxSaldo : 6,
+        hasSubHeader: sub.length > 0,
+        hasSplitHarTgl: true
+      };
+    }
+
     return {
       no: idxNo >= 0 ? idxNo : 0,
-      id: idxNim >= 0 ? idxNim : 1,
-      nama: idxNama >= 0 ? idxNama : 2,
+      har: idxHar >= 0 ? idxHar : -1,
+      tgl: idxTgl >= 0 ? idxTgl : -1,
+      id: idxHar >= 0 ? idxHar : (findIdx([/^nim$/, /^nis$/]) >= 0 ? findIdx([/^nim$/, /^nis$/]) : 1),
+      nama: idxKet >= 0 ? idxKet : 2,
       masuk: idxMasuk >= 0 ? idxMasuk : 3,
       keluar: idxKeluar >= 0 ? idxKeluar : 4,
       saldo: idxSaldo >= 0 ? idxSaldo : 5,
-      hasSubHeader: sub.length > 0
+      hasSubHeader: sub.length > 0,
+      hasSplitHarTgl: false
     };
   }
 
@@ -1418,17 +1440,22 @@
 
     for (let i = startIdx; i < rows.length; i++) {
       const r = rows[i] || [];
-      const labelGabung = `${r[map.id] ?? ''} ${r[map.nama] ?? ''}`.toUpperCase();
-      if (/^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(labelGabung.trim())) continue;
+      const labelGabung = `${r[map.nama] ?? ''}`.toUpperCase().trim();
+      if (/^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(labelGabung)) continue;
       totalMasuk += parseNominalLedger(r[map.masuk]);
       totalKeluar += parseNominalLedger(r[map.keluar]);
       const sRaw = String(r[map.saldo] ?? '').trim();
-      if (sRaw !== '') saldoTerakhir = parseNominalLedger(sRaw);
+      if (sRaw !== '') {
+        const parsedSaldo = parseNominalLedger(sRaw);
+        if (Number.isFinite(parsedSaldo)) saldoTerakhir = parsedSaldo;
+      }
     }
 
     document.getElementById('sumUangMasuk').textContent = formatRupiahLedger(totalMasuk);
     document.getElementById('sumUangKeluar').textContent = formatRupiahLedger(totalKeluar);
-    document.getElementById('sumSaldoAkhir').textContent = formatRupiahLedger(saldoTerakhir !== null ? saldoTerakhir : (totalMasuk - totalKeluar));
+    document.getElementById('sumSaldoAkhir').textContent = formatRupiahLedger(
+      saldoTerakhir !== null ? saldoTerakhir : (totalMasuk - totalKeluar)
+    );
   }
 
   /* ===== WARNA & REKAP BULANAN ===== */
@@ -1747,11 +1774,22 @@
         if (i === startIdx && isSubHeaderLedger(r)) continue;
         html += '<tr>';
         cols.forEach(c => {
-          const idx = map[c.key], rawVal = r[idx] ?? '';
+          let rawVal = '';
+          let idx = map[c.key];
+          if (c.key === 'id' && map.hasSplitHarTgl) {
+            const harVal = r[map.har] ?? '';
+            const tglVal = r[map.tgl] ?? '';
+            rawVal = `${harVal} ${tglVal}`.trim();
+            idx = map.har;
+          } else {
+            rawVal = r[idx] ?? '';
+          }
+
           let val = rawVal;
           if (c.key === 'no' && isLabelTahun(rawVal)) val = '';
           else if (c.key === 'id' && isHarTglSheet) val = formatHarTglSingkat(rawVal);
           else if (c.key === 'masuk' || c.key === 'keluar' || c.key === 'saldo') val = formatSelLedger(rawVal);
+
           const bg = normalisasiBgHex(bgRow[idx]);
           html += `<td class="${c.cls}"${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
         });
