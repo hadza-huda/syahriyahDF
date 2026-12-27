@@ -288,7 +288,6 @@
     table.data-tbl.ledger-fit th.num, table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     table.data-tbl.ledger-fit th.ctr, table.data-tbl.ledger-fit td.ctr { text-align: center; font-weight: 700; }
 
-    /* Sinkronisasi lebar kolom (Cara 1 via <colgroup>) */
     table.data-tbl.sheet-merged { table-layout: auto; width: max-content; min-width: 100%; font-size: 11px; }
     table.data-tbl.sheet-merged th, table.data-tbl.sheet-merged td { white-space: nowrap; padding: 4px 6px; }
     table.data-tbl.sheet-merged td[colspan] { text-align: center; font-weight: 800; }
@@ -528,14 +527,14 @@
     <div class="card" id="kw-form-card">
       <div class="kw-form-top">
         <h3>Input Kwitansi (1–5 Bulan)</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu</button>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu</button>
       </div>
       <div class="form-grid">
         <div class="form-group span-2 span-santri autocomplete-wrap" id="santriAutocompleteWrap">
           <label>NIM / Nama Santri</label>
           <div class="input-clear-wrap">
             <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete(); toggleClearBtn('inpCariSantri', 'btnClearSantri')" onkeydown="handleSantriKeydown(event)" />
-            <button type="button" id="btnClearSantri" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kw')">&times;</button>
+            <button type="button" id="btnClearSantri" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kw')">×</button>
           </div>
           <div id="santriSuggestions" class="autocomplete-list hidden" role="listbox"></div>
         </div>
@@ -649,7 +648,7 @@
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
         <div class="toolbar-one-line">
-          <button class="btn btn-outline btn-sm btn-menu-back" onclick="openTab('MENU')">&larr; Menu</button>
+          <button class="btn btn-outline btn-sm btn-menu-back" onclick="openTab('MENU')">← Menu</button>
           <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
           <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
             <option value="0">Auto: Off</option>
@@ -713,7 +712,7 @@
           <div class="autocomplete-wrap" id="kartuAutocompleteWrap" style="flex:1; min-width:220px;">
             <div class="input-clear-wrap">
               <input type="text" id="inpKartuSantri" autocomplete="off" placeholder="Ketik No / NIM / potongan nama santri..." onfocus="bukaSaranKartu()" oninput="filterKartuAutocomplete(); toggleClearBtn('inpKartuSantri', 'btnClearKartu')" onkeydown="handleKartuKeydown(event)" />
-              <button type="button" id="btnClearKartu" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kartu')">&times;</button>
+              <button type="button" id="btnClearKartu" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kartu')">×</button>
             </div>
             <div id="kartuSuggestions" class="autocomplete-list hidden" role="listbox"></div>
           </div>
@@ -747,6 +746,28 @@
   const KARTU_BASE_WIDTH = 720;
   const KWITANSI_BASE_WIDTH = 780;
   const REKAP_BASE_WIDTH = 1180;
+
+  function isApiOk(res) {
+    return Boolean(res && (res.ok === true || res.status === 'ok'));
+  }
+  function getApiError(res, fallback = 'Gagal memuat sheet') {
+    return String((res && (res.message || res.error)) || fallback);
+  }
+  function getApiBgColors(res) {
+    if (!res) return [];
+    if (Array.isArray(res.bgColors)) return res.bgColors;
+    if (Array.isArray(res.backgrounds)) return res.backgrounds;
+    return [];
+  }
+  function normalisasiMerges(merges) {
+    if (!Array.isArray(merges)) return [];
+    return merges.map(m => ({
+      row: Number(m.row ?? m.r1 ?? 0),
+      col: Number(m.col ?? m.c1 ?? 0),
+      rowspan: Number(m.rowspan ?? m.rowSpan ?? 1),
+      colspan: Number(m.colspan ?? m.colSpan ?? 1)
+    }));
+  }
 
   const LEDGER_SHEETS = new Set([
     'PENGELUARAN KONSUMSI',
@@ -1112,7 +1133,7 @@
     if (perBlnT > 0) rincianParts.push(`TABUNGAN ${perBlnT} ;`);
 
     tbodyHtml += `
-      <tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td><td></td></tr>
+      <tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join('    ')}</td><td></td></tr>
       <tr class="row-total">
         <td colspan="2" style="border-right:none;"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; font-style:italic;">${metode}</span><span style="font-weight:800; color:#0d8a4b;">TOTAL :</span></div></td>
         <td class="kw-total-val"><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(totalRp)}</span></div></td>
@@ -1239,7 +1260,7 @@
     toggleClearBtn(id, target === 'kartu' ? 'btnClearKartu' : 'btnClearSantri');
     if (target === 'kartu') bukaSaranKartu(); else bukaSaranSantri();
   }
-  function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"'); }
   function highlightTokens(text, tokens) {
     let out = escapeHtml(text);
     tokens.forEach(tok => { if (!tok) return; out = out.replace(new RegExp(`(${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark style="background:#fef08a;padding:0 1px;">$1</mark>'); });
@@ -1303,7 +1324,7 @@
     try { const c = JSON.parse(localStorage.getItem(SANTRI_CACHE_KEY) || 'null'); if (Array.isArray(c) && c.length) terapkanSantriKeDatalist(c); } catch {}
     if (!navigator.onLine) return;
     fetch(`${APPS_SCRIPT_URL}?action=santri&_t=${Date.now()}`).then(r => r.json()).then(res => {
-      if (res.status === 'ok' && Array.isArray(res.santri)) { localStorage.setItem(SANTRI_CACHE_KEY, JSON.stringify(res.santri)); terapkanSantriKeDatalist(res.santri); }
+      if (isApiOk(res) && Array.isArray(res.santri)) { localStorage.setItem(SANTRI_CACHE_KEY, JSON.stringify(res.santri)); terapkanSantriKeDatalist(res.santri); }
     }).catch(() => {});
   }
 
@@ -1320,7 +1341,7 @@
 
   function fetchSheetSekali(sheetName) {
     if (!navigator.onLine) return Promise.resolve([]);
-    return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`).then(r => r.json()).then(res => (res.status === 'ok' && Array.isArray(res.rows)) ? res.rows : []).catch(() => []);
+    return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`).then(r => r.json()).then(res => (isApiOk(res) && Array.isArray(res.rows)) ? res.rows : []).catch(() => []);
   }
 
   async function muatSumberKartuLengkap(force = false) {
@@ -1353,28 +1374,28 @@
     fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(name)}&_t=${Date.now()}`)
       .then(r => r.json())
       .then(async res => {
-        if (res.status !== 'ok') {
+        if (!isApiOk(res)) {
           if (name === 'LAPORAN KONSUMSI') {
             res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
           } else if (name === 'DATA TF INFAQ KONSUMSI') {
             const tfCandidates = ['TF BELUM DIAMBIL', 'TF INFAQ KONSUMSI', 'DATA TF', 'TF'];
             for (const cand of tfCandidates) {
               const tryRes = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json()).catch(() => null);
-              if (tryRes && tryRes.status === 'ok' && Array.isArray(tryRes.rows) && tryRes.rows.length) {
+              if (isApiOk(tryRes) && Array.isArray(tryRes.rows) && tryRes.rows.length) {
                 res = tryRes;
                 break;
               }
             }
           }
-          if (!res || res.status !== 'ok') throw new Error((res && res.message) || 'Gagal memuat sheet');
+          if (!isApiOk(res)) throw new Error(getApiError(res, 'Gagal memuat sheet'));
         }
         if (name === 'LAPORAN KONSUMSI' && (!Array.isArray(res.rows) || res.rows.length <= 1)) {
           const fb = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
-          if (fb && fb.status === 'ok' && Array.isArray(fb.rows) && fb.rows.length) res = fb;
+          if (isApiOk(fb) && Array.isArray(fb.rows) && fb.rows.length) res = fb;
         }
         currentRows = res.rows || [];
-        currentBgColors = Array.isArray(res.bgColors) ? res.bgColors : [];
-        currentMerges = Array.isArray(res.merges) ? res.merges : [];
+        currentBgColors = getApiBgColors(res);
+        currentMerges = normalisasiMerges(res.merges);
         currentColWidths = Array.isArray(res.colWidths) ? res.colWidths : [];
         if (isRekap) { rekapBulananCache = currentRows; rekapBulananBgCache = currentBgColors; }
         if (name === 'DATA REKAP') dataRekapCache = currentRows;
@@ -1404,20 +1425,20 @@
           fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`)
             .then(r => r.json())
             .then(res => {
-              if (res.status === 'ok' && Array.isArray(res.rows) && res.rows.length) {
+              if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length) {
                 currentRows = res.rows;
-                currentBgColors = Array.isArray(res.bgColors) ? res.bgColors : [];
+                currentBgColors = getApiBgColors(res);
                 currentColWidths = Array.isArray(res.colWidths) ? res.colWidths : [];
                 renderLaporanKonsumsitab(currentRows);
                 syncEl.textContent = `Sumber Konsumsi (${formatJam()})`;
                 return;
               }
               syncEl.textContent = `Gagal (${formatJam()})`;
-              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
+              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
             })
             .catch(() => {
               syncEl.textContent = `Gagal (${formatJam()})`;
-              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
+              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
             });
           return;
         }
@@ -1426,7 +1447,7 @@
           currentRows = [];
           renderTfBelumDiambilBanner([]);
         }
-        if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${err.message}</div>`;
+        if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
       });
   }
 
@@ -1546,7 +1567,7 @@
     for (const cand of candidates) {
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json());
-        if (res && res.status === 'ok' && Array.isArray(res.rows) && res.rows.length) {
+        if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length) {
           tfBelumCache = hitungTfBelumDiambil(res.rows);
           tfCacheTime = Date.now();
           syncTfStatDiLedger(currentRows);
