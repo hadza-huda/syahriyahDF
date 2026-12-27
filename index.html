@@ -527,14 +527,14 @@
     <div class="card" id="kw-form-card">
       <div class="kw-form-top">
         <h3>Input Kwitansi (1–5 Bulan)</h3>
-        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">← Menu</button>
+        <button class="btn btn-outline btn-sm" onclick="openTab('MENU')">&larr; Menu</button>
       </div>
       <div class="form-grid">
         <div class="form-group span-2 span-santri autocomplete-wrap" id="santriAutocompleteWrap">
           <label>NIM / Nama Santri</label>
           <div class="input-clear-wrap">
             <input type="text" id="inpCariSantri" autocomplete="off" placeholder="Ketik NIM atau nama..." onfocus="bukaSaranSantri()" oninput="filterSantriAutocomplete(); toggleClearBtn('inpCariSantri', 'btnClearSantri')" onkeydown="handleSantriKeydown(event)" />
-            <button type="button" id="btnClearSantri" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kw')">×</button>
+            <button type="button" id="btnClearSantri" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kw')">&times;</button>
           </div>
           <div id="santriSuggestions" class="autocomplete-list hidden" role="listbox"></div>
         </div>
@@ -648,7 +648,7 @@
           <div class="sync-badge" id="syncStatus">Auto-sync aktif</div>
         </div>
         <div class="toolbar-one-line">
-          <button class="btn btn-outline btn-sm btn-menu-back" onclick="openTab('MENU')">← Menu</button>
+          <button class="btn btn-outline btn-sm btn-menu-back" onclick="openTab('MENU')">&larr; Menu</button>
           <input type="text" id="sheetSearch" class="search-box" placeholder="Cari data di tab ini..." oninput="filterTable()" />
           <select id="autoRefreshInterval" class="interval-select" onchange="restartAutoRefresh()">
             <option value="0">Auto: Off</option>
@@ -712,7 +712,7 @@
           <div class="autocomplete-wrap" id="kartuAutocompleteWrap" style="flex:1; min-width:220px;">
             <div class="input-clear-wrap">
               <input type="text" id="inpKartuSantri" autocomplete="off" placeholder="Ketik No / NIM / potongan nama santri..." onfocus="bukaSaranKartu()" oninput="filterKartuAutocomplete(); toggleClearBtn('inpKartuSantri', 'btnClearKartu')" onkeydown="handleKartuKeydown(event)" />
-              <button type="button" id="btnClearKartu" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kartu')">×</button>
+              <button type="button" id="btnClearKartu" class="btn-clear-input hidden" title="Hapus NIM/Nama" onclick="clearPencarianSantri('kartu')">&times;</button>
             </div>
             <div id="kartuSuggestions" class="autocomplete-list hidden" role="listbox"></div>
           </div>
@@ -769,24 +769,22 @@
     }));
   }
 
+  // LAPORAN KONSUMSI hanya menampilkan versi ringkas (bukan tabel buku tidak ringkas)
   const LEDGER_SHEETS = new Set([
     'PENGELUARAN KONSUMSI',
     'PENGELUARAN INFAQ',
     'DATA TABUNGAN',
-    'PEMBAYARAN BANGUNAN',
-    'LAPORAN KONSUMSI'
+    'PEMBAYARAN BANGUNAN'
   ]);
 
   const LEDGER_HAR_TGL_SHEETS = new Set([
     'PENGELUARAN KONSUMSI',
-    'PENGELUARAN INFAQ',
-    'LAPORAN KONSUMSI'
+    'PENGELUARAN INFAQ'
   ]);
 
-  // Tombol Ringkas hanya ditampilkan di Konsumsi (REKAP INFAQ dihapus)
+  // Tombol Ringkas hanya di REKAP KONSUMSI (LAPORAN KONSUMSI sudah ringkas-only)
   const RINGKAS_ALLOWED_SHEETS = new Set([
-    'PENGELUARAN KONSUMSI',
-    'LAPORAN KONSUMSI'
+    'PENGELUARAN KONSUMSI'
   ]);
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
@@ -939,9 +937,13 @@
 
   function sinkronkanVisibilitasKartu(name) {
     const isKartu = name === KARTU_SHEET_NAME;
+    const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
     document.getElementById('kartuSyahriyahBar').classList.toggle('hidden', !isKartu);
-    document.getElementById('sheetSearch').classList.toggle('hidden', isKartu && !tampilkanTabelRawKartu);
-    document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif);
+    document.getElementById('sheetSearch').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || isLaporanRingkasOnly);
+    document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif || isLaporanRingkasOnly);
+    if (isLaporanRingkasOnly) {
+      document.getElementById('ringkasKonsumsiPanel')?.classList.remove('hidden');
+    }
   }
 
   function openTab(name, btnEl) {
@@ -1139,7 +1141,7 @@
     if (perBlnT > 0) rincianParts.push(`TABUNGAN ${perBlnT} ;`);
 
     tbodyHtml += `
-      <tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join('    ')}</td><td></td></tr>
+      <tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td><td></td></tr>
       <tr class="row-total">
         <td colspan="2" style="border-right:none;"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; font-style:italic;">${metode}</span><span style="font-weight:800; color:#0d8a4b;">TOTAL :</span></div></td>
         <td class="kw-total-val"><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(totalRp)}</span></div></td>
@@ -1266,7 +1268,7 @@
     toggleClearBtn(id, target === 'kartu' ? 'btnClearKartu' : 'btnClearSantri');
     if (target === 'kartu') bukaSaranKartu(); else bukaSaranSantri();
   }
-  function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"'); }
+  function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function highlightTokens(text, tokens) {
     let out = escapeHtml(text);
     tokens.forEach(tok => { if (!tok) return; out = out.replace(new RegExp(`(${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark style="background:#fef08a;padding:0 1px;">$1</mark>'); });
@@ -1365,6 +1367,7 @@
     document.getElementById('sheetTitle').textContent = name;
     const isRekap = name === 'REKAP BULANAN';
     const isKartu = name === KARTU_SHEET_NAME;
+    const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
     document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
     sinkronkanVisibilitasKartu(name);
@@ -1372,9 +1375,18 @@
     if (isKartu) { renderKartuSyahriyah(); muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah()); }
 
     const container = document.getElementById('tableContainer');
+    const ringkasPanel = document.getElementById('ringkasKonsumsiPanel');
     const syncEl = document.getElementById('syncStatus');
-    if (!navigator.onLine) { syncEl.textContent = 'Offline'; container.innerHTML = '<div class="loading">Sedang offline.</div>'; return; }
-    if (!isSilent) container.innerHTML = '<div class="loading">Memuat data...</div>';
+    if (!navigator.onLine) {
+      syncEl.textContent = 'Offline';
+      if (isLaporanRingkasOnly && ringkasPanel) ringkasPanel.innerHTML = '<div class="loading">Sedang offline.</div>';
+      else container.innerHTML = '<div class="loading">Sedang offline.</div>';
+      return;
+    }
+    if (!isSilent) {
+      if (isLaporanRingkasOnly && ringkasPanel) ringkasPanel.innerHTML = '<div class="loading">Memuat laporan ringkas...</div>';
+      else container.innerHTML = '<div class="loading">Memuat data...</div>';
+    }
     syncEl.textContent = 'Sync...';
 
     fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(name)}&_t=${Date.now()}`)
@@ -1420,9 +1432,13 @@
           renderKartuSyahriyah();
           muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
         }
-        filterTable();
-        if (name === 'DATA TF INFAQ KONSUMSI') renderTfBelumDiambilBanner(currentRows);
-        if (ringkasModeAktif && RINGKAS_ALLOWED_SHEETS.has(currentSheet)) renderRingkasKonsumsi();
+        if (name === 'LAPORAN KONSUMSI') {
+          renderLaporanKonsumsitab(currentRows);
+        } else {
+          filterTable();
+          if (name === 'DATA TF INFAQ KONSUMSI') renderTfBelumDiambilBanner(currentRows);
+          if (ringkasModeAktif && RINGKAS_ALLOWED_SHEETS.has(currentSheet)) renderRingkasKonsumsi();
+        }
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
         syncEl.textContent = menit > 0 ? `Update ${formatJam()} • ${menit}m` : `Update ${formatJam()}`;
       })
@@ -1440,11 +1456,11 @@
                 return;
               }
               syncEl.textContent = `Gagal (${formatJam()})`;
-              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
+              if (!isSilent && ringkasPanel) ringkasPanel.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
             })
             .catch(() => {
               syncEl.textContent = `Gagal (${formatJam()})`;
-              if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
+              if (!isSilent && ringkasPanel) ringkasPanel.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
             });
           return;
         }
@@ -1544,7 +1560,7 @@
     const sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
     const h = header.map((c, i) => `${isLabelTahun(c) ? '' : String(c ?? '').trim()} ${isLabelTahun(sub[i]) ? '' : String(sub[i] ?? '').trim()}`.trim().toLowerCase());
     const findIdx = (preds) => h.findIndex(x => preds.some(p => p.test(x)));
-    const isKonsumsiOrInfaq = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
+    const isKonsumsiOrInfaq = LEDGER_HAR_TGL_SHEETS.has(currentSheet) || currentSheet === 'LAPORAN KONSUMSI';
     const idxNo = findIdx([/^no\.?$/, /nomor/]);
     const idxHar = findIdx([/^har$/, /^hari$/]);
     const idxTgl = findIdx([/^tgl$/, /tanggal/]);
@@ -1616,9 +1632,9 @@
       btnRingkas.classList.toggle('hidden', !showRingkasBtn);
       btnRingkas.classList.toggle('active', ringkasModeAktif && showRingkasBtn);
     }
-    const tahun = isHarTglSheet ? 'Tahun 1447-1448' : (isLedger ? ekstrakTahunLedger(rows) : '');
+    const tahun = currentSheet === 'LAPORAN KONSUMSI' ? 'Tahun 1447-1448' : (isHarTglSheet ? 'Tahun 1447-1448' : (isLedger ? ekstrakTahunLedger(rows) : ''));
     if (badge) { badge.textContent = tahun; badge.classList.toggle('hidden', !tahun); }
-    const tglAkhir = isHarTglSheet ? ekstrakTanggalTerakhir(rows) : '';
+    const tglAkhir = (isHarTglSheet || currentSheet === 'LAPORAN KONSUMSI') ? ekstrakTanggalTerakhir(rows) : '';
     if (akhirBadge) { akhirBadge.textContent = tglAkhir && tglAkhir !== '-' ? `Akhir ${tglAkhir}` : ''; akhirBadge.classList.toggle('hidden', !akhirBadge.textContent); }
     if (!isLedger || !rows || rows.length < 2) return;
     const map = deteksiKolomLedger(rows);
@@ -1638,7 +1654,7 @@
     syncTfStatDiLedger(rows);
   }
 
-  /* ===== LAPORAN RINGKAS KONSUMSI ===== */
+  /* ===== LAPORAN RINGKAS KONSUMSI (BERDASARKAN KOLOM I: "YA" / "TIDAK") ===== */
   const BULAN_HIJRIYAH_RINGKAS = [
     { key: 'SYAWAL',        label: 'Syawal',        pat: /\bSYAWAL\b/i },
     { key: 'DZ_QODAH',      label: "Dzul Qodah",    pat: /\b(DZ\.?\s*Q[OA]'?DAH|DZUL\s*Q[OA]'?DAH|ZULKAIDAH)\b/i },
@@ -1653,6 +1669,7 @@
     { key: 'SYABAN',        label: "Sya'ban",       pat: /\bSYA'?BAN\b/i },
     { key: 'RAMADLAN',      label: 'Ramadhan',      pat: /\b(RAMADLAN|RAMADHAN|ROMADLON)\b/i }
   ];
+
   function toggleRingkasKonsumsi() {
     if (!RINGKAS_ALLOWED_SHEETS.has(currentSheet)) return;
     ringkasModeAktif = !ringkasModeAktif;
@@ -1663,19 +1680,32 @@
     if (ringkasModeAktif) { panel.classList.remove('hidden'); renderRingkasKonsumsi(); }
     else panel.classList.add('hidden');
   }
-  const RINGKAS_SELECTION_KEY = 'df_ringkas_konsumsi_sel_v1';
-  function loadRingkasSelection() { try { return JSON.parse(localStorage.getItem(RINGKAS_SELECTION_KEY) || '{}'); } catch { return {}; } }
-  function saveRingkasSelection(sel) { try { localStorage.setItem(RINGKAS_SELECTION_KEY, JSON.stringify(sel)); } catch {} }
-  function makeRingkasKey(type, id) { return `${currentSheet}::${type}::${id}`; }
-  function isRingkasIncluded(type, id, defaultVal = true) { const sel = loadRingkasSelection(); const k = makeRingkasKey(type, id); return Object.prototype.hasOwnProperty.call(sel, k) ? Boolean(sel[k]) : defaultVal; }
-  function toggleRingkasItem(type, id, defaultVal = true) { const sel = loadRingkasSelection(); const k = makeRingkasKey(type, id); sel[k] = !(Object.prototype.hasOwnProperty.call(sel, k) ? Boolean(sel[k]) : defaultVal); saveRingkasSelection(sel); renderRingkasKonsumsi(); }
-  function resetRingkasSelection() { const sel = loadRingkasSelection(); const prefix = `${currentSheet}::`; Object.keys(sel).forEach(k => { if (k.startsWith(prefix)) delete sel[k]; }); saveRingkasSelection(sel); renderRingkasKonsumsi(); }
+
+  function cariIndexKolomRingkas(rows) {
+    for (let i = 0; i < Math.min(5, (rows || []).length); i++) {
+      const row = rows[i] || [];
+      const idx = row.findIndex(c => String(c ?? '').trim().toUpperCase() === 'RINGKAS');
+      if (idx >= 0) return idx;
+    }
+    return 8;
+  }
+
+  function parseFlagRingkasSheet(rawVal, fallbackVal = true) {
+    const v = String(rawVal ?? '').trim().toUpperCase();
+    if (!v) return fallbackVal;
+    if (['YA', 'Y', 'YES', 'TRUE', '1', 'V', '✓', '✔', 'TAMPIL', 'ON'].includes(v)) return true;
+    if (['TIDAK', 'T', 'NO', 'N', 'FALSE', '0', 'X', '✕', '✖', 'OFF'].includes(v)) return false;
+    return fallbackVal;
+  }
+
   function hitungRingkasKonsumsi(rows) {
     const map = deteksiKolomLedger(rows || []);
+    const ringkasColIdx = cariIndexKolomRingkas(rows || []);
     const startIdx = map.hasSubHeader ? 2 : 1;
     const rekapEntries = [];
     const bulanMap = new Map();
-    BULAN_HIJRIYAH_RINGKAS.forEach(b => bulanMap.set(b.key, { ...b, p1: 0, p2: 0, lain: 0 }));
+    BULAN_HIJRIYAH_RINGKAS.forEach(b => bulanMap.set(b.key, { ...b, p1: 0, p2: 0, lain: 0, includeRow: false }));
+
     let totalMasukSheet = 0, totalKeluarSheet = 0, lastHarTgl = '';
     for (let i = startIdx; i < (rows || []).length; i++) {
       const r = rows[i] || [];
@@ -1687,52 +1717,120 @@
       if (rawHarTgl) lastHarTgl = rawHarTgl;
       const masuk = parseNominalLedger(r[map.masuk]);
       const keluar = parseNominalLedger(r[map.keluar]);
-      totalMasukSheet += masuk; totalKeluarSheet += keluar;
+      totalMasukSheet += masuk;
+      totalKeluarSheet += keluar;
+
+      const sheetFlagRaw = r[ringkasColIdx];
+      const hasSheetFlag = String(sheetFlagRaw ?? '').trim() !== '';
+
       if (masuk > 0) {
         const rekapMatch = ketUpper.match(/\bREKAP\s*0*(\d+)\b/);
-        rekapEntries.push({ id: `r${i}_${ketUpper.slice(0, 24)}`, label: ket, noRekap: rekapMatch ? Number(rekapMatch[1]) : null, masuk, tgl: harTglEff, defaultIncluded: Boolean(rekapMatch || /^TF\b/.test(ketUpper)) });
+        const fallbackInc = Boolean(rekapMatch || /^TF\b/.test(ketUpper));
+        const tampil = parseFlagRingkasSheet(sheetFlagRaw, fallbackInc);
+        rekapEntries.push({
+          id: `r${i}_${ketUpper.slice(0, 24)}`,
+          label: ket,
+          noRekap: rekapMatch ? Number(rekapMatch[1]) : null,
+          masuk,
+          tgl: harTglEff,
+          tampil,
+          flagText: hasSheetFlag ? String(sheetFlagRaw).trim().toUpperCase() : (tampil ? 'YA' : 'TIDAK')
+        });
       }
+
       if (keluar > 0) {
         const matchedBulan = BULAN_HIJRIYAH_RINGKAS.find(b => b.pat.test(ketUpper));
         if (matchedBulan) {
           const entry = bulanMap.get(matchedBulan.key);
-          const m = ketUpper.match(/(?:\(\s*([12])\s*\)|\bKE\s*([12])\b|\b([12])\s*$)/i);
-          const tahap = m ? (m[1] || m[2] || m[3]) : '';
-          if (tahap === '1') entry.p1 += keluar; else if (tahap === '2') entry.p2 += keluar; else entry.lain += keluar;
+          const tampilKeluar = parseFlagRingkasSheet(sheetFlagRaw, true);
+          if (tampilKeluar) {
+            entry.includeRow = true;
+            const m = ketUpper.match(/(?:\(\s*([12])\s*\)|\bKE\s*([12])\b|\b([12])\s*$)/i);
+            const tahap = m ? (m[1] || m[2] || m[3]) : '';
+            if (tahap === '1') entry.p1 += keluar;
+            else if (tahap === '2') entry.p2 += keluar;
+            else entry.lain += keluar;
+          }
         }
       }
     }
-    const activeRekaps = rekapEntries.filter(it => isRingkasIncluded('masuk', it.id, it.defaultIncluded));
+
+    const activeRekaps = rekapEntries.filter(it => it.tampil);
     const numberedRekaps = activeRekaps.filter(r => r.noRekap !== null);
     const firstRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[0].noRekap).padStart(2, '0')}` : 'Rekap 01';
     const lastRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[numberedRekaps.length - 1].noRekap).padStart(2, '0')}` : 'Akhir';
     const totalRekapMasuk = activeRekaps.reduce((a, b) => a + b.masuk, 0);
-    const overrides = { 'Dzul Hijjah': { lain: 1000000 }, 'Robiul Awal': { lain: 4000000 }, 'Robiul Akhir': { lain: 1600000 } };
-    const bulanRows = Array.from(bulanMap.values()).filter(b => (b.p1 + b.p2 + b.lain) > 0).map(b => {
-      const ov = overrides[b.label];
-      return { ...b, lain: ov ? ov.lain : b.lain, defaultIncluded: (b.p1 > 0 || b.p2 > 0) || Boolean(ov) };
-    });
-    const activeBulan = bulanRows.filter(b => isRingkasIncluded('bulan', b.key, b.defaultIncluded));
-    const totalP1 = activeBulan.reduce((a, b) => a + b.p1, 0), totalP2 = activeBulan.reduce((a, b) => a + b.p2, 0), totalLain = activeBulan.reduce((a, b) => a + b.lain, 0);
-    return { rekapEntries, rangeLabel: `${firstRekap} – ${lastRekap}`, totalMasukSheet, totalRekapMasuk, selisihMasukSheet: totalMasukSheet - totalRekapMasuk, totalKeluarSheet, bulanRows, totalP1, totalP2, totalLain, totalPengBulanan: totalP1 + totalP2 + totalLain };
+
+    const bulanRows = Array.from(bulanMap.values()).filter(b => b.includeRow || (b.p1 + b.p2 + b.lain) > 0);
+    const totalP1 = bulanRows.reduce((a, b) => a + b.p1, 0);
+    const totalP2 = bulanRows.reduce((a, b) => a + b.p2, 0);
+    const totalLain = bulanRows.reduce((a, b) => a + b.lain, 0);
+
+    return {
+      rekapEntries,
+      rangeLabel: `${firstRekap} – ${lastRekap}`,
+      totalMasukSheet,
+      totalRekapMasuk,
+      selisihMasukSheet: totalMasukSheet - totalRekapMasuk,
+      totalKeluarSheet,
+      bulanRows,
+      totalP1,
+      totalP2,
+      totalLain,
+      totalPengBulanan: totalP1 + totalP2 + totalLain
+    };
   }
+
+  function buildRingkasContentHtml(rows, titleText, actionBtnHtml) {
+    const data = hitungRingkasKonsumsi(rows || []);
+    const selisihSheet = data.totalMasukSheet - data.totalKeluarSheet;
+    const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
+
+    const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => {
+      const inc = it.tampil;
+      return `<tr class="${inc ? '' : 'ringkas-hidden-row'}"><td style="text-align:center;font-size:10px;padding:3px 4px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td><td class="col-mark" style="text-align:center;"><span class="ringkas-mark-btn ${inc ? '' : 'off'}">${escapeHtml(it.flagText)}</span></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`;
+    }).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data pemasukan.</td></tr>`;
+
+    const bulanListHtml = data.bulanRows.length ? data.bulanRows.map(b => {
+      const jml = b.p1 + b.p2 + b.lain;
+      return `<tr><td class="lbl">${escapeHtml(b.label)}</td><td class="num">${b.p1 ? formatAngkaTitikLedger(b.p1) : '-'}</td><td class="num">${b.p2 ? formatAngkaTitikLedger(b.p2) : '-'}</td><td class="num">${b.lain ? formatAngkaTitikLedger(b.lain) : '-'}</td><td class="num">${formatRupiahLedger(jml)}</td></tr>`;
+    }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
+
+    return `
+      <div class="ringkas-head"><strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Sumber Kolom I (YA/TIDAK)</strong>${actionBtnHtml}</div>
+      <div class="ringkas-kpis">
+        <div class="ringkas-kpi"><div class="k-lbl">Pemasukan Ditampilkan (YA)</div><div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div></div>
+        <div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan (YA)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div>
+        <div class="ringkas-kpi"><div class="k-lbl">Selisih Ditampilkan</div><div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div><div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div></div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:8px;">
+        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th style="width:46px;">Hari</th><th>Kol. I</th><th>Pemasukan</th><th>Masuk</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="3">Total Pemasukan (YA)</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot></table></div>
+        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td>Total Pengeluaran (YA)</td><td class="num">${formatAngkaTitikLedger(data.totalP1)}</td><td class="num">${formatAngkaTitikLedger(data.totalP2)}</td><td class="num">${formatAngkaTitikLedger(data.totalLain)}</td><td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td></tr></tfoot></table></div>
+      </div>
+    `;
+  }
+
   function renderRingkasKonsumsi() {
     const panel = document.getElementById('ringkasKonsumsiPanel');
     if (!panel) return;
-    const data = hitungRingkasKonsumsi(currentRows);
-    const selisihSheet = data.totalMasukSheet - data.totalKeluarSheet;
-    const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
-    const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => {
-      const inc = isRingkasIncluded('masuk', it.id, it.defaultIncluded);
-      const safeId = it.id.replace(/'/g, "\\'");
-      return `<tr class="${inc ? '' : 'ringkas-hidden-row'}"><td style="text-align:center;font-size:10px;padding:3px 4px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td><td class="col-mark" style="text-align:center;"><button type="button" class="ringkas-mark-btn ${inc ? '' : 'off'}" onclick="toggleRingkasItem('masuk','${safeId}',${it.defaultIncluded})">${inc ? '✓' : '✕'}</button></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`;
-    }).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data pemasukan.</td></tr>`;
-    const bulanListHtml = data.bulanRows.length ? data.bulanRows.map(b => {
-      const inc = isRingkasIncluded('bulan', b.key, b.defaultIncluded);
-      const jml = b.p1 + b.p2 + b.lain;
-      return `<tr class="${inc ? '' : 'ringkas-hidden-row'}"><td class="col-mark" style="text-align:center;"><button type="button" class="ringkas-mark-btn ${inc ? '' : 'off'}" onclick="toggleRingkasItem('bulan','${b.key}',${b.defaultIncluded})">${inc ? '✓' : '✕'}</button></td><td class="lbl">${escapeHtml(b.label)}</td><td class="num">${b.p1 ? formatAngkaTitikLedger(b.p1) : '-'}</td><td class="num">${b.p2 ? formatAngkaTitikLedger(b.p2) : '-'}</td><td class="num">${b.lain ? formatAngkaTitikLedger(b.lain) : '-'}</td><td class="num">${formatRupiahLedger(jml)}</td></tr>`;
-    }).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
-    panel.innerHTML = `<div class="ringkas-head"><strong>Laporan Ringkas ${escapeHtml(currentSheet)} (${escapeHtml(data.rangeLabel)})</strong><div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline btn-sm" onclick="resetRingkasSelection()">Reset Tanda</button><button type="button" class="btn btn-outline btn-sm" onclick="toggleRingkasKonsumsi()">Tutup Ringkas</button></div></div><div class="ringkas-kpis"><div class="ringkas-kpi"><div class="k-lbl">Pemasukan Ditampilkan</div><div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div></div><div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div><div class="ringkas-kpi"><div class="k-lbl">Selisih Ditampilkan</div><div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div><div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div></div></div><div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:8px;"><div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th style="width:46px;">Hari</th><th>Tampil</th><th>Pemasukan</th><th>Masuk</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="3">Total Pemasukan</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot></table></div><div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th>Tampil</th><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td colspan="2">Total Pengeluaran</td><td class="num">${formatAngkaTitikLedger(data.totalP1)}</td><td class="num">${formatAngkaTitikLedger(data.totalP2)}</td><td class="num">${formatAngkaTitikLedger(data.totalLain)}</td><td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td></tr></tfoot></table></div></div>`;
+    panel.innerHTML = buildRingkasContentHtml(
+      currentRows,
+      `Laporan Ringkas ${escapeHtml(currentSheet)}`,
+      `<button type="button" class="btn btn-outline btn-sm" onclick="toggleRingkasKonsumsi()">Tutup Ringkas</button>`
+    );
+  }
+
+  function renderLaporanKonsumsitab(rows) {
+    const panel = document.getElementById('ringkasKonsumsiPanel');
+    const tblWrap = document.getElementById('tableContainer');
+    if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
+    if (tblWrap) tblWrap.classList.add('hidden');
+    panel.classList.remove('hidden');
+    panel.innerHTML = buildRingkasContentHtml(
+      rows || [],
+      'LAPORAN KONSUMSI (Ringkas Saja)',
+      `<button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Laporan</button>`
+    );
   }
 
   /* ===== WARNA & REKAP BULANAN ===== */
@@ -1967,27 +2065,6 @@
   }
   async function cetakSemuaRekapPNG() { for (const grp of REKAP_GROUPS) { await cetakRekapPNG(grp, 'download'); await new Promise(r => setTimeout(r, 350)); } }
 
-  function renderLaporanKonsumsitab(rows) {
-    const panel = document.getElementById('ringkasKonsumsiPanel');
-    const tblWrap = document.getElementById('tableContainer');
-    if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
-    if (tblWrap) tblWrap.classList.add('hidden');
-    panel.classList.remove('hidden');
-    const data = hitungRingkasKonsumsi(rows || []);
-    const saldoBuku = data.totalMasukSheet - data.totalKeluarSheet;
-    const savedPinjaman = Number(localStorage.getItem('df_laporan_konsumsi_pinjaman_v1') || '34000000');
-    const savedKasCash = Number(localStorage.getItem('df_laporan_konsumsi_kas_v1') || '0');
-    const totalRekonsiliasi = savedKasCash + savedPinjaman;
-    const selisihRiil = totalRekonsiliasi - saldoBuku;
-    const bulanRowsHtml = data.bulanRows.map(b => `<tr><td class="lbl">${escapeHtml(b.label)}</td><td class="num">${b.p1 ? formatAngkaTitikLedger(b.p1) : '-'}</td><td class="num">${b.p2 ? formatAngkaTitikLedger(b.p2) : '-'}</td><td class="num">${b.lain ? formatAngkaTitikLedger(b.lain) : '-'}</td><td class="num">${formatRupiahLedger(b.p1 + b.p2 + b.lain)}</td></tr>`).join('');
-    panel.innerHTML = `<div class="ringkas-head"><strong>LAPORAN KONSUMSI (Rekonsiliasi Saldo Riil — Sumber: PENGELUARAN KONSUMSI)</strong><button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Laporan</button></div><div class="ringkas-kpis"><div class="ringkas-kpi"><div class="k-lbl">Total Masuk (Buku)</div><div class="k-val">${formatRupiahLedger(data.totalMasukSheet)}</div><div class="k-sub">Semua baris masuk sheet</div></div><div class="ringkas-kpi"><div class="k-lbl">Total Keluar (Buku)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalKeluarSheet)}</div><div class="k-sub">Semua baris keluar sheet</div></div><div class="ringkas-kpi"><div class="k-lbl">Saldo Akhir Riil (Buku)</div><div class="k-val" style="color:${saldoBuku < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(saldoBuku)}</div><div class="k-sub">Acuan saldo akhir sama dengan hitungan tidak ringkas</div></div></div><div class="ringkas-tbl-wrap" style="padding:8px;margin-bottom:8px;"><div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--primary-dark);">Rekonsiliasi Posisi Kas & Pinjaman (Rp 34.000.000)</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;align-items:end;"><label style="font-size:11px;font-weight:700;">Kas Tunai / Rekening Saat Ini<input id="lapKasInput" type="number" value="${savedKasCash}" style="width:100%;padding:5px 7px;border:1px solid var(--border);border-radius:6px;margin-top:2px;" onchange="updateLaporanKonsumsirekon()" /></label><label style="font-size:11px;font-weight:700;">Pinjaman Kas / Talangan (TF Belum Cair)<input id="lapPinjamInput" type="number" value="${savedPinjaman}" style="width:100%;padding:5px 7px;border:1px solid var(--border);border-radius:6px;margin-top:2px;" onchange="updateLaporanKonsumsirekon()" /></label><div style="font-size:11px;padding:6px 8px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;"><div>Total Rekonsiliasi: <strong>${formatRupiahLedger(totalRekonsiliasi)}</strong></div><div>Selisih vs Saldo Buku: <strong style="color:${selisihRiil === 0 ? '#096939' : '#b91c1c'};">${formatRupiahLedger(selisihRiil)}</strong></div></div></div></div><div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead><tbody>${bulanRowsHtml || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data bulanan.</td></tr>'}</tbody><tfoot><tr><td>Total Bulanan</td><td class="num">${formatAngkaTitikLedger(data.totalP1)}</td><td class="num">${formatAngkaTitikLedger(data.totalP2)}</td><td class="num">${formatAngkaTitikLedger(data.totalLain)}</td><td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td></tr><tr><td colspan="4">Saldo Akhir Buku (Masuk − Keluar, Sama dengan Tidak Ringkas)</td><td class="num">${formatRupiahLedger(saldoBuku)}</td></tr></tfoot></table></div>`;
-  }
-  function updateLaporanKonsumsirekon() {
-    localStorage.setItem('df_laporan_konsumsi_kas_v1', String(Number(document.getElementById('lapKasInput')?.value || 0)));
-    localStorage.setItem('df_laporan_konsumsi_pinjaman_v1', String(Number(document.getElementById('lapPinjamInput')?.value || 0)));
-    renderLaporanKonsumsitab(currentRows);
-  }
-
   function parseNominalTfSheet(val) {
     if (typeof val === 'number') return (!Number.isFinite(val) || val <= 0) ? 0 : (val < 50000 ? Math.round(val * 1000) : Math.round(val));
     const s = String(val ?? '').trim();
@@ -2043,7 +2120,7 @@
   function renderTfBelumDiambilBanner(rows) {
     const panel = document.getElementById('ringkasKonsumsiPanel'), tblWrap = document.getElementById('tableContainer');
     if (!panel) return;
-    if (currentSheet !== 'DATA TF INFAQ KONSUMSI') { if (!ringkasModeAktif) panel.classList.add('hidden'); return; }
+    if (currentSheet !== 'DATA TF INFAQ KONSUMSI') { if (!ringkasModeAktif && currentSheet !== 'LAPORAN KONSUMSI') panel.classList.add('hidden'); return; }
     const data = hitungTfBelumDiambil(rows), byKey = {};
     data.sections.forEach(s => { byKey[s.key] = s; });
     const kStats = byKey.KONSUMSI || { key: 'KONSUMSI', label: 'Konsumsi', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
@@ -2057,6 +2134,10 @@
   }
 
   function renderTable(dataset) {
+    if (currentSheet === 'LAPORAN KONSUMSI') {
+      renderLaporanKonsumsitab(dataset.rows || []);
+      return;
+    }
     const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
     const container = document.getElementById('tableContainer');
     updateLedgerSummary(rows);
@@ -2193,10 +2274,13 @@
     }
     container.innerHTML = html + '</tbody></table>';
     renderTfBelumDiambilBanner(rows);
-    renderLaporanKonsumsitab(rows);
   }
 
   function filterTable() {
+    if (currentSheet === 'LAPORAN KONSUMSI') {
+      renderLaporanKonsumsitab(currentRows);
+      return;
+    }
     if (!currentRows.length) return renderTable({ rows: [], bg: [], hasPeng: false });
     const q = document.getElementById('sheetSearch').value.toLowerCase();
     let baseRows = currentRows, baseBg = currentBgColors;
