@@ -263,14 +263,14 @@
         <button class="btn-outline" id="btnRefresh">Refresh</button>
       </div>
       <div class="table-wrap" id="tableWrap">
-        <div class="empty-state">Silakan atur <code>SCRIPT_URL</code> dengan URL Web App Google Apps Script Anda.</div>
+        <div class="empty-state">Menghubungkan ke Google Sheet...</div>
       </div>
     </section>
   </main>
 
   <script>
-    // GANTI dengan URL Web App deployment dari Kode.gs Anda
-    const SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
+    // URL Web App deployment aktif Anda
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRM6deFHWoisEjqYUcvjhCQYqkL2myLZ8EbDxXf-5Ob7yZvsaWa9d-aV1WiZ3i_R3n/exec';
 
     let currentSheet = 'Sheet4';
     let currentHeader = [];
@@ -316,25 +316,41 @@
       sheetTitle.textContent = sheetName;
       updatedAt.textContent = 'Memuat...';
 
-      if (!SCRIPT_URL || SCRIPT_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA')) {
-        tableWrap.innerHTML = '<div class="empty-state">Tempel URL Web App Apps Script Anda pada variabel <b>SCRIPT_URL</b> di <code>index.html</code>.</div>';
-        updatedAt.textContent = 'Belum terhubung';
-        return;
-      }
-
       try {
         const url = `${SCRIPT_URL}?action=data&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
         const resp = await fetch(url);
         const res = await resp.json();
 
-        if (!res || !res.ok) {
+        const isOk = Boolean(res && (res.ok === true || res.status === 'ok'));
+        if (!isOk) {
           throw new Error((res && res.error) || 'Gagal memuat data.');
         }
 
-        currentHeader = Array.isArray(res.header) ? res.header : [];
-        currentRows = Array.isArray(res.rows) ? res.rows : [];
-        currentMerges = Array.isArray(res.merges) ? res.merges : [];
-        currentBackgrounds = Array.isArray(res.backgrounds) ? res.backgrounds : [];
+        // Normalisasi respons agar kompatibel dengan Kode.gs baru maupun lama
+        if (Array.isArray(res.header) && res.header.length > 0) {
+          currentHeader = res.header;
+          currentRows = Array.isArray(res.rows) ? res.rows : [];
+        } else if (Array.isArray(res.rows) && res.rows.length > 0) {
+          currentHeader = res.rows[0];
+          currentRows = res.rows.slice(1);
+        } else {
+          currentHeader = [];
+          currentRows = [];
+        }
+
+        currentMerges = Array.isArray(res.merges)
+          ? res.merges.map((m) => ({
+              r1: Number(m.r1 ?? m.row ?? 0),
+              c1: Number(m.c1 ?? m.col ?? 0),
+              rowSpan: Number(m.rowSpan ?? m.rowspan ?? 1),
+              colSpan: Number(m.colSpan ?? m.colspan ?? 1)
+            }))
+          : [];
+
+        currentBackgrounds = Array.isArray(res.backgrounds)
+          ? res.backgrounds
+          : (Array.isArray(res.bgColors) ? res.bgColors : []);
+
         currentFontWeights = Array.isArray(res.fontWeights) ? res.fontWeights : [];
         currentColWidths = Array.isArray(res.colWidths) ? res.colWidths : [];
 
