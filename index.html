@@ -783,6 +783,12 @@
     'LAPORAN KONSUMSI'
   ]);
 
+  // Tombol Ringkas hanya ditampilkan di Konsumsi (REKAP INFAQ dihapus)
+  const RINGKAS_ALLOWED_SHEETS = new Set([
+    'PENGELUARAN KONSUMSI',
+    'LAPORAN KONSUMSI'
+  ]);
+
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
 
@@ -840,7 +846,7 @@
     { label: 'Rb. Awal',   keys: ['ROBIUL AWAL', 'RABIUL AWAL', 'ROBI AWAL', 'RABI AWAL', 'RB. AWAL', 'RB AWAL'] },
     { label: 'Rb. Akhir',  keys: ['ROBIUL AKHIR', 'RABIUL AKHIR', 'ROBI AKHIR', 'RABI AKHIR', 'RB. AKHIR', 'RB AKHIR'] },
     { label: 'Jmd. Awal',  keys: ['JUMADIL AWAL', 'JUMADI AWAL', 'JM. AWAL', 'JMD. AWAL', 'JMD AWAL'] },
-    { label: 'Jmd. Akhir', keys: ['JUMADIL AKHIR', 'JUMADI AKHIR', 'JM. AKHIR', 'JMD. AKHIR', 'JMD AKHIR'] },
+    { label: 'Jmd. Akhir', keys: ['JUMADIL AKHIR', 'JUMADI AWAL', 'JM. AKHIR', 'JMD. AKHIR', 'JMD AKHIR'] },
     { label: 'Rojab',      keys: ['RAJAB', 'ROJAB'] },
     { label: "Sya'ban",    keys: ["SYA'BAN", 'SYABAN', 'SHABAN'] },
     { label: 'Romadlon',   keys: ['RAMADLAN', 'RAMADHAN', 'ROMADLON', 'ROMADHON'] }
@@ -1416,7 +1422,7 @@
         }
         filterTable();
         if (name === 'DATA TF INFAQ KONSUMSI') renderTfBelumDiambilBanner(currentRows);
-        if (ringkasModeAktif && LEDGER_HAR_TGL_SHEETS.has(currentSheet)) renderRingkasKonsumsi();
+        if (ringkasModeAktif && RINGKAS_ALLOWED_SHEETS.has(currentSheet)) renderRingkasKonsumsi();
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
         syncEl.textContent = menit > 0 ? `Update ${formatJam()} • ${menit}m` : `Update ${formatJam()}`;
       })
@@ -1604,8 +1610,12 @@
     const btnRingkas = document.getElementById('btnRingkasLedger');
     const isLedger = LEDGER_SHEETS.has(currentSheet);
     const isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
+    const showRingkasBtn = RINGKAS_ALLOWED_SHEETS.has(currentSheet);
     bar.classList.toggle('hidden', !isLedger);
-    if (btnRingkas) { btnRingkas.classList.toggle('hidden', !isHarTglSheet); btnRingkas.classList.toggle('active', ringkasModeAktif); }
+    if (btnRingkas) {
+      btnRingkas.classList.toggle('hidden', !showRingkasBtn);
+      btnRingkas.classList.toggle('active', ringkasModeAktif && showRingkasBtn);
+    }
     const tahun = isHarTglSheet ? 'Tahun 1447-1448' : (isLedger ? ekstrakTahunLedger(rows) : '');
     if (badge) { badge.textContent = tahun; badge.classList.toggle('hidden', !tahun); }
     const tglAkhir = isHarTglSheet ? ekstrakTanggalTerakhir(rows) : '';
@@ -1644,7 +1654,7 @@
     { key: 'RAMADLAN',      label: 'Ramadhan',      pat: /\b(RAMADLAN|RAMADHAN|ROMADLON)\b/i }
   ];
   function toggleRingkasKonsumsi() {
-    if (!LEDGER_HAR_TGL_SHEETS.has(currentSheet)) return;
+    if (!RINGKAS_ALLOWED_SHEETS.has(currentSheet)) return;
     ringkasModeAktif = !ringkasModeAktif;
     document.getElementById('btnRingkasLedger')?.classList.toggle('active', ringkasModeAktif);
     document.getElementById('tableContainer')?.classList.toggle('hidden', ringkasModeAktif);
