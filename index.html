@@ -263,10 +263,7 @@
     .ringkas-kpi .k-val { font-size: 12px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
     .ringkas-kpi .k-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
     .ringkas-tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
-    .ringkas-mark-btn { border: 1px solid #0d8a4b; background: #e6f4ec; color: #096939; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
-    .ringkas-mark-btn.off { border-color: #d1d5db; background: #f3f4f6; color: #6b7280; }
-    tr.ringkas-hidden-row td { opacity: 0.48; text-decoration: line-through; }
-    tr.ringkas-hidden-row td.col-mark { text-decoration: none; opacity: 1; }
+    .ringkas-mark-btn { border: 1px solid #0d8a4b; background: #e6f4ec; color: #096939; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 800; cursor: pointer; display: inline-block; }
     table.ringkas-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; white-space: nowrap; }
     table.ringkas-tbl th, table.ringkas-tbl td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; padding: 5px 7px; }
     table.ringkas-tbl thead th { background: var(--primary); color: #fff; font-weight: 800; text-align: center; }
@@ -1654,7 +1651,7 @@
     syncTfStatDiLedger(rows);
   }
 
-  /* ===== LAPORAN RINGKAS KONSUMSI (BERDASARKAN KOLOM I: "YA" / "TIDAK") ===== */
+  /* ===== LAPORAN RINGKAS KONSUMSI (BERDASARKAN KOLOM I: HANYA "YA", "TIDAK" DISEMBUNYIKAN) ===== */
   const BULAN_HIJRIYAH_RINGKAS = [
     { key: 'SYAWAL',        label: 'Syawal',        pat: /\bSYAWAL\b/i },
     { key: 'DZ_QODAH',      label: "Dzul Qodah",    pat: /\b(DZ\.?\s*Q[OA]'?DAH|DZUL\s*Q[OA]'?DAH|ZULKAIDAH)\b/i },
@@ -1727,15 +1724,18 @@
         const rekapMatch = ketUpper.match(/\bREKAP\s*0*(\d+)\b/);
         const fallbackInc = Boolean(rekapMatch || /^TF\b/.test(ketUpper));
         const tampil = parseFlagRingkasSheet(sheetFlagRaw, fallbackInc);
-        rekapEntries.push({
-          id: `r${i}_${ketUpper.slice(0, 24)}`,
-          label: ket,
-          noRekap: rekapMatch ? Number(rekapMatch[1]) : null,
-          masuk,
-          tgl: harTglEff,
-          tampil,
-          flagText: hasSheetFlag ? String(sheetFlagRaw).trim().toUpperCase() : (tampil ? 'YA' : 'TIDAK')
-        });
+        // Baris bertanda 'TIDAK' tidak dimasukkan ke daftar ringkas
+        if (tampil) {
+          rekapEntries.push({
+            id: `r${i}_${ketUpper.slice(0, 24)}`,
+            label: ket,
+            noRekap: rekapMatch ? Number(rekapMatch[1]) : null,
+            masuk,
+            tgl: harTglEff,
+            tampil: true,
+            flagText: hasSheetFlag ? String(sheetFlagRaw).trim().toUpperCase() : 'YA'
+          });
+        }
       }
 
       if (keluar > 0) {
@@ -1755,11 +1755,10 @@
       }
     }
 
-    const activeRekaps = rekapEntries.filter(it => it.tampil);
-    const numberedRekaps = activeRekaps.filter(r => r.noRekap !== null);
+    const numberedRekaps = rekapEntries.filter(r => r.noRekap !== null);
     const firstRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[0].noRekap).padStart(2, '0')}` : 'Rekap 01';
     const lastRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[numberedRekaps.length - 1].noRekap).padStart(2, '0')}` : 'Akhir';
-    const totalRekapMasuk = activeRekaps.reduce((a, b) => a + b.masuk, 0);
+    const totalRekapMasuk = rekapEntries.reduce((a, b) => a + b.masuk, 0);
 
     const bulanRows = Array.from(bulanMap.values()).filter(b => b.includeRow || (b.p1 + b.p2 + b.lain) > 0);
     const totalP1 = bulanRows.reduce((a, b) => a + b.p1, 0);
@@ -1786,10 +1785,9 @@
     const selisihSheet = data.totalMasukSheet - data.totalKeluarSheet;
     const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
 
-    const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => {
-      const inc = it.tampil;
-      return `<tr class="${inc ? '' : 'ringkas-hidden-row'}"><td style="text-align:center;font-size:10px;padding:3px 4px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td><td class="col-mark" style="text-align:center;"><span class="ringkas-mark-btn ${inc ? '' : 'off'}">${escapeHtml(it.flagText)}</span></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`;
-    }).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data pemasukan.</td></tr>`;
+    const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => (
+      `<tr><td style="text-align:center;font-size:10px;padding:3px 4px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td><td style="text-align:center;"><span class="ringkas-mark-btn">${escapeHtml(it.flagText)}</span></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`
+    )).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data pemasukan (YA).</td></tr>`;
 
     const bulanListHtml = data.bulanRows.length ? data.bulanRows.map(b => {
       const jml = b.p1 + b.p2 + b.lain;
@@ -1797,7 +1795,7 @@
     }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
 
     return `
-      <div class="ringkas-head"><strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Sumber Kolom I (YA/TIDAK)</strong>${actionBtnHtml}</div>
+      <div class="ringkas-head"><strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Hanya Kolom I = YA</strong>${actionBtnHtml}</div>
       <div class="ringkas-kpis">
         <div class="ringkas-kpi"><div class="k-lbl">Pemasukan Ditampilkan (YA)</div><div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div></div>
         <div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan (YA)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div>
