@@ -271,6 +271,36 @@
     table.ringkas-tbl td.lbl { font-weight: 800; color: #111827; }
     table.ringkas-tbl tfoot td { background: #e6f4ec; font-weight: 900; color: var(--primary-dark); }
     .ringkas-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    .ringkas-mode-toggle { display: inline-flex; gap: 4px; align-items: center; }
+    .ringkas-mode-toggle .btn-sm { padding: 3px 7px; font-size: 10px; }
+    /* Mode Muat Penuh (Fit tanpa scroll) */
+    .ringkas-panel.mode-fit .ringkas-split-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 4px;
+    }
+    .ringkas-panel.mode-fit .ringkas-tbl-wrap {
+      overflow-x: hidden;
+    }
+    .ringkas-panel.mode-fit table.ringkas-tbl {
+      width: 100%;
+      table-layout: auto;
+      white-space: normal;
+      font-size: clamp(5.5px, 1.45vw, 9.5px);
+      line-height: 1.2;
+    }
+    .ringkas-panel.mode-fit table.ringkas-tbl th,
+    .ringkas-panel.mode-fit table.ringkas-tbl td {
+      padding: 2px 2px;
+      word-break: break-word;
+    }
+    .ringkas-panel.mode-fit table.ringkas-tbl thead th {
+      font-size: clamp(5.5px, 1.45vw, 9px);
+      padding: 3px 2px;
+    }
+    .ringkas-panel.mode-fit table.ringkas-tbl td.num,
+    .ringkas-panel.mode-fit table.ringkas-tbl td:first-child {
+      white-space: nowrap;
+    }
     @media (max-width: 720px) {
       .ringkas-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
       .ringkas-kpi { padding: 4px 5px; }
@@ -883,6 +913,16 @@
   let tfBelumCache = null;
   let tfCacheTime = 0;
   let ringkasModeAktif = false;
+  let ringkasViewMode = localStorage.getItem('df_ringkas_view_mode') || 'normal';
+  function setRingkasViewMode(mode) {
+    ringkasViewMode = mode === 'fit' ? 'fit' : 'normal';
+    try { localStorage.setItem('df_ringkas_view_mode', ringkasViewMode); } catch (_) {}
+    const panel = document.getElementById('ringkasKonsumsiPanel');
+    if (panel) panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
+    document.querySelectorAll('.btn-rk-view-mode').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === ringkasViewMode);
+    });
+  }
   let rekapBulananCache = [];
   let rekapBulananBgCache = [];
   let dataRekapCache = [];
@@ -1808,7 +1848,14 @@
     }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
 
     return `
-      <div class="ringkas-head"><strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Hanya Kolom I = YA</strong>${actionBtnHtml}</div>
+      <div class="ringkas-head">
+        <strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Hanya Kolom I = YA</strong>
+        <div class="ringkas-mode-toggle">
+          <button type="button" class="btn btn-outline btn-sm btn-rk-view-mode ${ringkasViewMode === 'normal' ? 'active' : ''}" data-mode="normal" onclick="setRingkasViewMode('normal')">Normal</button>
+          <button type="button" class="btn btn-outline btn-sm btn-rk-view-mode ${ringkasViewMode === 'fit' ? 'active' : ''}" data-mode="fit" onclick="setRingkasViewMode('fit')">Muat Penuh</button>
+          ${actionBtnHtml}
+        </div>
+      </div>
       <div class="ringkas-kpis">
         <div class="ringkas-kpi"><div class="k-lbl">Pemasukan Ditampilkan (YA)</div><div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div></div>
         <div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan (YA)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div>
@@ -1824,6 +1871,7 @@
   function renderRingkasKonsumsi() {
     const panel = document.getElementById('ringkasKonsumsiPanel');
     if (!panel) return;
+    panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
     panel.innerHTML = buildRingkasContentHtml(
       currentRows,
       `Laporan Ringkas ${escapeHtml(currentSheet)}`,
@@ -1837,6 +1885,7 @@
     if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
     if (tblWrap) tblWrap.classList.add('hidden');
     panel.classList.remove('hidden');
+    panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
     panel.innerHTML = buildRingkasContentHtml(
       rows || [],
       'LAPORAN KONSUMSI (Ringkas Saja)',
