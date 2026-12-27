@@ -275,35 +275,60 @@
     .ringkas-mode-toggle .btn-sm { padding: 3px 7px; font-size: 10px; }
     /* Mode Muat Penuh (Fit tanpa scroll) */
     .ringkas-panel.mode-fit .ringkas-split-grid {
-      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-      gap: 4px;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 3px;
     }
     .ringkas-panel.mode-fit .ringkas-tbl-wrap {
       overflow-x: hidden;
     }
     .ringkas-panel.mode-fit table.ringkas-tbl {
       width: 100%;
-      table-layout: auto;
+      table-layout: fixed;
       white-space: normal;
-      font-size: clamp(5.5px, 1.55vw, 9.5px);
-      line-height: 1.18;
+      font-size: clamp(5.5px, 1.68vw, 9.5px);
+      line-height: 1.16;
     }
     .ringkas-panel.mode-fit table.ringkas-tbl th,
     .ringkas-panel.mode-fit table.ringkas-tbl td {
-      padding: 2px 2px;
+      padding: 2px 1.5px;
       word-break: break-word;
     }
     .ringkas-panel.mode-fit table.ringkas-tbl thead th {
-      font-size: clamp(5.5px, 1.5vw, 9px);
-      padding: 3px 2px;
+      font-size: clamp(5.5px, 1.55vw, 9px);
+      padding: 3px 1.5px;
     }
     .ringkas-panel.mode-fit table.ringkas-tbl td.num,
     .ringkas-panel.mode-fit table.ringkas-tbl td:first-child {
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ringkas-panel.mode-fit table.ringkas-tbl td.lbl {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .ringkas-panel.mode-fit .col-hari-fit {
-      width: auto !important;
-      padding: 2px 2px !important;
+      width: 19% !important;
+      padding: 2px 1px !important;
+    }
+    .ringkas-panel.mode-fit .col-ket-fit {
+      width: 55% !important;
+    }
+    .ringkas-panel.mode-fit .col-masuk-fit {
+      width: 26% !important;
+    }
+    .ringkas-panel.mode-fit .col-bln-fit {
+      width: 25% !important;
+    }
+    .ringkas-panel.mode-fit .col-p-fit {
+      width: 17% !important;
+    }
+    .ringkas-panel.mode-fit .col-lain-fit {
+      width: 16% !important;
+    }
+    .ringkas-panel.mode-fit .col-jml-fit {
+      width: 25% !important;
     }
     .ringkas-panel.mode-fit .rk-hari-long { display: none; }
     .ringkas-panel.mode-fit .rk-hari-short { display: inline; }
@@ -1904,8 +1929,8 @@
         <div class="ringkas-kpi"><div class="k-lbl">Selisih Ditampilkan</div><div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div><div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div></div>
       </div>
       <div class="ringkas-split-grid">
-        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-hari-fit"><span class="rk-hari-long">Hari</span><span class="rk-hari-short">Tgl</span></th><th>Pemasukan</th><th>${ringkasHideRibuan ? 'Masuk (rb)' : 'Masuk'}</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="2">Total Pemasukan</td><td class="num">${formatRingkasNominal(data.totalRekapMasuk, !ringkasHideRibuan)}</td></tr></tfoot></table></div>
-        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th>Bulan</th><th>(1)</th><th>(2)</th><th>Lain</th><th>${ringkasHideRibuan ? 'Jml (rb)' : 'Jumlah'}</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td>Total Keluar</td><td class="num">${formatRingkasNominal(data.totalP1, false)}</td><td class="num">${formatRingkasNominal(data.totalP2, false)}</td><td class="num">${formatRingkasNominal(data.totalLain, false)}</td><td class="num">${formatRingkasNominal(data.totalPengBulanan, !ringkasHideRibuan)}</td></tr></tfoot></table></div>
+        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-hari-fit"><span class="rk-hari-long">Hari</span><span class="rk-hari-short">Tgl</span></th><th class="col-ket-fit">Pemasukan</th><th class="col-masuk-fit">${ringkasHideRibuan ? 'Masuk (rb)' : 'Masuk'}</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="2">Total Pemasukan</td><td class="num">${formatRingkasNominal(data.totalRekapMasuk, !ringkasHideRibuan)}</td></tr></tfoot></table></div>
+        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-bln-fit">Bulan</th><th class="col-p-fit">(1)</th><th class="col-p-fit">(2)</th><th class="col-lain-fit">Lain</th><th class="col-jml-fit">${ringkasHideRibuan ? 'Jml (rb)' : 'Jumlah'}</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td class="col-bln-fit">Total</td><td class="num">${formatRingkasNominal(data.totalP1, false)}</td><td class="num">${formatRingkasNominal(data.totalP2, false)}</td><td class="num">${formatRingkasNominal(data.totalLain, false)}</td><td class="num">${formatRingkasNominal(data.totalPengBulanan, !ringkasHideRibuan)}</td></tr></tfoot></table></div>
       </div>
     `;
   }
