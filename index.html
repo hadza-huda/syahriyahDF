@@ -1609,8 +1609,8 @@
     if (h.startsWith('KAM')) return 'KAM';
     if (h.startsWith('JUM')) return 'JUM';
     if (h.startsWith('SAB')) return 'SAB';
-    if (h.startsWith('AHA') || h.startsWith('MIN')) return 'AHA';
-    return h.slice(0, 3);
+    if (h.startsWith('AHA') || h.startsWith('MIN') || h.startsWith('AHAD') || h.startsWith('MINGGU')) return 'AHA';
+    return '';
   }
   function formatHarTglSingkat(raw) {
     const s = String(raw ?? '').trim();
@@ -1620,7 +1620,9 @@
     const hariPart = tglMatch ? s.slice(0, tglMatch.index).trim() : s;
     const hariShort = singkatHari3Huruf(hariPart);
     if (hariShort && tglShort) return `${hariShort} ${tglShort}`;
-    return hariShort || tglShort || s;
+    if (hariShort) return hariShort;
+    if (tglShort) return tglShort;
+    return '';
   }
   function parseNominalLedger(raw) {
     if (raw === null || raw === undefined) return 0;
@@ -2297,7 +2299,14 @@
         const rawHarTglSource = map.hasSplitHarTgl ? `${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`.trim() : String(r[map.id] ?? '').trim();
         const harTglFormatted = isHarTglSheet ? formatHarTglSingkat(rawHarTglSource) : rawHarTglSource;
         let harTglEff = harTglFormatted;
-        if (isInfaqSheet && !isTotalRow) { if (ketRaw && !harTglFormatted && lastHarTgl) harTglEff = lastHarTgl; if (harTglFormatted) lastHarTgl = harTglFormatted; }
+        if (isInfaqSheet && !isTotalRow) {
+          if (harTglFormatted) {
+            lastHarTgl = harTglFormatted;
+            harTglEff = harTglFormatted;
+          } else if (lastHarTgl) {
+            harTglEff = lastHarTgl;
+          }
+        }
         const rawNoSource = String(r[map.no] ?? '').trim();
         const noClean = isLabelTahun(rawNoSource) ? '' : rawNoSource;
         let noEff = noClean;
