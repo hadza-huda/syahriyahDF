@@ -384,6 +384,12 @@
     table.data-tbl.ledger-fit th.num, table.data-tbl.ledger-fit td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     table.data-tbl.ledger-fit th.ctr, table.data-tbl.ledger-fit td.ctr { text-align: center; font-weight: 700; }
 
+
+    table.data-tbl.sheet-merged { table-layout: fixed; width: max-content; min-width: 100%; font-size: 11px; }
+    table.data-tbl.sheet-merged th, table.data-tbl.sheet-merged td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 6px; }
+    table.data-tbl.sheet-merged th.col-no-m, table.data-tbl.sheet-merged td.col-no-m { width: 68px; min-width: 68px; max-width: 68px; text-align: center; }
+    table.data-tbl.sheet-merged td[colspan] { max-width: 340px; text-align: center; font-weight: 800; white-space: normal; line-height: 1.2; }
+
     table.data-tbl.freeze-cols thead th:nth-child(1), table.data-tbl.freeze-cols tbody td:nth-child(1) { position: sticky; left: 0; min-width: 52px; text-align: center; }
     table.data-tbl.freeze-cols thead th:nth-child(2), table.data-tbl.freeze-cols tbody td:nth-child(2) { position: sticky; left: 52px; min-width: 68px; text-align: center; }
     table.data-tbl.freeze-cols thead th:nth-child(3), table.data-tbl.freeze-cols tbody td:nth-child(3) { position: sticky; left: 120px; min-width: 190px; box-shadow: 2px 0 4px rgba(0,0,0,0.08); }
@@ -948,6 +954,7 @@
   let currentSheet = '';
   let currentRows = [];
   let currentBgColors = [];
+  let currentMerges = [];
   let tfBelumCache = null;
   let tfCacheTime = 0;
   let ringkasModeAktif = false;
@@ -1490,6 +1497,7 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
         }
         currentRows = res.rows || [];
         currentBgColors = Array.isArray(res.bgColors) ? res.bgColors : [];
+        currentMerges = Array.isArray(res.merges) ? res.merges : [];
         if (isRekap) { rekapBulananCache = currentRows; rekapBulananBgCache = currentBgColors; }
         if (name === 'DATA REKAP') dataRekapCache = currentRows;
         if (name === 'Sheet4') dataBukuCache = currentRows;
@@ -2792,13 +2800,52 @@ document.getElementById('pvNama').textContent = formatNamaSantriSopan(namaClean)
       return;
     }
 
+    const qActive = Boolean((document.getElementById('sheetSearch')?.value || '').trim());
+    const useMerge = !qActive && (currentSheet === 'Sheet4' || currentSheet === 'DATA REKAP') && Array.isArray(currentMerges) && currentMerges.length > 0;
+    const mergeStart = new Map();
+    const mergeSkip = new Set();
+    if (useMerge) {
+      currentMerges.forEach(m => {
+        if (!m || m.row < 0 || m.col < 0) return;
+        const rSpan = Math.max(1, Number(m.rowspan || 1));
+        const cSpan = Math.max(1, Number(m.colspan || 1));
+        mergeStart.set(`${m.row},${m.col}`, { row: m.row, col: m.col, rowspan: rSpan, colspan: cSpan });
+        for (let rr = m.row; rr < m.row + rSpan; rr++) {
+          for (let cc = m.col; cc < m.col + cSpan; cc++) {
+            if (rr !== m.row || cc !== m.col) mergeSkip.add(`${rr},${cc}`);
+          }
+        }
+      });
+    }
+
     const freezeClass = FREEZE_SHEETS.has(currentSheet) ? ' freeze-cols' : '';
-    let html = `<table class="data-tbl${freezeClass}"><thead><tr>`;
-    header.forEach((h, idx) => { const hBg = normalisasiBgHex(headerBg[idx]); html += `<th${hBg ? ` style="background:${hBg};color:${warnaTeksKontras(hBg)};"` : ''}>${escapeHtml(h || '')}</th>`; });
+    const mergedClass = useMerge ? ' sheet-merged' : '';
+    let html = `<table class="data-tbl${freezeClass}${mergedClass}"><thead><tr>`;
+    header.forEach((h, idx) => {
+      if (mergeSkip.has(`0,${idx}`)) return;
+      const m = mergeStart.get(`0,${idx}`);
+      const spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : '';
+      const hBg = normalisasiBgHex(headerBg[idx]);
+      const cls = (useMerge && idx === 0 && (!m || m.colspan === 1)) ? ' class="col-no-m"' : '';
+      html += `<th${cls}${spanAttr}${hBg ? ` style="background:${hBg};color:${warnaTeksKontras(hBg)};"` : ''}>${escapeHtml(h || '')}</th>`;
+    });
     html += '</tr></thead><tbody>';
     for (let i = 1; i < rows.length; i++) {
       const bgRow = bgRows[i] || [];
-      html += '<tr>' + rows[i].map((c, ci) => { const bg = normalisasiBgHex(bgRow[ci]); return `<td${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''}>${escapeHtml(c || '')}</td>`; }).join('') + '</tr>';
+      html += '<tr>';
+      for (let ci = 0; ci < header.length; ci++) {
+        if (mergeSkip.has(`${i},${ci}`)) continue;
+        const m = mergeStart.get(`${i},${ci}`);
+        const spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : '';
+        const bg = normalisasiBgHex(bgRow[ci]);
+        const cls = (useMerge && ci === 0 && (!m || m.colspan === 1)) ? ' class="col-no-m"' : '';
+        const styleParts = [];
+        if (bg) styleParts.push(`background:${bg}`, `color:${warnaTeksKontras(bg)}`);
+        if (useMerge && m && m.colspan > 1) styleParts.push('text-align:center', 'font-weight:800');
+        const styleAttr = styleParts.length ? ` style="${styleParts.join(';')}"` : '';
+        html += `<td${cls}${spanAttr}${styleAttr}>${escapeHtml(rows[i][ci] ?? '')}</td>`;
+      }
+      html += '</tr>';
     }
     container.innerHTML = html + '</tbody></table>';
       renderTfBelumDiambilBanner(rows);
