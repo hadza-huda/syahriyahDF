@@ -270,7 +270,20 @@
     table.ringkas-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     table.ringkas-tbl td.lbl { font-weight: 800; color: #111827; }
     table.ringkas-tbl tfoot td { background: #e6f4ec; font-weight: 900; color: var(--primary-dark); }
-    @media (max-width: 720px) { .ringkas-kpis { grid-template-columns: 1fr; } }
+    .ringkas-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    @media (max-width: 720px) {
+      .ringkas-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .ringkas-kpi { padding: 4px 5px; }
+      .ringkas-kpi .k-lbl { font-size: 7.5px; line-height: 1.15; }
+      .ringkas-kpi .k-val { font-size: 9.5px; }
+      .ringkas-kpi .k-sub { font-size: 7.5px; line-height: 1.15; }
+      .ringkas-split-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+      table.ringkas-tbl { font-size: 8.5px; }
+      table.ringkas-tbl th, table.ringkas-tbl td { padding: 3px 3px; }
+      table.ringkas-tbl thead th { font-size: 8px; }
+      .ringkas-panel { padding: 6px; }
+      .ringkas-head strong { font-size: 10.5px; }
+    }
 
     .table-wrap { overflow: auto; max-height: 72vh; border: 1px solid var(--border); border-radius: 6px; position: relative; -webkit-overflow-scrolling: touch; }
     table.data-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; white-space: nowrap; }
@@ -1786,8 +1799,8 @@
     const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
 
     const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => (
-      `<tr><td style="text-align:center;font-size:10px;padding:3px 4px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td><td style="text-align:center;"><span class="ringkas-mark-btn">${escapeHtml(it.flagText)}</span></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`
-    )).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data pemasukan (YA).</td></tr>`;
+      `<tr><td style="text-align:center;font-size:9px;padding:3px 3px;white-space:nowrap;color:var(--muted);">${escapeHtml(it.tgl || '-')}</td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRupiahLedger(it.masuk)}</td></tr>`
+    )).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data pemasukan (YA).</td></tr>`;
 
     const bulanListHtml = data.bulanRows.length ? data.bulanRows.map(b => {
       const jml = b.p1 + b.p2 + b.lain;
@@ -1801,9 +1814,9 @@
         <div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan (YA)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div>
         <div class="ringkas-kpi"><div class="k-lbl">Selisih Ditampilkan</div><div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div><div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div></div>
       </div>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:8px;">
-        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th style="width:46px;">Hari</th><th>Kol. I</th><th>Pemasukan</th><th>Masuk</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="3">Total Pemasukan (YA)</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot></table></div>
-        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th>Bulan Hijriyah</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td>Total Pengeluaran (YA)</td><td class="num">${formatAngkaTitikLedger(data.totalP1)}</td><td class="num">${formatAngkaTitikLedger(data.totalP2)}</td><td class="num">${formatAngkaTitikLedger(data.totalLain)}</td><td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td></tr></tfoot></table></div>
+      <div class="ringkas-split-grid">
+        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th style="width:44px;">Hari</th><th>Pemasukan</th><th>Masuk</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="2">Total Pemasukan</td><td class="num">${formatRupiahLedger(data.totalRekapMasuk)}</td></tr></tfoot></table></div>
+        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th>Bulan</th><th>(1)</th><th>(2)</th><th>Lain</th><th>Jumlah</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td>Total Keluar</td><td class="num">${formatAngkaTitikLedger(data.totalP1)}</td><td class="num">${formatAngkaTitikLedger(data.totalP2)}</td><td class="num">${formatAngkaTitikLedger(data.totalLain)}</td><td class="num">${formatRupiahLedger(data.totalPengBulanan)}</td></tr></tfoot></table></div>
       </div>
     `;
   }
