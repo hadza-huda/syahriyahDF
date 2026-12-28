@@ -254,6 +254,21 @@
       .btn-ringkas-side { padding: 7px 10px; font-size: 11px; }
     }
 
+    .peng-panel { border: 1.5px solid #0d8a4b; background: #f6fbf8; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+    .peng-btn-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .peng-btn-bar .btn { font-size: 11.5px; padding: 6px 11px; }
+    .peng-saldo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .peng-card { background: #fff; border: 1px solid #cce7d6; border-radius: 7px; padding: 6px 8px; }
+    .peng-card .p-lbl { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .peng-card .p-val { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+    .peng-card.out .p-val { color: #b91c1c; }
+    .peng-card.saldo .p-val { color: #064e2b; }
+    .peng-card .p-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+    .peng-sub-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; margin-bottom: 8px; }
+    @media (max-width: 720px) {
+      .peng-saldo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .peng-card .p-val { font-size: 11px; }
+    }
     .ringkas-panel { border: 1.5px solid #0d8a4b; background: #f8fcf9; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
     .ringkas-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .ringkas-head strong { font-size: 12.5px; color: var(--primary-dark); }
@@ -759,6 +774,16 @@
         <button type="button" id="btnRingkasLedger" class="btn btn-outline btn-ringkas-side hidden" onclick="toggleRingkasKonsumsi()">Ringkas</button>
       </div>
 
+      <div id="pengembanganBar" class="peng-panel hidden">
+        <div class="peng-btn-bar">
+          <button type="button" class="btn peng-flt active" data-peng="SALDO" onclick="setPengembanganView('SALDO', this)">Update Saldo</button>
+          <button type="button" class="btn btn-outline peng-flt" data-peng="WALI" onclick="setPengembanganView('WALI', this)">Dari Wali</button>
+          <button type="button" class="btn btn-outline peng-flt" data-peng="PENGUMPULAN" onclick="setPengembanganView('PENGUMPULAN', this)">Rekap Pengumpulan</button>
+          <button type="button" class="btn btn-outline peng-flt" data-peng="PENGELUARAN" onclick="setPengembanganView('PENGELUARAN', this)">Pengeluaran</button>
+          <button type="button" class="btn btn-outline btn-sm peng-flt" data-peng="ALL" onclick="setPengembanganView('ALL', this)">Tabel Penuh</button>
+        </div>
+        <div id="pengembanganSummary"></div>
+      </div>
       <div id="ringkasKonsumsiPanel" class="ringkas-panel hidden"></div>
 
       <div id="rekapBulananBar" class="rekap-compact-panel hidden">
@@ -1051,9 +1076,11 @@
   function sinkronkanVisibilitasKartu(name) {
     const isKartu = name === KARTU_SHEET_NAME;
     const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
+    const isPeng = name === 'REKAP PENGEMBANGAN';
+    const hideTableForPeng = isPeng && aktifPengView !== 'ALL';
     document.getElementById('kartuSyahriyahBar').classList.toggle('hidden', !isKartu);
-    document.getElementById('sheetSearch').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || isLaporanRingkasOnly);
-    document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif || isLaporanRingkasOnly);
+    document.getElementById('sheetSearch').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || isLaporanRingkasOnly || hideTableForPeng);
+    document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif || isLaporanRingkasOnly || hideTableForPeng);
     if (isLaporanRingkasOnly) {
       document.getElementById('ringkasKonsumsiPanel')?.classList.remove('hidden');
     }
@@ -1083,6 +1110,7 @@
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
       document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
+      document.getElementById('pengembanganBar').classList.toggle('hidden', name !== 'REKAP PENGEMBANGAN');
       document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
       syncTfStatDiLedger(currentRows);
       sinkronkanVisibilitasKartu(name);
@@ -1481,7 +1509,9 @@
     const isRekap = name === 'REKAP BULANAN';
     const isKartu = name === KARTU_SHEET_NAME;
     const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
+    const isPeng = name === 'REKAP PENGEMBANGAN';
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
+    document.getElementById('pengembanganBar').classList.toggle('hidden', !isPeng);
     document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
     sinkronkanVisibilitasKartu(name);
 
@@ -2262,12 +2292,226 @@
     panel.innerHTML = `<div class="ringkas-head"><strong>TF Belum Diambil — ${escapeHtml(activeStats ? 'TF ' + activeStats.label.toUpperCase() : 'SEMUA KELOMPOK')}</strong><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tableContainer')?.classList.toggle('hidden')">Lihat/Sembunyi Sheet Asli</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><button type="button" class="btn btn-sm ${activeTfSubTab === 'KONSUMSI' ? '' : 'btn-outline'}" onclick="setTfSubTab('KONSUMSI')">TF KONSUMSI (${formatRupiahLedger(kStats.totalBelum)})</button><button type="button" class="btn btn-sm ${activeTfSubTab === 'INFAQ' ? '' : 'btn-outline'}" onclick="setTfSubTab('INFAQ')">TF INFAQ (${formatRupiahLedger(iStats.totalBelum)})</button><button type="button" class="btn btn-sm ${activeTfSubTab === 'TABUNGAN' ? '' : 'btn-outline'}" onclick="setTfSubTab('TABUNGAN')">TF TABUNGAN (${formatRupiahLedger(tStats.totalBelum)})</button><button type="button" class="btn btn-sm ${activeTfSubTab === 'SEMUA' ? '' : 'btn-outline'}" onclick="setTfSubTab('SEMUA')">SEMUA (${formatRupiahLedger(data.grandTotalBelum)})</button></div><div class="ringkas-kpis"><div class="ringkas-kpi"><div class="k-lbl">TF Belum Diambil</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(activeStats ? activeStats.totalBelum : data.grandTotalBelum)}</div></div><div class="ringkas-kpi"><div class="k-lbl">Ringkasan 3 Kelompok</div><div class="k-sub">Konsumsi: <strong>${formatRupiahLedger(kStats.totalBelum)}</strong> • Infaq: <strong>${formatRupiahLedger(iStats.totalBelum)}</strong> • Tabungan: <strong>${formatRupiahLedger(tStats.totalBelum)}</strong></div></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;">${(activeStats ? [activeStats] : [kStats, iStats, tStats]).map(buildSectionTable).join('')}</div>`;
   }
 
+
+  /* ===== REKAP PENGEMBANGAN (3 TOMBOL + UPDATE SALDO) ===== */
+  let aktifPengView = 'SALDO';
+  let pengPengeluaranRows = [];
+  let pengPengeluaranLoaded = false;
+
+  function parseNominalPengembangan(raw) {
+    if (raw === null || raw === undefined) return 0;
+    const s = String(raw).trim();
+    if (!s || s === '-') return 0;
+    const n = parseNominalLedger(s);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return n < 5000 ? Math.round(n * 1000) : Math.round(n);
+  }
+
+  function hitungDataPengembangan(rows, keluarRows = []) {
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const waliItems = [];
+    let totalWali = 0;
+    let countWaliLunas = 0;
+
+    let updateStartCol = -1;
+    for (let r = 0; r < Math.min(safeRows.length, 6); r++) {
+      const row = safeRows[r] || [];
+      for (let c = 0; c < row.length; c++) {
+        const cell = String(row[c] ?? '').trim().toUpperCase();
+        if (cell === 'UPDATE REKAP PENGEMBANGAN' || (cell === 'NO' && c >= 7)) {
+          updateStartCol = c;
+          break;
+        }
+      }
+      if (updateStartCol >= 0) break;
+    }
+
+    const pengumpulanItems = [];
+    let totalPengumpulan = 0;
+    let lastTglPeng = '';
+
+    for (let i = 0; i < safeRows.length; i++) {
+      const r = safeRows[i] || [];
+      const nim = String(r[1] ?? '').trim();
+      const nama = String(r[2] ?? '').trim();
+      const rawNomWali = r[3];
+      const sdh = Number(parseNominalLedger(r[5]) || 0);
+      if (/^\d+$/.test(nim) && nama) {
+        const nomWali = parseNominalPengembangan(rawNomWali);
+        if (nomWali > 0 || sdh > 0) {
+          const effNom = nomWali > 0 ? nomWali : sdh * 50000;
+          totalWali += effNom;
+          if (sdh > 0 || nomWali > 0) countWaliLunas += 1;
+          waliItems.push({ no: String(r[0] ?? '').trim(), nim, nama, nominal: effNom, sdh });
+        }
+      }
+
+      if (updateStartCol >= 0) {
+        const tgl = String(r[updateStartCol + 1] ?? '').trim();
+        const ket = String(r[updateStartCol + 2] ?? '').trim();
+        const nom = parseNominalPengembangan(r[updateStartCol + 3]);
+        if (ket && !/^(KET|KETERANGAN|NOMINAL)$/i.test(ket) && nom > 0) {
+          if (tgl) lastTglPeng = tgl;
+          pengumpulanItems.push({ tgl: tgl || lastTglPeng || '-', ket, nominal: nom });
+          totalPengumpulan += nom;
+        }
+      }
+    }
+
+    const pengeluaranItems = [];
+    let totalPengeluaran = 0;
+    const srcKeluar = Array.isArray(keluarRows) && keluarRows.length ? keluarRows : [];
+    if (srcKeluar.length > 1) {
+      const mapK = deteksiKolomLedger(srcKeluar);
+      const startK = mapK.hasSubHeader ? 2 : 1;
+      for (let i = startK; i < srcKeluar.length; i++) {
+        const r = srcKeluar[i] || [];
+        const ket = String(r[mapK.nama] ?? '').trim();
+        if (!ket || /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ket)) continue;
+        const keluar = parseNominalLedger(r[mapK.keluar]);
+        if (keluar > 0) {
+          const tgl = mapK.hasSplitHarTgl ? formatHarTglSingkat(`${r[mapK.har] ?? ''} ${r[mapK.tgl] ?? ''}`) : formatHarTglSingkat(r[mapK.id] ?? '');
+          pengeluaranItems.push({ tgl: tgl || '-', ket, nominal: keluar });
+          totalPengeluaran += keluar;
+        }
+      }
+    }
+
+    const pemasukanAcuan = totalPengumpulan > 0 ? totalPengumpulan : totalWali;
+    const saldoUpdate = pemasukanAcuan - totalPengeluaran;
+
+    return {
+      waliItems, totalWali, countWaliLunas,
+      pengumpulanItems, totalPengumpulan,
+      pengeluaranItems, totalPengeluaran,
+      pemasukanAcuan, saldoUpdate
+    };
+  }
+
+  async function muatPengeluaranPengembanganJikaPerlu() {
+    if (pengPengeluaranLoaded || !navigator.onLine) return;
+    const candidates = ['PENGELUARAN PENGEMBANGAN', 'REKAP PENGELUARAN PENGEMBANGAN', 'KAS PENGEMBANGAN'];
+    for (const cand of candidates) {
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json());
+        if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length > 1) {
+          pengPengeluaranRows = res.rows;
+          pengPengeluaranLoaded = true;
+          renderPengembanganPanel();
+          return;
+        }
+      } catch (_) {}
+    }
+    pengPengeluaranLoaded = true;
+  }
+
+  function setPengembanganView(view, btn) {
+    aktifPengView = view || 'SALDO';
+    document.querySelectorAll('.peng-flt').forEach(b => {
+      const isAct = b === btn || (!btn && b.dataset.peng === aktifPengView);
+      b.classList.toggle('active', isAct);
+      b.classList.toggle('btn-outline', !isAct);
+    });
+    sinkronkanVisibilitasKartu(currentSheet);
+    renderPengembanganPanel();
+  }
+
+  function renderPengembanganPanel() {
+    const box = document.getElementById('pengembanganSummary');
+    if (!box || currentSheet !== 'REKAP PENGEMBANGAN') return;
+    const data = hitungDataPengembangan(currentRows, pengPengeluaranRows);
+
+    const cardsHtml = `
+      <div class="peng-saldo-grid">
+        <div class="peng-card">
+          <div class="p-lbl">Dari Wali</div>
+          <div class="p-val">${formatRupiahLedger(data.totalWali)}</div>
+          <div class="p-sub">${data.countWaliLunas} santri tercatat</div>
+        </div>
+        <div class="peng-card">
+          <div class="p-lbl">Rekap Pengumpulan</div>
+          <div class="p-val">${formatRupiahLedger(data.totalPengumpulan)}</div>
+          <div class="p-sub">${data.pengumpulanItems.length} rekap masuk</div>
+        </div>
+        <div class="peng-card out">
+          <div class="p-lbl">Pengeluaran</div>
+          <div class="p-val">${formatRupiahLedger(data.totalPengeluaran)}</div>
+          <div class="p-sub">${data.pengeluaranItems.length} item keluar</div>
+        </div>
+        <div class="peng-card saldo">
+          <div class="p-lbl">Update Saldo</div>
+          <div class="p-val" style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatRupiahLedger(data.saldoUpdate)}</div>
+          <div class="p-sub">Pengumpulan − Pengeluaran</div>
+        </div>
+      </div>
+    `;
+
+    let detailHtml = '';
+    if (aktifPengView === 'WALI') {
+      detailHtml = `
+        <div class="peng-sub-table-wrap">
+          <table class="ringkas-tbl">
+            <thead><tr><th>No</th><th>NIM</th><th>Nama Santri</th><th>Nominal</th></tr></thead>
+            <tbody>${data.waliItems.length ? data.waliItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.no)}</td><td style="text-align:center;">${escapeHtml(it.nim)}</td><td class="lbl">${escapeHtml(it.nama)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada setoran wali.</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="3">Total Dari Wali</td><td class="num">${formatRupiahLedger(data.totalWali)}</td></tr></tfoot>
+          </table>
+        </div>
+      `;
+    } else if (aktifPengView === 'PENGUMPULAN') {
+      detailHtml = `
+        <div class="peng-sub-table-wrap">
+          <table class="ringkas-tbl">
+            <thead><tr><th>Tgl</th><th>Keterangan Rekap</th><th>Nominal</th></tr></thead>
+            <tbody>${data.pengumpulanItems.length ? data.pengumpulanItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada rekap pengumpulan.</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="2">Total Rekap Pengumpulan</td><td class="num">${formatRupiahLedger(data.totalPengumpulan)}</td></tr></tfoot>
+          </table>
+        </div>
+      `;
+    } else if (aktifPengView === 'PENGELUARAN') {
+      detailHtml = `
+        <div class="peng-sub-table-wrap">
+          <table class="ringkas-tbl">
+            <thead><tr><th>Tgl</th><th>Keterangan Pengeluaran</th><th>Nominal</th></tr></thead>
+            <tbody>${data.pengeluaranItems.length ? data.pengeluaranItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data sheet pengeluaran pengembangan. Saldo dihitung 0 keluar.</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="2">Total Pengeluaran</td><td class="num">${formatRupiahLedger(data.totalPengeluaran)}</td></tr></tfoot>
+          </table>
+        </div>
+      `;
+    } else if (aktifPengView === 'SALDO') {
+      detailHtml = `
+        <div class="ringkas-panel" style="margin-bottom:0;">
+          <div class="ringkas-head" style="margin-bottom:4px;">
+            <strong>Ringkasan Update Saldo Pengembangan</strong>
+            <span style="font-size:11px;color:var(--muted);">Selisih Wali vs Pengumpulan: <strong>${formatRupiahLedger(data.totalWali - data.totalPengumpulan)}</strong></span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text);line-height:1.5;">
+            • <strong>Dari Wali:</strong> ${formatRupiahLedger(data.totalWali)}<br/>
+            • <strong>Rekap Pengumpulan:</strong> ${formatRupiahLedger(data.totalPengumpulan)}<br/>
+            • <strong>Pengeluaran:</strong> ${formatRupiahLedger(data.totalPengeluaran)}<br/>
+            • <strong>Update Saldo:</strong> <strong style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatRupiahLedger(data.saldoUpdate)}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    box.innerHTML = cardsHtml + detailHtml;
+  }
+
   function renderTable(dataset) {
     if (currentSheet === 'LAPORAN KONSUMSI') {
       renderLaporanKonsumsitab(dataset.rows || []);
       return;
     }
     const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
+    if (currentSheet === 'REKAP PENGEMBANGAN') {
+      renderPengembanganPanel();
+      muatPengeluaranPengembanganJikaPerlu();
+      if (aktifPengView !== 'ALL') {
+        document.getElementById('tableContainer')?.classList.add('hidden');
+        return;
+      }
+      document.getElementById('tableContainer')?.classList.remove('hidden');
+    }
     const container = document.getElementById('tableContainer');
     updateLedgerSummary(rows);
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
