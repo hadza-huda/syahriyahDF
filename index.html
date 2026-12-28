@@ -265,6 +265,40 @@
     .peng-card.saldo .p-val { color: #064e2b; }
     .peng-card .p-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
     .peng-sub-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; margin-bottom: 8px; }
+    .peng-wali-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+    .peng-stat-box { background: #fff; border: 1px solid #cce7d6; border-radius: 7px; padding: 6px 7px; }
+    .peng-stat-box .s-lbl { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .peng-stat-box .s-val { font-size: 13px; font-weight: 900; color: var(--primary-dark); margin-top: 2px; }
+    .peng-stat-box.warn { border-color: #fcd34d; background: #fffbeb; }
+    .peng-stat-box.warn .s-val { color: #b45309; }
+    .peng-stat-box.bad { border-color: #fca5a5; background: #fef2f2; }
+    .peng-stat-box.bad .s-val { color: #b91c1c; }
+    .peng-wali-toolbar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .peng-wali-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+    .peng-wali-scroll { max-height: 62vh; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fff; -webkit-overflow-scrolling: touch; }
+    table.peng-wali-tbl { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+    table.peng-wali-tbl th, table.peng-wali-tbl td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; padding: 4px 5px; vertical-align: middle; }
+    table.peng-wali-tbl thead th { position: sticky; top: 0; background: var(--primary); color: #fff; z-index: 2; font-size: 10px; font-weight: 800; text-align: center; }
+    table.peng-wali-tbl td.col-no { width: 34px; text-align: center; font-size: 10px; color: var(--muted); }
+    table.peng-wali-tbl td.col-nim { width: 48px; text-align: center; font-size: 10px; font-weight: 700; }
+    table.peng-wali-tbl td.col-nama { font-weight: 700; color: #111827; line-height: 1.2; word-break: break-word; }
+    table.peng-wali-tbl td.col-nom { width: 68px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+    table.peng-wali-tbl td.col-st { width: 64px; text-align: center; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+    .peng-badge-lunas { background: #dcfce7; color: #166534; border-radius: 4px; padding: 1px 4px; display: inline-block; }
+    .peng-badge-half { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 4px; display: inline-block; }
+    .peng-badge-belum { background: #fee2e2; color: #991b1b; border-radius: 4px; padding: 1px 4px; display: inline-block; }
+    @media (max-width: 720px) {
+      .peng-wali-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+      .peng-wali-scroll { max-height: 68vh; }
+      table.peng-wali-tbl { font-size: 9.5px; }
+      table.peng-wali-tbl th, table.peng-wali-tbl td { padding: 3px 3px; }
+      table.peng-wali-tbl thead th { font-size: 8.5px; padding: 4px 2px; }
+      table.peng-wali-tbl td.col-no { width: 26px; font-size: 8.5px; }
+      table.peng-wali-tbl td.col-nim { width: 38px; font-size: 8.5px; }
+      table.peng-wali-tbl td.col-nama { font-size: 8.5px; line-height: 1.15; }
+      table.peng-wali-tbl td.col-nom { width: 54px; font-size: 8.5px; }
+      table.peng-wali-tbl td.col-st { width: 52px; font-size: 8px; }
+    }
     @media (max-width: 720px) {
       .peng-saldo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
       .peng-card .p-val { font-size: 11px; }
@@ -2307,11 +2341,39 @@
     return n < 5000 ? Math.round(n * 1000) : Math.round(n);
   }
 
+  let aktifPengWaliFilter = 'ALL';
+  let pengTanpaRibuan = localStorage.getItem('df_peng_no_ribuan') === '1';
+
+  function setPengWaliFilter(flt) {
+    aktifPengWaliFilter = flt || 'ALL';
+    renderPengembanganPanel();
+  }
+
+  function togglePengRibuan() {
+    pengTanpaRibuan = !pengTanpaRibuan;
+    try { localStorage.setItem('df_peng_no_ribuan', pengTanpaRibuan ? '1' : '0'); } catch (_) {}
+    renderPengembanganPanel();
+  }
+
+  function formatNominalPeng(n, withRp = true) {
+    const num = Number(n || 0);
+    if (!Number.isFinite(num)) return '0';
+    if (pengTanpaRibuan) {
+      const sign = num < 0 ? '-' : '';
+      const rb = Math.round(Math.abs(num) / 1000);
+      return `${sign}${rb.toLocaleString('id-ID')}`;
+    }
+    return withRp ? formatRupiahLedger(num) : formatAngkaTitikLedger(num);
+  }
+
   function hitungDataPengembangan(rows, keluarRows = []) {
     const safeRows = Array.isArray(rows) ? rows : [];
     const waliItems = [];
     let totalWali = 0;
-    let countWaliLunas = 0;
+    let countSudahBayar = 0;
+    let countBelumBayar = 0;
+    let countSetengah = 0;
+    let countLunasPenuh = 0;
 
     let updateStartCol = -1;
     for (let r = 0; r < Math.min(safeRows.length, 6); r++) {
@@ -2338,12 +2400,34 @@
       const sdh = Number(parseNominalLedger(r[5]) || 0);
       if (/^\d+$/.test(nim) && nama) {
         const nomWali = parseNominalPengembangan(rawNomWali);
-        if (nomWali > 0 || sdh > 0) {
-          const effNom = nomWali > 0 ? nomWali : sdh * 50000;
-          totalWali += effNom;
-          if (sdh > 0 || nomWali > 0) countWaliLunas += 1;
-          waliItems.push({ no: String(r[0] ?? '').trim(), nim, nama, nominal: effNom, sdh });
+        const effNom = nomWali > 0 ? nomWali : (sdh > 0 ? sdh * 50000 : 0);
+        totalWali += effNom;
+
+        let status = 'BELUM';
+        if (effNom <= 0) {
+          status = 'BELUM';
+          countBelumBayar += 1;
+        } else {
+          countSudahBayar += 1;
+          if (effNom === 50000) {
+            status = 'SETENGAH';
+            countSetengah += 1;
+          } else if (effNom >= 100000) {
+            status = 'LUNAS';
+            countLunasPenuh += 1;
+          } else {
+            status = 'KURANG';
+          }
         }
+
+        waliItems.push({
+          no: String(r[0] ?? '').trim() || String(waliItems.length + 1),
+          nim,
+          nama,
+          nominal: effNom,
+          sdh,
+          status
+        });
       }
 
       if (updateStartCol >= 0) {
@@ -2381,10 +2465,19 @@
     const saldoUpdate = pemasukanAcuan - totalPengeluaran;
 
     return {
-      waliItems, totalWali, countWaliLunas,
-      pengumpulanItems, totalPengumpulan,
-      pengeluaranItems, totalPengeluaran,
-      pemasukanAcuan, saldoUpdate
+      waliItems,
+      totalWali,
+      countWaliTotal: waliItems.length,
+      countSudahBayar,
+      countBelumBayar,
+      countSetengah,
+      countLunasPenuh,
+      pengumpulanItems,
+      totalPengumpulan,
+      pengeluaranItems,
+      totalPengeluaran,
+      pemasukanAcuan,
+      saldoUpdate
     };
   }
 
@@ -2425,22 +2518,22 @@
       <div class="peng-saldo-grid">
         <div class="peng-card">
           <div class="p-lbl">Dari Wali</div>
-          <div class="p-val">${formatRupiahLedger(data.totalWali)}</div>
-          <div class="p-sub">${data.countWaliLunas} santri tercatat</div>
+          <div class="p-val">${formatNominalPeng(data.totalWali)}</div>
+          <div class="p-sub">${data.countSudahBayar} sudah / ${data.countWaliTotal} wali</div>
         </div>
         <div class="peng-card">
           <div class="p-lbl">Rekap Pengumpulan</div>
-          <div class="p-val">${formatRupiahLedger(data.totalPengumpulan)}</div>
+          <div class="p-val">${formatNominalPeng(data.totalPengumpulan)}</div>
           <div class="p-sub">${data.pengumpulanItems.length} rekap masuk</div>
         </div>
         <div class="peng-card out">
           <div class="p-lbl">Pengeluaran</div>
-          <div class="p-val">${formatRupiahLedger(data.totalPengeluaran)}</div>
+          <div class="p-val">${formatNominalPeng(data.totalPengeluaran)}</div>
           <div class="p-sub">${data.pengeluaranItems.length} item keluar</div>
         </div>
         <div class="peng-card saldo">
           <div class="p-lbl">Update Saldo</div>
-          <div class="p-val" style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatRupiahLedger(data.saldoUpdate)}</div>
+          <div class="p-val" style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatNominalPeng(data.saldoUpdate)}</div>
           <div class="p-sub">Pengumpulan − Pengeluaran</div>
         </div>
       </div>
@@ -2448,22 +2541,58 @@
 
     let detailHtml = '';
     if (aktifPengView === 'WALI') {
+      const filteredWali = data.waliItems.filter(it => {
+        if (aktifPengWaliFilter === 'SUDAH') return it.nominal > 0;
+        if (aktifPengWaliFilter === 'BELUM') return it.nominal <= 0;
+        if (aktifPengWaliFilter === 'SETENGAH') return it.nominal === 50000;
+        if (aktifPengWaliFilter === 'LUNAS') return it.nominal >= 100000;
+        return true;
+      });
+      const rowsHtml = filteredWali.length ? filteredWali.map(it => {
+        let badge = '<span class="peng-badge-belum">Belum</span>';
+        if (it.nominal === 50000) badge = '<span class="peng-badge-half">50rb (1/2)</span>';
+        else if (it.nominal >= 100000) badge = '<span class="peng-badge-lunas">Lunas</span>';
+        else if (it.nominal > 0) badge = '<span class="peng-badge-half">Sebagian</span>';
+        return `<tr>
+          <td class="col-no">${escapeHtml(it.no)}</td>
+          <td class="col-nim">${escapeHtml(it.nim)}</td>
+          <td class="col-nama">${escapeHtml(it.nama)}</td>
+          <td class="col-nom">${it.nominal > 0 ? formatNominalPeng(it.nominal, false) : '-'}</td>
+          <td class="col-st">${badge}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:10px;">Tidak ada data wali untuk filter ini.</td></tr>`;
+
       detailHtml = `
-        <div class="peng-sub-table-wrap">
-          <table class="ringkas-tbl">
-            <thead><tr><th>No</th><th>NIM</th><th>Nama Santri</th><th>Nominal</th></tr></thead>
-            <tbody>${data.waliItems.length ? data.waliItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.no)}</td><td style="text-align:center;">${escapeHtml(it.nim)}</td><td class="lbl">${escapeHtml(it.nama)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada setoran wali.</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="3">Total Dari Wali</td><td class="num">${formatRupiahLedger(data.totalWali)}</td></tr></tfoot>
+        <div class="peng-wali-stats">
+          <div class="peng-stat-box"><div class="s-lbl">Sudah Bayar</div><div class="s-val">${data.countSudahBayar}</div></div>
+          <div class="peng-stat-box bad"><div class="s-lbl">Belum Bayar</div><div class="s-val">${data.countBelumBayar}</div></div>
+          <div class="peng-stat-box warn"><div class="s-lbl">Bayar 50.000 (1/2)</div><div class="s-val">${data.countSetengah}</div></div>
+          <div class="peng-stat-box"><div class="s-lbl">Minimal 100.000</div><div class="s-val">${data.countLunasPenuh}</div></div>
+        </div>
+        <div class="peng-wali-toolbar">
+          <div class="peng-wali-filters">
+            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'ALL' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('ALL')">Semua (${data.countWaliTotal})</button>
+            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'SUDAH' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('SUDAH')">Sudah (${data.countSudahBayar})</button>
+            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'BELUM' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('BELUM')">Belum (${data.countBelumBayar})</button>
+            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'SETENGAH' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('SETENGAH')">50rb (${data.countSetengah})</button>
+          </div>
+          <button type="button" class="btn btn-sm ${pengTanpaRibuan ? '' : 'btn-outline'}" onclick="togglePengRibuan()">${pengTanpaRibuan ? 'Tanpa .000 ✓' : 'Sembunyi .000'}</button>
+        </div>
+        <div class="peng-wali-scroll">
+          <table class="peng-wali-tbl">
+            <thead><tr><th style="width:34px;">No</th><th style="width:48px;">NIM</th><th>Nama Santri</th><th style="width:68px;">${pengTanpaRibuan ? 'Nom (rb)' : 'Nominal'}</th><th style="width:64px;">Status</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
           </table>
         </div>
+        <div style="margin-top:5px;font-size:10px;color:var(--muted);">* Target minimal 1 tahun: 100.000 (50.000 = setengahnya). ${pengTanpaRibuan ? 'Nominal ditampilkan dalam ribuan (tanpa .000).' : ''}</div>
       `;
     } else if (aktifPengView === 'PENGUMPULAN') {
       detailHtml = `
         <div class="peng-sub-table-wrap">
           <table class="ringkas-tbl">
             <thead><tr><th>Tgl</th><th>Keterangan Rekap</th><th>Nominal</th></tr></thead>
-            <tbody>${data.pengumpulanItems.length ? data.pengumpulanItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada rekap pengumpulan.</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="2">Total Rekap Pengumpulan</td><td class="num">${formatRupiahLedger(data.totalPengumpulan)}</td></tr></tfoot>
+            <tbody>${data.pengumpulanItems.length ? data.pengumpulanItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatNominalPeng(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada rekap pengumpulan.</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="2">Total Rekap Pengumpulan</td><td class="num">${formatNominalPeng(data.totalPengumpulan)}</td></tr></tfoot>
           </table>
         </div>
       `;
@@ -2472,8 +2601,8 @@
         <div class="peng-sub-table-wrap">
           <table class="ringkas-tbl">
             <thead><tr><th>Tgl</th><th>Keterangan Pengeluaran</th><th>Nominal</th></tr></thead>
-            <tbody>${data.pengeluaranItems.length ? data.pengeluaranItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data sheet pengeluaran pengembangan. Saldo dihitung 0 keluar.</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="2">Total Pengeluaran</td><td class="num">${formatRupiahLedger(data.totalPengeluaran)}</td></tr></tfoot>
+            <tbody>${data.pengeluaranItems.length ? data.pengeluaranItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatNominalPeng(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data sheet pengeluaran pengembangan. Saldo dihitung 0 keluar.</td></tr>`}</tbody>
+            <tfoot><tr><td colspan="2">Total Pengeluaran</td><td class="num">${formatNominalPeng(data.totalPengeluaran)}</td></tr></tfoot>
           </table>
         </div>
       `;
@@ -2482,13 +2611,13 @@
         <div class="ringkas-panel" style="margin-bottom:0;">
           <div class="ringkas-head" style="margin-bottom:4px;">
             <strong>Ringkasan Update Saldo Pengembangan</strong>
-            <span style="font-size:11px;color:var(--muted);">Selisih Wali vs Pengumpulan: <strong>${formatRupiahLedger(data.totalWali - data.totalPengumpulan)}</strong></span>
+            <span style="font-size:11px;color:var(--muted);">Selisih Wali vs Pengumpulan: <strong>${formatNominalPeng(data.totalWali - data.totalPengumpulan)}</strong></span>
           </div>
-          <div style="font-size:11.5px;color:var(--text);line-height:1.5;">
-            • <strong>Dari Wali:</strong> ${formatRupiahLedger(data.totalWali)}<br/>
-            • <strong>Rekap Pengumpulan:</strong> ${formatRupiahLedger(data.totalPengumpulan)}<br/>
-            • <strong>Pengeluaran:</strong> ${formatRupiahLedger(data.totalPengeluaran)}<br/>
-            • <strong>Update Saldo:</strong> <strong style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatRupiahLedger(data.saldoUpdate)}</strong>
+          <div style="font-size:11.5px;color:var(--text);line-height:1.55;">
+            • <strong>Dari Wali:</strong> ${formatNominalPeng(data.totalWali)} (${data.countSudahBayar} sudah, ${data.countBelumBayar} belum, ${data.countSetengah} baru 50.000)<br/>
+            • <strong>Rekap Pengumpulan:</strong> ${formatNominalPeng(data.totalPengumpulan)}<br/>
+            • <strong>Pengeluaran:</strong> ${formatNominalPeng(data.totalPengeluaran)}<br/>
+            • <strong>Update Saldo:</strong> <strong style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatNominalPeng(data.saldoUpdate)}</strong>
           </div>
         </div>
       `;
