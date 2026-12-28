@@ -254,6 +254,20 @@
       .btn-ringkas-side { padding: 7px 10px; font-size: 11px; }
     }
 
+    .kas-panel { border: 1.5px solid #0d8a4b; background: #f6fbf8; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+    .kas-btn-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .kas-saldo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .kas-card { background: #fff; border: 1px solid #cce7d6; border-radius: 7px; padding: 7px 9px; }
+    .kas-card .k-lbl { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kas-card .k-val { font-size: 13px; font-weight: 900; color: var(--primary-dark); margin-top: 2px; }
+    .kas-card.infaq .k-val { color: #0f766e; }
+    .kas-card.total .k-val { color: #064e2b; }
+    .kas-card .k-sub { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+    .kas-tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; max-height: 62vh; overflow-y: auto; }
+    @media (max-width: 720px) {
+      .kas-saldo-grid { grid-template-columns: 1fr; gap: 5px; }
+      .kas-card .k-val { font-size: 12px; }
+    }
     .peng-panel { border: 1.5px solid #0d8a4b; background: #f6fbf8; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
     .peng-btn-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
     .peng-btn-bar .btn { font-size: 11.5px; padding: 6px 11px; }
@@ -597,6 +611,7 @@
   <button class="tab-btn" data-tab="REKAP PENGEMBANGAN" onclick="openTab('REKAP PENGEMBANGAN', this)">REKAP PENGEMBANGAN</button>
   <button class="tab-btn" data-tab="DATA TF INFAQ KONSUMSI" onclick="openTab('DATA TF INFAQ KONSUMSI', this)">TF BELUM DIAMBIL</button>
   <button class="tab-btn" data-tab="DATA CETAK KARTU SYAHRIYAH" onclick="openTab('DATA CETAK KARTU SYAHRIYAH', this)">DATA CETAK KARTU</button>
+  <button class="tab-btn" data-tab="KAS KONSUMSI & INFAQ" onclick="openTab('KAS KONSUMSI & INFAQ', this)">CETAK KAS TAHUNAN</button>
 </div>
 
 <main>
@@ -640,6 +655,7 @@
           <div class="islamic-panel-head"><span>🖨️</span><span>CETAK</span></div>
           <button class="islamic-btn" onclick="openTab('DATA CETAK KARTU SYAHRIYAH')"><span class="islamic-btn-ico">🪪</span><span>DATA CETAK KARTU</span></button>
           <button class="islamic-btn" onclick="openTab('KWITANSI')"><span class="islamic-btn-ico">🖨️</span><span>CETAK KWITANSI</span></button>
+          <button class="islamic-btn" onclick="openTab('KAS KONSUMSI & INFAQ')"><span class="islamic-btn-ico">📒</span><span>CETAK KAS TAHUNAN</span></button>
         </div>
       </div>
 
@@ -808,6 +824,15 @@
         <button type="button" id="btnRingkasLedger" class="btn btn-outline btn-ringkas-side hidden" onclick="toggleRingkasKonsumsi()">Ringkas</button>
       </div>
 
+      <div id="kasTahunanBar" class="kas-panel hidden">
+        <div class="kas-btn-bar">
+          <button type="button" class="btn kas-flt active" data-kas="KONSUMSI" onclick="setKasTahunanView('KONSUMSI', this)">Kas Konsumsi</button>
+          <button type="button" class="btn btn-outline kas-flt" data-kas="INFAQ" onclick="setKasTahunanView('INFAQ', this)">Kas Infaq</button>
+          <button type="button" class="btn btn-outline btn-sm kas-flt" data-kas="BOTH" onclick="setKasTahunanView('BOTH', this)">Bandingkan Keduanya</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Kas Tahunan</button>
+        </div>
+        <div id="kasTahunanSummary"></div>
+      </div>
       <div id="pengembanganBar" class="peng-panel hidden">
         <div class="peng-btn-bar">
           <button type="button" class="btn peng-flt active" data-peng="SALDO" onclick="setPengembanganView('SALDO', this)">Update Saldo</button>
@@ -1111,10 +1136,11 @@
     const isKartu = name === KARTU_SHEET_NAME;
     const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
     const isPeng = name === 'REKAP PENGEMBANGAN';
+    const isKasTahunan = name === 'KAS KONSUMSI & INFAQ';
     const hideTableForPeng = isPeng && aktifPengView !== 'ALL';
     document.getElementById('kartuSyahriyahBar').classList.toggle('hidden', !isKartu);
-    document.getElementById('sheetSearch').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || isLaporanRingkasOnly || hideTableForPeng);
-    document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif || isLaporanRingkasOnly || hideTableForPeng);
+    document.getElementById('sheetSearch').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || isLaporanRingkasOnly || hideTableForPeng || isKasTahunan);
+    document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif || isLaporanRingkasOnly || hideTableForPeng || isKasTahunan);
     if (isLaporanRingkasOnly) {
       document.getElementById('ringkasKonsumsiPanel')?.classList.remove('hidden');
     }
@@ -1145,6 +1171,7 @@
       document.getElementById('view-sheet').classList.remove('hidden');
       document.getElementById('rekapBulananBar').classList.toggle('hidden', name !== 'REKAP BULANAN');
       document.getElementById('pengembanganBar').classList.toggle('hidden', name !== 'REKAP PENGEMBANGAN');
+      document.getElementById('kasTahunanBar').classList.toggle('hidden', name !== 'KAS KONSUMSI & INFAQ');
       document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
       syncTfStatDiLedger(currentRows);
       sinkronkanVisibilitasKartu(name);
@@ -1544,8 +1571,10 @@
     const isKartu = name === KARTU_SHEET_NAME;
     const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
     const isPeng = name === 'REKAP PENGEMBANGAN';
+    const isKasTahunan = name === 'KAS KONSUMSI & INFAQ';
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
     document.getElementById('pengembanganBar').classList.toggle('hidden', !isPeng);
+    document.getElementById('kasTahunanBar').classList.toggle('hidden', !isKasTahunan);
     document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
     sinkronkanVisibilitasKartu(name);
 
@@ -2626,12 +2655,191 @@
     box.innerHTML = cardsHtml + detailHtml;
   }
 
+
+  /* ===== CETAK KAS TAHUNAN (KAS KONSUMSI & INFAQ) ===== */
+  let aktifKasView = 'KONSUMSI';
+
+  function hitungKasTahunan(rows) {
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const konsumsiItems = [];
+    const infaqItems = [];
+    let masukKonsumsi = 0, keluarKonsumsi = 0, saldoAkhirKonsumsi = null;
+    let masukInfaq = 0, keluarInfaq = 0, saldoAkhirInfaq = null;
+
+    // Deteksi apakah sheet bertipe 2 blok berdampingan (Konsumsi di kiri, Infaq di kanan) atau 1 blok ledger
+    let infaqStartCol = -1;
+    for (let r = 0; r < Math.min(safeRows.length, 6); r++) {
+      const row = safeRows[r] || [];
+      for (let c = 2; c < row.length; c++) {
+        const cell = String(row[c] ?? '').trim().toUpperCase();
+        if (/^(KAS\s*)?INFAQ$/.test(cell) || cell.includes('INFAQ')) {
+          infaqStartCol = c;
+          break;
+        }
+      }
+      if (infaqStartCol >= 0) break;
+    }
+
+    if (infaqStartCol >= 3) {
+      // Format 2 blok berdampingan: tiap blok diasumsikan [No/Tgl, Ket, Masuk, Keluar, Saldo]
+      const kBase = 0;
+      const iBase = infaqStartCol - 1 >= 4 ? infaqStartCol - 1 : infaqStartCol;
+      for (let i = 1; i < safeRows.length; i++) {
+        const r = safeRows[i] || [];
+        const kKet = String(r[kBase + 1] ?? '').trim();
+        const kMasuk = parseNominalLedger(r[kBase + 2]);
+        const kKeluar = parseNominalLedger(r[kBase + 3]);
+        const kSaldoRaw = String(r[kBase + 4] ?? '').trim();
+        if (kKet || kMasuk || kKeluar) {
+          if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(kKet)) {
+            masukKonsumsi += kMasuk;
+            keluarKonsumsi += kKeluar;
+            konsumsiItems.push({ col1: String(r[kBase] ?? '').trim() || '-', ket: kKet || '-', masuk: kMasuk, keluar: kKeluar, saldo: kSaldoRaw });
+          }
+          if (kSaldoRaw !== '') {
+            const ps = parseNominalLedger(kSaldoRaw);
+            if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps;
+          }
+        }
+
+        const iKet = String(r[iBase + 1] ?? '').trim();
+        const iMasuk = parseNominalLedger(r[iBase + 2]);
+        const iKeluar = parseNominalLedger(r[iBase + 3]);
+        const iSaldoRaw = String(r[iBase + 4] ?? '').trim();
+        if (iKet || iMasuk || iKeluar) {
+          if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(iKet)) {
+            masukInfaq += iMasuk;
+            keluarInfaq += iKeluar;
+            infaqItems.push({ col1: String(r[iBase] ?? '').trim() || '-', ket: iKet || '-', masuk: iMasuk, keluar: iKeluar, saldo: iSaldoRaw });
+          }
+          if (iSaldoRaw !== '') {
+            const ps = parseNominalLedger(iSaldoRaw);
+            if (Number.isFinite(ps)) saldoAkhirInfaq = ps;
+          }
+        }
+      }
+    } else {
+      const map = deteksiKolomLedger(safeRows);
+      const startIdx = map.hasSubHeader ? 2 : 1;
+      for (let i = startIdx; i < safeRows.length; i++) {
+        const r = safeRows[i] || [];
+        const ket = String(r[map.nama] ?? '').trim();
+        if (!ket || /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ket)) continue;
+        const masuk = parseNominalLedger(r[map.masuk]);
+        const keluar = parseNominalLedger(r[map.keluar]);
+        const saldoRaw = String(r[map.saldo] ?? '').trim();
+        const col1 = map.hasSplitHarTgl ? formatHarTglSingkat(`${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`) : String(r[map.no] ?? '').trim();
+        const isInfaq = /\bINFAQ\b/i.test(ket);
+        const item = { col1: col1 || '-', ket, masuk, keluar, saldo: saldoRaw };
+        if (isInfaq) {
+          infaqItems.push(item);
+          masukInfaq += masuk;
+          keluarInfaq += keluar;
+          if (saldoRaw !== '') { const ps = parseNominalLedger(saldoRaw); if (Number.isFinite(ps)) saldoAkhirInfaq = ps; }
+        } else {
+          konsumsiItems.push(item);
+          masukKonsumsi += masuk;
+          keluarKonsumsi += keluar;
+          if (saldoRaw !== '') { const ps = parseNominalLedger(saldoRaw); if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps; }
+        }
+      }
+    }
+
+    const saldoKonsumsi = saldoAkhirKonsumsi !== null ? saldoAkhirKonsumsi : (masukKonsumsi - keluarKonsumsi);
+    const saldoInfaq = saldoAkhirInfaq !== null ? saldoAkhirInfaq : (masukInfaq - keluarInfaq);
+    return {
+      konsumsi: { items: konsumsiItems, masuk: masukKonsumsi, keluar: keluarKonsumsi, saldo: saldoKonsumsi },
+      infaq: { items: infaqItems, masuk: masukInfaq, keluar: keluarInfaq, saldo: saldoInfaq },
+      totalSaldo: saldoKonsumsi + saldoInfaq
+    };
+  }
+
+  function setKasTahunanView(view, btn) {
+    aktifKasView = view || 'KONSUMSI';
+    document.querySelectorAll('.kas-flt').forEach(b => {
+      const isAct = b === btn || (!btn && b.dataset.kas === aktifKasView);
+      b.classList.toggle('active', isAct);
+      b.classList.toggle('btn-outline', !isAct);
+    });
+    renderKasTahunanPanel();
+  }
+
+  function buildKasTableHtml(title, blk) {
+    const rowsHtml = blk.items.length ? blk.items.map(it => `
+      <tr>
+        <td style="text-align:center;white-space:nowrap;">${escapeHtml(it.col1)}</td>
+        <td class="lbl">${escapeHtml(it.ket)}</td>
+        <td class="num">${it.masuk ? formatAngkaTitikLedger(it.masuk) : '-'}</td>
+        <td class="num">${it.keluar ? formatAngkaTitikLedger(it.keluar) : '-'}</td>
+        <td class="num">${it.saldo ? formatSelLedger(it.saldo) : '-'}</td>
+      </tr>
+    `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:10px;">Belum ada data ${escapeHtml(title)}.</td></tr>`;
+
+    return `
+      <div class="kas-tbl-wrap">
+        <table class="ringkas-tbl">
+          <thead>
+            <tr><th colspan="5" style="background:#064e2b;color:#fffbe0;text-align:left;">${escapeHtml(title)} — Saldo Akhir: ${formatRupiahLedger(blk.saldo)}</th></tr>
+            <tr><th style="width:74px;">No/Tgl</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Saldo</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Total ${escapeHtml(title)}</td>
+              <td class="num">${formatRupiahLedger(blk.masuk)}</td>
+              <td class="num">${formatRupiahLedger(blk.keluar)}</td>
+              <td class="num">${formatRupiahLedger(blk.saldo)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderKasTahunanPanel() {
+    const box = document.getElementById('kasTahunanSummary');
+    if (!box || currentSheet !== 'KAS KONSUMSI & INFAQ') return;
+    const data = hitungKasTahunan(currentRows);
+
+    const cardsHtml = `
+      <div class="kas-saldo-grid">
+        <div class="kas-card">
+          <div class="k-lbl">Saldo Akhir Kas Konsumsi</div>
+          <div class="k-val" style="color:${data.konsumsi.saldo < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(data.konsumsi.saldo)}</div>
+          <div class="k-sub">Masuk: ${formatRupiahLedger(data.konsumsi.masuk)} • Keluar: ${formatRupiahLedger(data.konsumsi.keluar)}</div>
+        </div>
+        <div class="kas-card infaq">
+          <div class="k-lbl">Saldo Akhir Kas Infaq</div>
+          <div class="k-val" style="color:${data.infaq.saldo < 0 ? '#b91c1c' : '#0f766e'};">${formatRupiahLedger(data.infaq.saldo)}</div>
+          <div class="k-sub">Masuk: ${formatRupiahLedger(data.infaq.masuk)} • Keluar: ${formatRupiahLedger(data.infaq.keluar)}</div>
+        </div>
+        <div class="kas-card total">
+          <div class="k-lbl">Gabungan Saldo Akhir</div>
+          <div class="k-val" style="color:${data.totalSaldo < 0 ? '#b91c1c' : '#064e2b'};">${formatRupiahLedger(data.totalSaldo)}</div>
+          <div class="k-sub">Konsumsi + Infaq</div>
+        </div>
+      </div>
+    `;
+
+    let tablesHtml = '';
+    if (aktifKasView === 'KONSUMSI') tablesHtml = buildKasTableHtml('Kas Konsumsi', data.konsumsi);
+    else if (aktifKasView === 'INFAQ') tablesHtml = buildKasTableHtml('Kas Infaq', data.infaq);
+    else tablesHtml = `<div class="ringkas-split-grid">${buildKasTableHtml('Kas Konsumsi', data.konsumsi)}${buildKasTableHtml('Kas Infaq', data.infaq)}</div>`;
+
+    box.innerHTML = cardsHtml + tablesHtml;
+  }
+
   function renderTable(dataset) {
     if (currentSheet === 'LAPORAN KONSUMSI') {
       renderLaporanKonsumsitab(dataset.rows || []);
       return;
     }
     const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
+    if (currentSheet === 'KAS KONSUMSI & INFAQ') {
+      renderKasTahunanPanel();
+      document.getElementById('tableContainer')?.classList.add('hidden');
+      return;
+    }
     if (currentSheet === 'REKAP PENGEMBANGAN') {
       renderPengembanganPanel();
       muatPengeluaranPengembanganJikaPerlu();
