@@ -2666,81 +2666,81 @@
     let masukKonsumsi = 0, keluarKonsumsi = 0, saldoAkhirKonsumsi = null;
     let masukInfaq = 0, keluarInfaq = 0, saldoAkhirInfaq = null;
 
-    // Deteksi apakah sheet bertipe 2 blok berdampingan (Konsumsi di kiri, Infaq di kanan) atau 1 blok ledger
-    let infaqStartCol = -1;
+    // Deteksi header kolom blok kanan (H..M -> index 7..12) untuk KAS INFAQ
+    let infaqBase = -1;
     for (let r = 0; r < Math.min(safeRows.length, 6); r++) {
       const row = safeRows[r] || [];
-      for (let c = 2; c < row.length; c++) {
+      for (let c = 6; c < row.length; c++) {
         const cell = String(row[c] ?? '').trim().toUpperCase();
-        if (/^(KAS\s*)?INFAQ$/.test(cell) || cell.includes('INFAQ')) {
-          infaqStartCol = c;
+        if (cell.includes('KET. KAS IFAQ') || cell.includes('KET. KAS INFAQ') || cell === 'KAS INFAQ' || cell === 'KAS IFAQ') {
+          infaqBase = Math.max(0, c - 2);
           break;
         }
       }
-      if (infaqStartCol >= 0) break;
+      if (infaqBase >= 0) break;
+    }
+    if (infaqBase < 0 && safeRows.some(r => Array.isArray(r) && r.length >= 13)) {
+      infaqBase = 7; // Kolom H (index 7) s/d M (index 12)
     }
 
-    if (infaqStartCol >= 3) {
-      // Format 2 blok berdampingan: tiap blok diasumsikan [No/Tgl, Ket, Masuk, Keluar, Saldo]
-      const kBase = 0;
-      const iBase = infaqStartCol - 1 >= 4 ? infaqStartCol - 1 : infaqStartCol;
-      for (let i = 1; i < safeRows.length; i++) {
-        const r = safeRows[i] || [];
-        const kKet = String(r[kBase + 1] ?? '').trim();
-        const kMasuk = parseNominalLedger(r[kBase + 2]);
-        const kKeluar = parseNominalLedger(r[kBase + 3]);
-        const kSaldoRaw = String(r[kBase + 4] ?? '').trim();
-        if (kKet || kMasuk || kKeluar) {
-          if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(kKet)) {
-            masukKonsumsi += kMasuk;
-            keluarKonsumsi += kKeluar;
-            konsumsiItems.push({ col1: String(r[kBase] ?? '').trim() || '-', ket: kKet || '-', masuk: kMasuk, keluar: kKeluar, saldo: kSaldoRaw });
-          }
-          if (kSaldoRaw !== '') {
-            const ps = parseNominalLedger(kSaldoRaw);
-            if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps;
-          }
+    // Kelompok data pertama: Kas Konsumsi (A..F -> index 0..5)
+    let lastTglK = '';
+    for (let i = 1; i < safeRows.length; i++) {
+      const r = safeRows[i] || [];
+      const kNo = String(r[0] ?? '').trim();
+      const kTglRaw = String(r[1] ?? '').trim();
+      const kKet = String(r[2] ?? '').trim();
+      const kMasuk = parseNominalLedger(r[3]);
+      const kKeluar = parseNominalLedger(r[4]);
+      const kSaldoRaw = String(r[5] ?? '').trim();
+      const kIsDivider = !kKet && !kMasuk && !kKeluar && !kSaldoRaw;
+      if (!kIsDivider && (kKet || kMasuk || kKeluar || kSaldoRaw)) {
+        if (kTglRaw) lastTglK = formatHarTglSingkat(kTglRaw) || kTglRaw;
+        if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(kKet)) {
+          masukKonsumsi += kMasuk;
+          keluarKonsumsi += kKeluar;
+          konsumsiItems.push({
+            col1: kNo || lastTglK || '-',
+            tgl: formatHarTglSingkat(kTglRaw) || lastTglK || '-',
+            ket: kKet || '-',
+            masuk: kMasuk,
+            keluar: kKeluar,
+            saldo: kSaldoRaw
+          });
         }
+        if (kSaldoRaw !== '') {
+          const ps = parseNominalLedger(kSaldoRaw);
+          if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps;
+        }
+      }
 
-        const iKet = String(r[iBase + 1] ?? '').trim();
-        const iMasuk = parseNominalLedger(r[iBase + 2]);
-        const iKeluar = parseNominalLedger(r[iBase + 3]);
-        const iSaldoRaw = String(r[iBase + 4] ?? '').trim();
-        if (iKet || iMasuk || iKeluar) {
+      // Kelompok data kedua: Kas Infaq dari kolom H..M (infaqBase..infaqBase+5)
+      if (infaqBase >= 0) {
+        const iNo = String(r[infaqBase] ?? '').trim();
+        const iTglRaw = String(r[infaqBase + 1] ?? '').trim();
+        const iKet = String(r[infaqBase + 2] ?? '').trim();
+        const iMasuk = parseNominalLedger(r[infaqBase + 3]);
+        const iKeluar = parseNominalLedger(r[infaqBase + 4]);
+        const iSaldoRaw = String(r[infaqBase + 5] ?? '').trim();
+        const iIsHeader = /^(NO|HARI\/TGL|KET\.?\s*KAS\s*I[NF]FAQ|MASUK|KELUAR|SALDO)$/i.test(iKet);
+        if (!iIsHeader && (iKet || iMasuk || iKeluar || iSaldoRaw)) {
+          const iTglFmt = formatHarTglSingkat(iTglRaw);
           if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(iKet)) {
             masukInfaq += iMasuk;
             keluarInfaq += iKeluar;
-            infaqItems.push({ col1: String(r[iBase] ?? '').trim() || '-', ket: iKet || '-', masuk: iMasuk, keluar: iKeluar, saldo: iSaldoRaw });
+            infaqItems.push({
+              col1: iNo || iTglFmt || '-',
+              tgl: iTglFmt || '-',
+              ket: iKet || '-',
+              masuk: iMasuk,
+              keluar: iKeluar,
+              saldo: iSaldoRaw
+            });
           }
           if (iSaldoRaw !== '') {
             const ps = parseNominalLedger(iSaldoRaw);
             if (Number.isFinite(ps)) saldoAkhirInfaq = ps;
           }
-        }
-      }
-    } else {
-      const map = deteksiKolomLedger(safeRows);
-      const startIdx = map.hasSubHeader ? 2 : 1;
-      for (let i = startIdx; i < safeRows.length; i++) {
-        const r = safeRows[i] || [];
-        const ket = String(r[map.nama] ?? '').trim();
-        if (!ket || /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ket)) continue;
-        const masuk = parseNominalLedger(r[map.masuk]);
-        const keluar = parseNominalLedger(r[map.keluar]);
-        const saldoRaw = String(r[map.saldo] ?? '').trim();
-        const col1 = map.hasSplitHarTgl ? formatHarTglSingkat(`${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`) : String(r[map.no] ?? '').trim();
-        const isInfaq = /\bINFAQ\b/i.test(ket);
-        const item = { col1: col1 || '-', ket, masuk, keluar, saldo: saldoRaw };
-        if (isInfaq) {
-          infaqItems.push(item);
-          masukInfaq += masuk;
-          keluarInfaq += keluar;
-          if (saldoRaw !== '') { const ps = parseNominalLedger(saldoRaw); if (Number.isFinite(ps)) saldoAkhirInfaq = ps; }
-        } else {
-          konsumsiItems.push(item);
-          masukKonsumsi += masuk;
-          keluarKonsumsi += keluar;
-          if (saldoRaw !== '') { const ps = parseNominalLedger(saldoRaw); if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps; }
         }
       }
     }
