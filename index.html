@@ -76,7 +76,7 @@
     header .brand { display: flex; align-items: center; gap: 8px; cursor: pointer; }
     header img {
       width: 28px; height: 28px; border-radius: 0; background: none; padding: 0; object-fit: contain;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+      filter: drop-shadow(0 0 4px rgba(255,255,255,0.85)) drop-shadow(0 1px 2px rgba(0,0,0,0.35));
     }
     header h1 { font-size: 13.5px; margin: 0; line-height: 1.15; }
     header small { font-size: 9.5px; opacity: 0.92; }
@@ -127,7 +127,7 @@
       width: 50px; height: 50px;
       border-radius: 0; background: none; padding: 0; border: none;
       object-fit: contain; margin: 0 auto; display: block;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.88)) drop-shadow(0 2px 4px rgba(0,0,0,0.45));
     }
     .islamic-hero-center { text-align: center; min-width: 0; }
     .islamic-hero-center h2 {
@@ -340,7 +340,6 @@
     .ringkas-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
     .ringkas-mode-toggle { display: inline-flex; gap: 4px; align-items: center; }
     .ringkas-mode-toggle .btn-sm { padding: 3px 7px; font-size: 10px; }
-    /* Mode Muat Penuh (Fit tanpa scroll) */
     .ringkas-panel.mode-fit .ringkas-split-grid {
       grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
       gap: 3px;
@@ -375,28 +374,13 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .ringkas-panel.mode-fit .col-hari-fit {
-      width: 19% !important;
-      padding: 2px 1px !important;
-    }
-    .ringkas-panel.mode-fit .col-ket-fit {
-      width: 55% !important;
-    }
-    .ringkas-panel.mode-fit .col-masuk-fit {
-      width: 26% !important;
-    }
-    .ringkas-panel.mode-fit .col-bln-fit {
-      width: 25% !important;
-    }
-    .ringkas-panel.mode-fit .col-p-fit {
-      width: 17% !important;
-    }
-    .ringkas-panel.mode-fit .col-lain-fit {
-      width: 16% !important;
-    }
-    .ringkas-panel.mode-fit .col-jml-fit {
-      width: 25% !important;
-    }
+    .ringkas-panel.mode-fit .col-hari-fit { width: 19% !important; padding: 2px 1px !important; }
+    .ringkas-panel.mode-fit .col-ket-fit { width: 55% !important; }
+    .ringkas-panel.mode-fit .col-masuk-fit { width: 26% !important; }
+    .ringkas-panel.mode-fit .col-bln-fit { width: 25% !important; }
+    .ringkas-panel.mode-fit .col-p-fit { width: 17% !important; }
+    .ringkas-panel.mode-fit .col-lain-fit { width: 16% !important; }
+    .ringkas-panel.mode-fit .col-jml-fit { width: 25% !important; }
     .ringkas-panel.mode-fit .rk-hari-long { display: none; }
     .ringkas-panel.mode-fit .rk-hari-short { display: inline; }
     .rk-hari-short { display: none; }
@@ -914,12 +898,8 @@
   const KWITANSI_BASE_WIDTH = 780;
   const REKAP_BASE_WIDTH = 1180;
 
-  function isApiOk(res) {
-    return Boolean(res && (res.ok === true || res.status === 'ok'));
-  }
-  function getApiError(res, fallback = 'Gagal memuat sheet') {
-    return String((res && (res.message || res.error)) || fallback);
-  }
+  function isApiOk(res) { return Boolean(res && (res.ok === true || res.status === 'ok')); }
+  function getApiError(res, fallback = 'Gagal memuat sheet') { return String((res && (res.message || res.error)) || fallback); }
   function getApiBgColors(res) {
     if (!res) return [];
     if (Array.isArray(res.bgColors)) return res.bgColors;
@@ -936,23 +916,9 @@
     }));
   }
 
-  // LAPORAN KONSUMSI hanya menampilkan versi ringkas (bukan tabel buku tidak ringkas)
-  const LEDGER_SHEETS = new Set([
-    'PENGELUARAN KONSUMSI',
-    'PENGELUARAN INFAQ',
-    'DATA TABUNGAN',
-    'PEMBAYARAN BANGUNAN'
-  ]);
-
-  const LEDGER_HAR_TGL_SHEETS = new Set([
-    'PENGELUARAN KONSUMSI',
-    'PENGELUARAN INFAQ'
-  ]);
-
-  // Tombol Ringkas hanya di REKAP KONSUMSI (LAPORAN KONSUMSI sudah ringkas-only)
-  const RINGKAS_ALLOWED_SHEETS = new Set([
-    'PENGELUARAN KONSUMSI'
-  ]);
+  const LEDGER_SHEETS = new Set(['PENGELUARAN KONSUMSI', 'PENGELUARAN INFAQ', 'DATA TABUNGAN', 'PEMBAYARAN BANGUNAN']);
+  const LEDGER_HAR_TGL_SHEETS = new Set(['PENGELUARAN KONSUMSI', 'PENGELUARAN INFAQ']);
+  const RINGKAS_ALLOWED_SHEETS = new Set(['PENGELUARAN KONSUMSI']);
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
   const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
@@ -989,7 +955,6 @@
     try { return JSON.parse(localStorage.getItem(QUEUE_CACHE_KEY) || '[]'); }
     catch { return []; }
   }
-
   function setPendingQueue(arr) {
     localStorage.setItem(QUEUE_CACHE_KEY, JSON.stringify(arr));
     const btn = document.getElementById('btnSyncQueue');
@@ -1047,9 +1012,7 @@
     try { localStorage.setItem('df_ringkas_view_mode', ringkasViewMode); } catch (_) {}
     const panel = document.getElementById('ringkasKonsumsiPanel');
     if (panel) panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
-    document.querySelectorAll('.btn-rk-view-mode').forEach(b => {
-      b.classList.toggle('active', b.dataset.mode === ringkasViewMode);
-    });
+    document.querySelectorAll('.btn-rk-view-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === ringkasViewMode));
   }
   function toggleRingkasRibuan() {
     ringkasHideRibuan = !ringkasHideRibuan;
@@ -1062,9 +1025,8 @@
     if (!Number.isFinite(num)) return '';
     if (ringkasHideRibuan) {
       const sign = num < 0 ? '-' : '';
-      const rb = Math.round(Math.abs(num) / 1000);
-      const formatted = rb.toLocaleString('id-ID');
-      return withRp ? `${sign}Rp ${formatted}` : `${sign}${formatted}`;
+      const rb = Math.round(Math.abs(num) / 1000).toLocaleString('id-ID');
+      return withRp ? `${sign}Rp ${rb}` : `${sign}${rb}`;
     }
     return withRp ? formatRupiahLedger(num) : formatAngkaTitikLedger(num);
   }
@@ -1095,35 +1057,26 @@
     'PUTRI 03': { no: '296', nim: '4759' }
   };
   let aktifRekapGroup = 'ALL';
-
-  const FREEZE_SHEETS = new Set([
-    'REKAP PENGEMBANGAN',
-    'DATA CETAK KARTU SYAHRIYAH'
-  ]);
+  const FREEZE_SHEETS = new Set(['REKAP PENGEMBANGAN', 'DATA CETAK KARTU SYAHRIYAH']);
 
   document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
 
   function sesuaikanSkalaKwitansi() {
-    const stage = document.getElementById('kwitansiStage');
-    const sheet = document.getElementById('kwitansi-preview');
+    const stage = document.getElementById('kwitansiStage'), sheet = document.getElementById('kwitansi-preview');
     if (!stage || !sheet) return;
     const scale = Math.min(1, (stage.clientWidth || (window.innerWidth - 24)) / KWITANSI_BASE_WIDTH);
     sheet.style.transform = `scale(${scale})`;
     stage.style.height = `${Math.ceil(sheet.offsetHeight * scale)}px`;
   }
-
   function sesuaikanSkalaKartu() {
-    const stage = document.getElementById('kartuSyahriyahStage');
-    const sheet = document.getElementById('kartuSyahriyahPreview');
+    const stage = document.getElementById('kartuSyahriyahStage'), sheet = document.getElementById('kartuSyahriyahPreview');
     if (!stage || !sheet) return;
     const scale = Math.min(1, (stage.clientWidth || (window.innerWidth - 24)) / KARTU_BASE_WIDTH);
     sheet.style.transform = `scale(${scale})`;
     stage.style.height = `${Math.ceil(sheet.offsetHeight * scale)}px`;
   }
-
   function sesuaikanSkalaRekap() {
-    const stage = document.getElementById('rekapStage');
-    const sheet = document.getElementById('rekapSheet');
+    const stage = document.getElementById('rekapStage'), sheet = document.getElementById('rekapSheet');
     if (!stage || !sheet) return;
     const scale = Math.min(1, (stage.clientWidth || (window.innerWidth - 24)) / REKAP_BASE_WIDTH);
     sheet.style.transform = `scale(${scale})`;
@@ -1145,24 +1098,19 @@
     document.getElementById('kartuSyahriyahBar').classList.toggle('hidden', !isKartu);
     document.getElementById('sheetSearch').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || isLaporanRingkasOnly || hideTableForPeng || isKasTahunan);
     document.getElementById('tableContainer').classList.toggle('hidden', (isKartu && !tampilkanTabelRawKartu) || ringkasModeAktif || isLaporanRingkasOnly || hideTableForPeng || isKasTahunan);
-    if (isLaporanRingkasOnly) {
-      document.getElementById('ringkasKonsumsiPanel')?.classList.remove('hidden');
-    }
+    if (isLaporanRingkasOnly) document.getElementById('ringkasKonsumsiPanel')?.classList.remove('hidden');
   }
 
   function openTab(name, btnEl) {
     ringkasModeAktif = false;
     document.getElementById('ringkasKonsumsiPanel')?.classList.add('hidden');
     document.getElementById('btnRingkasLedger')?.classList.remove('active');
-
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${name}"]`);
     if (targetBtn) targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-
     document.getElementById('view-menu').classList.add('hidden');
     document.getElementById('view-kwitansi').classList.add('hidden');
     document.getElementById('view-sheet').classList.add('hidden');
-
     if (name === 'MENU') {
       stopAutoRefresh();
       document.getElementById('view-menu').classList.remove('hidden');
@@ -1191,45 +1139,35 @@
   }
 
   function refreshTabAktif() {
-    if (currentSheet === KARTU_SHEET_NAME) {
-      muatSumberKartuLengkap(true).then(() => renderKartuSyahriyah());
-    }
+    if (currentSheet === KARTU_SHEET_NAME) muatSumberKartuLengkap(true).then(() => renderKartuSyahriyah());
     loadSheet(currentSheet);
   }
 
   function setJumlahBulan() {
     const target = Number(document.getElementById('inpJumlahBulan').value || 1);
     while (itemsBulan.length < target) {
-      const nextIdx = itemsBulan.length;
-      itemsBulan.push({ bulan: BULAN_HIJRIYAH[nextIdx % BULAN_HIJRIYAH.length], customBulan: '', preset: '675', k: 285, i: 190, t: 200, customNominalRb: '' });
+      itemsBulan.push({ bulan: BULAN_HIJRIYAH[itemsBulan.length % BULAN_HIJRIYAH.length], customBulan: '', preset: '675', k: 285, i: 190, t: 200, customNominalRb: '' });
     }
     if (itemsBulan.length > target) itemsBulan = itemsBulan.slice(0, target);
-    renderItemsForm();
-    updatePreview();
+    renderItemsForm(); updatePreview();
   }
-
   function tambahBarisBulan() {
     if (itemsBulan.length >= 5) return;
     itemsBulan.push({ bulan: BULAN_HIJRIYAH[itemsBulan.length % BULAN_HIJRIYAH.length], customBulan: '', preset: '675', k: 285, i: 190, t: 200, customNominalRb: '' });
     document.getElementById('inpJumlahBulan').value = String(itemsBulan.length);
-    renderItemsForm();
-    updatePreview();
+    renderItemsForm(); updatePreview();
   }
-
   function hapusBarisBulan(idx) {
     if (itemsBulan.length <= 1) return;
     itemsBulan.splice(idx, 1);
     document.getElementById('inpJumlahBulan').value = String(itemsBulan.length);
-    renderItemsForm();
-    updatePreview();
+    renderItemsForm(); updatePreview();
   }
-
   function getItemBulanLabel(it) {
     if (!it) return '';
     if (it.bulan === '__CUSTOM__') return String(it.customBulan || '').trim().toUpperCase() || 'CUSTOM';
     return String(it.bulan || '').trim().toUpperCase();
   }
-
   function getItemNominalRb(it) {
     if (!it) return 0;
     const kit = Number(it.k || 0) + Number(it.i || 0) + Number(it.t || 0);
@@ -1239,20 +1177,16 @@
     }
     return kit;
   }
-
   function applyPresetItem(idx, val) {
     itemsBulan[idx].preset = val;
     if (val === 'custom') {
       itemsBulan[idx].customNominalRb = itemsBulan[idx].customNominalRb || String(getItemNominalRb(itemsBulan[idx]) || 675);
-      renderItemsForm();
-      updatePreview();
-      return;
+      renderItemsForm(); updatePreview(); return;
     }
     itemsBulan[idx].customNominalRb = '';
     const p = PRESET_SYAHRIYAH[Number(val)];
     if (p) { itemsBulan[idx].k = p.k; itemsBulan[idx].i = p.i; itemsBulan[idx].t = p.t; }
-    renderItemsForm();
-    updatePreview();
+    renderItemsForm(); updatePreview();
   }
 
   function renderItemsForm() {
@@ -1284,13 +1218,11 @@
         <input type="number" title="Infaq (rb)" placeholder="I" value="${it.i}" oninput="itemsBulan[${idx}].i = Number(this.value||0); if (itemsBulan[${idx}].preset !== 'custom') itemsBulan[${idx}].preset=''; updatePreview();" />
         <input type="number" title="Tabungan (rb)" placeholder="T" value="${it.t}" oninput="itemsBulan[${idx}].t = Number(this.value||0); if (itemsBulan[${idx}].preset !== 'custom') itemsBulan[${idx}].preset=''; updatePreview();" />
         <button class="btn btn-outline btn-sm" onclick="hapusBarisBulan(${idx})" ${itemsBulan.length <= 1 ? 'disabled' : ''}>x</button>
-      </div>
-    `;
+      </div>`;
     }).join('');
   }
 
   function formatAngka(num) { return Number(num || 0).toLocaleString('en-US'); }
-
   function terbilang(n) {
     const angka = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
     n = Math.floor(n);
@@ -1304,55 +1236,34 @@
     if (n < 1000000000) return terbilang(n / 1000000) + ' juta ' + terbilang(n % 1000000);
     return '';
   }
-
   function hitungRekapItems() {
     let sumK = 0, sumI = 0, sumT = 0, sumRibu = 0;
-    itemsBulan.forEach(it => {
-      const k = Number(it.k || 0), i = Number(it.i || 0), t = Number(it.t || 0);
-      sumK += k; sumI += i; sumT += t; sumRibu += getItemNominalRb(it);
-    });
+    itemsBulan.forEach(it => { sumK += Number(it.k || 0); sumI += Number(it.i || 0); sumT += Number(it.t || 0); sumRibu += getItemNominalRb(it); });
     return { sumK, sumI, sumT, sumRibu, totalRp: sumRibu * 1000 };
   }
 
   function updatePreview() {
     const rawDate = document.getElementById('inpTanggal').value;
-    if (rawDate) {
-      const [y, m, d] = rawDate.split('-');
-      document.getElementById('pvTgl').textContent = `${d}.${m}.${y}`;
-    }
+    if (rawDate) { const [y, m, d] = rawDate.split('-'); document.getElementById('pvTgl').textContent = `${d}.${m}.${y}`; }
     const tahunH = (document.getElementById('inpTahunH').value || '1448 H').toUpperCase();
     const metode = document.getElementById('inpMetode').value;
     const { totalRp } = hitungRekapItems();
-
     let tbodyHtml = '';
     for (let rowNo = 1; rowNo <= 5; rowNo++) {
       const rowClass = rowNo % 2 === 0 ? 'row-alt' : 'row-plain';
       const it = itemsBulan[rowNo - 1];
       if (it) {
-        const nomRp = getItemNominalRb(it) * 1000;
-        const lblBulan = escapeHtml(getItemBulanLabel(it));
-        tbodyHtml += `<tr class="${rowClass}"><td class="kw-no">${rowNo}</td><td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN ${lblBulan} ${tahunH}</td><td><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(nomRp)}</span></div></td></tr>`;
+        tbodyHtml += `<tr class="${rowClass}"><td class="kw-no">${rowNo}</td><td style="font-weight:700;">PEMBAYARAN SYAHRIYAH BULAN ${escapeHtml(getItemBulanLabel(it))} ${tahunH}</td><td><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(getItemNominalRb(it) * 1000)}</span></div></td></tr>`;
       } else {
         tbodyHtml += `<tr class="${rowClass}"><td class="kw-no">${rowNo}</td><td></td><td></td></tr>`;
       }
     }
-
     const firstItem = itemsBulan[0] || { k: 0, i: 0, t: 0 };
-    const perBlnK = Number(firstItem.k || 0);
-    const perBlnI = Number(firstItem.i || 0);
-    const perBlnT = Number(firstItem.t || 0);
     const rincianParts = [];
-    if (perBlnK > 0) rincianParts.push(`KONSUMSI ${perBlnK} ;`);
-    if (perBlnI > 0) rincianParts.push(`INFAQ ${perBlnI} ;`);
-    if (perBlnT > 0) rincianParts.push(`TABUNGAN ${perBlnT} ;`);
-
-    tbodyHtml += `
-      <tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td><td></td></tr>
-      <tr class="row-total">
-        <td colspan="2" style="border-right:none;"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; font-style:italic;">${metode}</span><span style="font-weight:800; color:#0d8a4b;">TOTAL :</span></div></td>
-        <td class="kw-total-val"><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(totalRp)}</span></div></td>
-      </tr>`;
-
+    if (Number(firstItem.k || 0) > 0) rincianParts.push(`KONSUMSI ${Number(firstItem.k || 0)} ;`);
+    if (Number(firstItem.i || 0) > 0) rincianParts.push(`INFAQ ${Number(firstItem.i || 0)} ;`);
+    if (Number(firstItem.t || 0) > 0) rincianParts.push(`TABUNGAN ${Number(firstItem.t || 0)} ;`);
+    tbodyHtml += `<tr class="row-alt"><td class="kw-no">6</td><td class="kw-rincian-cell">${rincianParts.join(' &nbsp;&nbsp; ')}</td><td></td></tr><tr class="row-total"><td colspan="2" style="border-right:none;"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; font-style:italic;">${metode}</span><span style="font-weight:800; color:#0d8a4b;">TOTAL :</span></div></td><td class="kw-total-val"><div class="kw-nom-wrap"><span>Rp</span><span>${formatAngka(totalRp)}</span></div></td></tr>`;
     document.getElementById('pvRowsBody').innerHTML = tbodyHtml;
     document.getElementById('pvTerbilang').textContent = (terbilang(totalRp).replace(/\s+/g, ' ').trim() + ' rupiah');
     sesuaikanSkalaKwitansi();
@@ -1362,114 +1273,64 @@
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const imgs = Array.from(document.querySelectorAll(`${containerSelector} img`)).filter(img => img.offsetParent !== null);
     await Promise.all(imgs.map(img => img.complete && img.naturalWidth > 0 ? Promise.resolve() : new Promise(r => {
-      img.addEventListener('load', r, { once: true });
-      img.addEventListener('error', r, { once: true });
-      setTimeout(r, 1500);
+      img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); setTimeout(r, 1500);
     })));
   }
-
   async function renderKwitansiCanvas() {
-    const sheet = document.getElementById('kwitansi-preview');
-    const stage = document.getElementById('kwitansiStage');
+    const sheet = document.getElementById('kwitansi-preview'), stage = document.getElementById('kwitansiStage');
     const prevT = sheet.style.transform, prevH = stage.style.height;
-    await tungguGambarSiap('#kwitansi-preview');
-    sheet.style.transform = 'none';
-    stage.style.height = `${sheet.offsetHeight}px`;
-    try {
-      return await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: sheet.offsetWidth, height: sheet.offsetHeight });
-    } finally {
-      sheet.style.transform = prevT; stage.style.height = prevH; sesuaikanSkalaKwitansi();
-    }
+    await tungguGambarSiap('#kwitansi-preview'); sheet.style.transform = 'none'; stage.style.height = `${sheet.offsetHeight}px`;
+    try { return await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: sheet.offsetWidth, height: sheet.offsetHeight }); }
+    finally { sheet.style.transform = prevT; stage.style.height = prevH; sesuaikanSkalaKwitansi(); }
   }
-
-  function bersihkanSegmenNamaFile(str) {
-    return String(str || '').replace(/[\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-
+  function bersihkanSegmenNamaFile(str) { return String(str || '').replace(/[\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function namaFileKwitansi() {
     const nama = bersihkanSegmenNamaFile(document.getElementById('pvNama')?.textContent || 'Santri');
     const tahunH = bersihkanSegmenNamaFile((document.getElementById('inpTahunH')?.value || '1448 H').toUpperCase());
     const bulanList = (itemsBulan || []).map(it => bersihkanSegmenNamaFile(getItemBulanLabel(it))).filter(Boolean);
-    const bulanStr = bulanList.length ? bulanList.join(' + ') : 'Syahriyah';
     const tglBayar = bersihkanSegmenNamaFile(document.getElementById('pvTgl')?.textContent || '');
     const metode = bersihkanSegmenNamaFile((document.getElementById('inpMetode')?.value || '').toUpperCase());
-    const tglMetode = metode ? `${tglBayar} (${metode})` : tglBayar;
-    return `${nama} - ${bulanStr} ${tahunH} - ${tglMetode}.png`;
+    return `${nama} - ${bulanList.length ? bulanList.join(' + ') : 'Syahriyah'} ${tahunH} - ${metode ? `${tglBayar} (${metode})` : tglBayar}.png`;
   }
-
   async function downloadGambarKwitansi() {
     const statusEl = document.getElementById('saveStatus');
     statusEl.textContent = 'Menyiapkan gambar kwitansi...';
-    try {
-      const canvas = await renderKwitansiCanvas();
-      const link = document.createElement('a');
-      link.download = namaFileKwitansi();
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      statusEl.textContent = 'Gambar kwitansi berhasil diunduh.';
-    } catch (err) { statusEl.textContent = 'Gagal membuat gambar: ' + err.message; }
+    try { const c = await renderKwitansiCanvas(); const a = document.createElement('a'); a.download = namaFileKwitansi(); a.href = c.toDataURL('image/png'); a.click(); statusEl.textContent = 'Gambar kwitansi berhasil diunduh.'; }
+    catch (err) { statusEl.textContent = 'Gagal membuat gambar: ' + err.message; }
   }
-
   function buatTeksRingkasKwitansi() {
     const { totalRp } = hitungRekapItems();
-    const nama = (document.getElementById('pvNama')?.textContent || '').trim();
-    const nim = (document.getElementById('pvNim')?.textContent || '').trim();
-    const tgl = (document.getElementById('pvTgl')?.textContent || '').trim();
-    const metode = (document.getElementById('inpMetode')?.value || '').trim();
     const rincian = itemsBulan.map((it, i) => `${i + 1}. ${getItemBulanLabel(it)}: Rp ${formatAngka(getItemNominalRb(it) * 1000)}`).join('\n');
-    return `Assalamu'alaikum. Bukti Syahriyah Darul Falah\nNama: ${nama}\nNIM: ${nim}\nTanggal: ${tgl} (${metode})\nTotal: Rp ${formatAngka(totalRp)}\n${rincian}`;
+    return `Assalamu'alaikum. Bukti Syahriyah Darul Falah\nNama: ${(document.getElementById('pvNama')?.textContent || '').trim()}\nNIM: ${(document.getElementById('pvNim')?.textContent || '').trim()}\nTanggal: ${(document.getElementById('pvTgl')?.textContent || '').trim()} (${document.getElementById('inpMetode')?.value || ''})\nTotal: Rp ${formatAngka(totalRp)}\n${rincian}`;
   }
-
   async function salinBlobGambarKeClipboard(blob) {
     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      return true;
-    } catch (_) { return false; }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); return true; } catch (_) { return false; }
   }
-
   async function bagikanGambarWA() {
-    const statusEl = document.getElementById('saveStatus');
-    const fileName = namaFileKwitansi();
+    const statusEl = document.getElementById('saveStatus'), fileName = namaFileKwitansi();
     statusEl.textContent = 'Menyiapkan gambar kwitansi...';
     try {
-      const canvas = await renderKwitansiCanvas();
-      const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
+      const c = await renderKwitansiCanvas();
+      const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
       const file = new File([blob], fileName, { type: 'image/png' });
-
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-      if (isMobile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({ files: [file], title: 'Bukti Pembayaran Syahriyah Darul Falah' });
-        statusEl.textContent = 'Gambar kwitansi berhasil dibagikan.';
-        return;
+        statusEl.textContent = 'Gambar kwitansi berhasil dibagikan.'; return;
       }
-
       const copied = await salinBlobGambarKeClipboard(blob);
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-
-      const teks = encodeURIComponent(buatTeksRingkasKwitansi());
-      window.open(`https://web.whatsapp.com/send?text=${teks}`, '_blank', 'noopener');
-
-      statusEl.textContent = copied
-        ? `Gambar disalin ke clipboard & PNG diunduh (${fileName}). Di WhatsApp Web, tekan Ctrl+V lalu kirim.`
-        : `PNG diunduh (${fileName}). Di WhatsApp Web, lampirkan file PNG tersebut lalu kirim.`;
-    } catch (err) {
-      statusEl.textContent = (err?.name === 'AbortError') ? 'Berbagi dibatalkan.' : 'Gagal: ' + err.message;
-    }
+      const a = document.createElement('a'); a.download = fileName; a.href = c.toDataURL('image/png'); a.click();
+      window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(buatTeksRingkasKwitansi())}`, '_blank', 'noopener');
+      statusEl.textContent = copied ? `Gambar disalin ke clipboard & PNG diunduh (${fileName}).` : `PNG diunduh (${fileName}).`;
+    } catch (err) { statusEl.textContent = err?.name === 'AbortError' ? 'Berbagi dibatalkan.' : 'Gagal: ' + err.message; }
   }
 
-  /* ===== AUTOCOMPLETE SANTRI ===== */
   function toggleClearBtn(inputId, btnId) {
-    const inp = document.getElementById(inputId);
-    const btn = document.getElementById(btnId);
+    const inp = document.getElementById(inputId), btn = document.getElementById(btnId);
     if (inp && btn) btn.classList.toggle('hidden', !inp.value.trim());
   }
   function clearPencarianSantri(target) {
-    const id = target === 'kartu' ? 'inpKartuSantri' : 'inpCariSantri';
-    const inp = document.getElementById(id);
+    const id = target === 'kartu' ? 'inpKartuSantri' : 'inpCariSantri', inp = document.getElementById(id);
     if (inp) { inp.value = ''; inp.focus(); }
     toggleClearBtn(id, target === 'kartu' ? 'btnClearKartu' : 'btnClearSantri');
     if (target === 'kartu') bukaSaranKartu(); else bukaSaranSantri();
@@ -1486,14 +1347,12 @@
     return { matches: (list || []).filter(s => tokens.every(t => `${s.no || ''} ${s.nim || ''} ${s.nama || ''}`.toLowerCase().includes(t))).slice(0, 40), tokens };
   }
   function renderDropdownSantri(boxId, list, query, activeIdx, onSelectFnName) {
-    const box = document.getElementById(boxId);
-    if (!box) return { matches: [], tokens: [] };
+    const box = document.getElementById(boxId); if (!box) return { matches: [], tokens: [] };
     const { matches, tokens } = cocokkanSantri(list, query);
     box.innerHTML = !list.length ? '<div class="autocomplete-empty">Database santri kosong.</div>'
       : !matches.length ? '<div class="autocomplete-empty">Tidak ada santri yang cocok.</div>'
       : matches.map((s, i) => `<div class="autocomplete-item ${i === activeIdx ? 'active' : ''}" onmousedown="${onSelectFnName}(${i})"><span class="autocomplete-nim">${highlightTokens(s.nim, tokens)}</span><span>${highlightTokens(s.nama, tokens)}</span>${s.no ? `<span class="autocomplete-no">#${highlightTokens(s.no, tokens)}</span>` : ''}</div>`).join('');
-    box.classList.remove('hidden');
-    return { matches, tokens };
+    box.classList.remove('hidden'); return { matches, tokens };
   }
   function updateActiveSuggestion(boxId, activeIdx) {
     const items = document.getElementById(boxId)?.querySelectorAll('.autocomplete-item') || [];
@@ -1504,8 +1363,7 @@
   function tutupSaranSantri() { document.getElementById('santriSuggestions')?.classList.add('hidden'); santriActiveIndex = -1; }
   function formatNamaSantriSopan(nama) {
     const raw = String(nama || '').trim();
-    if (!raw) return '';
-    return raw.replace(/\b(BIN|BINTI)\s+(?!BP\.?\s*)/gi, (_, rel) => `${rel.toUpperCase()} Bp. `);
+    return raw ? raw.replace(/\b(BIN|BINTI)\s+(?!BP\.?\s*)/gi, (_, rel) => `${rel.toUpperCase()} Bp. `) : '';
   }
   function pilihSantriItemByIndex(idx) {
     const s = santriMatchesCurrent[idx]; if (!s) return;
@@ -1517,7 +1375,7 @@
     tutupSaranSantri();
   }
   function handleSantriKeydown(e) {
-    const box = document.getElementById('santriSuggestions'); const isOpen = box && !box.classList.contains('hidden');
+    const box = document.getElementById('santriSuggestions'), isOpen = box && !box.classList.contains('hidden');
     if (e.key === 'ArrowDown') { if (!isOpen) return bukaSaranSantri(); e.preventDefault(); santriActiveIndex = (santriActiveIndex + 1) % Math.max(1, santriMatchesCurrent.length); updateActiveSuggestion('santriSuggestions', santriActiveIndex); }
     else if (e.key === 'ArrowUp') { if (!isOpen) return bukaSaranSantri(); e.preventDefault(); santriActiveIndex = (santriActiveIndex - 1 + Math.max(1, santriMatchesCurrent.length)) % Math.max(1, santriMatchesCurrent.length); updateActiveSuggestion('santriSuggestions', santriActiveIndex); }
     else if (e.key === 'Enter' && isOpen && santriActiveIndex >= 0) { e.preventDefault(); pilihSantriItemByIndex(santriActiveIndex); }
@@ -1557,7 +1415,6 @@
     if (!navigator.onLine) return Promise.resolve([]);
     return fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`).then(r => r.json()).then(res => (isApiOk(res) && Array.isArray(res.rows)) ? res.rows : []).catch(() => []);
   }
-
   async function muatSumberKartuLengkap(force = false) {
     const tasks = [];
     if (force || !dataKartuCache.length) tasks.push(fetchSheetSekali(KARTU_SHEET_NAME).then(r => { if (r.length) dataKartuCache = r; }));
@@ -1571,294 +1428,128 @@
   function loadSheet(name, isSilent = false) {
     currentSheet = name;
     document.getElementById('sheetTitle').textContent = name;
-    const isRekap = name === 'REKAP BULANAN';
-    const isKartu = name === KARTU_SHEET_NAME;
-    const isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI';
-    const isPeng = name === 'REKAP PENGEMBANGAN';
-    const isKasTahunan = name === 'KAS KONSUMSI & INFAQ';
+    const isRekap = name === 'REKAP BULANAN', isKartu = name === KARTU_SHEET_NAME, isLaporanRingkasOnly = name === 'LAPORAN KONSUMSI', isPeng = name === 'REKAP PENGEMBANGAN', isKasTahunan = name === 'KAS KONSUMSI & INFAQ';
     document.getElementById('rekapBulananBar').classList.toggle('hidden', !isRekap);
     document.getElementById('pengembanganBar').classList.toggle('hidden', !isPeng);
     document.getElementById('kasTahunanBar').classList.toggle('hidden', !isKasTahunan);
     document.getElementById('ledgerSummaryBar').classList.toggle('hidden', !LEDGER_SHEETS.has(name));
     sinkronkanVisibilitasKartu(name);
-
     if (isKartu) { renderKartuSyahriyah(); muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah()); }
-
-    const container = document.getElementById('tableContainer');
-    const ringkasPanel = document.getElementById('ringkasKonsumsiPanel');
-    const syncEl = document.getElementById('syncStatus');
-    if (!navigator.onLine) {
-      syncEl.textContent = 'Offline';
-      if (isLaporanRingkasOnly && ringkasPanel) ringkasPanel.innerHTML = '<div class="loading">Sedang offline.</div>';
-      else container.innerHTML = '<div class="loading">Sedang offline.</div>';
-      return;
-    }
-    if (!isSilent) {
-      if (isLaporanRingkasOnly && ringkasPanel) ringkasPanel.innerHTML = '<div class="loading">Memuat laporan ringkas...</div>';
-      else container.innerHTML = '<div class="loading">Memuat data...</div>';
-    }
+    const container = document.getElementById('tableContainer'), ringkasPanel = document.getElementById('ringkasKonsumsiPanel'), syncEl = document.getElementById('syncStatus');
+    if (!navigator.onLine) { syncEl.textContent = 'Offline'; if (isLaporanRingkasOnly && ringkasPanel) ringkasPanel.innerHTML = '<div class="loading">Sedang offline.</div>'; else container.innerHTML = '<div class="loading">Sedang offline.</div>'; return; }
+    if (!isSilent) { if (isLaporanRingkasOnly && ringkasPanel) ringkasPanel.innerHTML = '<div class="loading">Memuat laporan ringkas...</div>'; else container.innerHTML = '<div class="loading">Memuat data...</div>'; }
     syncEl.textContent = 'Sync...';
-
     fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(name)}&_t=${Date.now()}`)
       .then(r => r.json())
       .then(async res => {
         if (!isApiOk(res)) {
-          if (name === 'LAPORAN KONSUMSI') {
-            res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
-          } else if (name === 'DATA TF INFAQ KONSUMSI') {
-            const tfCandidates = ['TF BELUM DIAMBIL', 'TF INFAQ KONSUMSI', 'DATA TF', 'TF'];
-            for (const cand of tfCandidates) {
+          if (name === 'LAPORAN KONSUMSI') res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
+          else if (name === 'DATA TF INFAQ KONSUMSI') {
+            for (const cand of ['TF BELUM DIAMBIL', 'TF INFAQ KONSUMSI', 'DATA TF', 'TF']) {
               const tryRes = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json()).catch(() => null);
-              if (isApiOk(tryRes) && Array.isArray(tryRes.rows) && tryRes.rows.length) {
-                res = tryRes;
-                break;
-              }
+              if (isApiOk(tryRes) && Array.isArray(tryRes.rows) && tryRes.rows.length) { res = tryRes; break; }
             }
           }
           if (!isApiOk(res)) throw new Error(getApiError(res, 'Gagal memuat sheet'));
         }
-        if (name === 'LAPORAN KONSUMSI' && (!Array.isArray(res.rows) || res.rows.length <= 1)) {
-          const fb = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`).then(r => r.json());
-          if (isApiOk(fb) && Array.isArray(fb.rows) && fb.rows.length) res = fb;
-        }
-        currentRows = res.rows || [];
-        currentBgColors = getApiBgColors(res);
-        currentMerges = normalisasiMerges(res.merges);
-        currentColWidths = Array.isArray(res.colWidths) ? res.colWidths : [];
+        currentRows = res.rows || []; currentBgColors = getApiBgColors(res); currentMerges = normalisasiMerges(res.merges); currentColWidths = Array.isArray(res.colWidths) ? res.colWidths : [];
         if (isRekap) { rekapBulananCache = currentRows; rekapBulananBgCache = currentBgColors; }
         if (name === 'DATA REKAP') dataRekapCache = currentRows;
         if (name === 'Sheet4') dataBukuCache = currentRows;
         if (name === 'REKAP PENGEMBANGAN') rekapPengembanganCache = currentRows;
         if (isKartu) {
           dataKartuCache = currentRows;
-          if (!daftarSantriCache.length && currentRows.length > 1) {
-            daftarSantriCache = currentRows.slice(1).filter(r => r && (r[1] || r[2])).map(r => ({ no: r[0] ?? '', nim: r[1] ?? '', nama: r[2] ?? '' }));
-          }
-          if (!kartuSantriAktif && daftarSantriCache.length) {
-            kartuSantriAktif = daftarSantriCache[0];
-            const inp = document.getElementById('inpKartuSantri');
-            if (inp && !inp.value) { inp.value = `${kartuSantriAktif.nim} - ${kartuSantriAktif.nama}`; toggleClearBtn('inpKartuSantri', 'btnClearKartu'); }
-          }
-          renderKartuSyahriyah();
-          muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
+          if (!daftarSantriCache.length && currentRows.length > 1) daftarSantriCache = currentRows.slice(1).filter(r => r && (r[1] || r[2])).map(r => ({ no: r[0] ?? '', nim: r[1] ?? '', nama: r[2] ?? '' }));
+          if (!kartuSantriAktif && daftarSantriCache.length) { kartuSantriAktif = daftarSantriCache[0]; const inp = document.getElementById('inpKartuSantri'); if (inp && !inp.value) { inp.value = `${kartuSantriAktif.nim} - ${kartuSantriAktif.nama}`; toggleClearBtn('inpKartuSantri', 'btnClearKartu'); } }
+          renderKartuSyahriyah(); muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
         }
-        if (name === 'LAPORAN KONSUMSI') {
-          renderLaporanKonsumsitab(currentRows);
-        } else {
-          filterTable();
-          if (name === 'DATA TF INFAQ KONSUMSI') renderTfBelumDiambilBanner(currentRows);
-          if (ringkasModeAktif && RINGKAS_ALLOWED_SHEETS.has(currentSheet)) renderRingkasKonsumsi();
-        }
+        if (name === 'LAPORAN KONSUMSI') renderLaporanKonsumsitab(currentRows);
+        else { filterTable(); if (name === 'DATA TF INFAQ KONSUMSI') renderTfBelumDiambilBanner(currentRows); if (ringkasModeAktif && RINGKAS_ALLOWED_SHEETS.has(currentSheet)) renderRingkasKonsumsi(); }
         const menit = Number(document.getElementById('autoRefreshInterval').value || 0) / 60000;
         syncEl.textContent = menit > 0 ? `Update ${formatJam()} • ${menit}m` : `Update ${formatJam()}`;
       })
       .catch(err => {
-        if (name === 'LAPORAN KONSUMSI') {
-          fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent('PENGELUARAN KONSUMSI')}&_t=${Date.now()}`)
-            .then(r => r.json())
-            .then(res => {
-              if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length) {
-                currentRows = res.rows;
-                currentBgColors = getApiBgColors(res);
-                currentColWidths = Array.isArray(res.colWidths) ? res.colWidths : [];
-                renderLaporanKonsumsitab(currentRows);
-                syncEl.textContent = `Sumber Konsumsi (${formatJam()})`;
-                return;
-              }
-              syncEl.textContent = `Gagal (${formatJam()})`;
-              if (!isSilent && ringkasPanel) ringkasPanel.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
-            })
-            .catch(() => {
-              syncEl.textContent = `Gagal (${formatJam()})`;
-              if (!isSilent && ringkasPanel) ringkasPanel.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
-            });
-          return;
-        }
         syncEl.textContent = `Gagal (${formatJam()})`;
-        if (name === 'DATA TF INFAQ KONSUMSI') {
-          currentRows = [];
-          renderTfBelumDiambilBanner([]);
-        }
         if (!isSilent) container.innerHTML = `<div class="loading">Gagal: ${escapeHtml(err.message)}</div>`;
       });
   }
 
-  /* ===== LEDGER ===== */
-  function isLabelTahun(val) {
-    const s = String(val ?? '').trim();
-    return /\b(tahun|thn|ta)\b/i.test(s) || /\b\d{4}\s*[-/]\s*\d{4}\b/.test(s) || /\b14\d{2}\s*[-/]\s*14\d{2}\b/.test(s);
-  }
-  function ekstrakTahunLedger(rows) {
-    for (let i = 0; i < Math.min(3, (rows || []).length); i++) {
-      for (const cell of (rows[i] || [])) {
-        const s = String(cell ?? '').trim();
-        if (isLabelTahun(s)) return s;
-      }
-    }
-    return '';
-  }
+  function isLabelTahun(val) { const s = String(val ?? '').trim(); return /\b(tahun|thn|ta)\b/i.test(s) || /\b\d{4}\s*[-/]\s*\d{4}\b/.test(s) || /\b14\d{2}\s*[-/]\s*14\d{2}\b/.test(s); }
+  function ekstrakTahunLedger(rows) { for (let i = 0; i < Math.min(3, (rows || []).length); i++) for (const cell of (rows[i] || [])) { const s = String(cell ?? '').trim(); if (isLabelTahun(s)) return s; } return ''; }
   function singkatHari3Huruf(rawHari) {
     const h = String(rawHari || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
-    if (!h) return '';
-    if (h.startsWith('SEN')) return 'SEN';
-    if (h.startsWith('SEL')) return 'SEL';
-    if (h.startsWith('RAB')) return 'RAB';
-    if (h.startsWith('KAM')) return 'KAM';
-    if (h.startsWith('JUM')) return 'JUM';
-    if (h.startsWith('SAB')) return 'SAB';
-    if (h.startsWith('AHA') || h.startsWith('MIN') || h.startsWith('AHAD') || h.startsWith('MINGGU')) return 'AHA';
-    return '';
+    if (h.startsWith('SEN')) return 'SEN'; if (h.startsWith('SEL')) return 'SEL'; if (h.startsWith('RAB')) return 'RAB';
+    if (h.startsWith('KAM')) return 'KAM'; if (h.startsWith('JUM')) return 'JUM'; if (h.startsWith('SAB')) return 'SAB';
+    if (h.startsWith('AHA') || h.startsWith('MIN')) return 'AHA'; return '';
   }
   function formatHarTglSingkat(raw) {
-    const s = String(raw ?? '').trim();
-    if (!s) return '';
-    const tglMatch = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
-    const tglShort = tglMatch ? `${tglMatch[1].padStart(2, '0')}.${tglMatch[2].padStart(2, '0')}.${tglMatch[3].slice(-2)}` : '';
-    const hariPart = tglMatch ? s.slice(0, tglMatch.index).trim() : s;
-    const hariShort = singkatHari3Huruf(hariPart);
-    if (hariShort && tglShort) return `${hariShort} ${tglShort}`;
-    if (hariShort) return hariShort;
-    if (tglShort) return tglShort;
-    return '';
+    const s = String(raw ?? '').trim(); if (!s) return '';
+    const m = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+    const tglShort = m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3].slice(-2)}` : '';
+    const hariShort = singkatHari3Huruf(m ? s.slice(0, m.index).trim() : s);
+    return (hariShort && tglShort) ? `${hariShort} ${tglShort}` : (hariShort || tglShort || '');
   }
   function parseNominalLedger(raw) {
     if (raw === null || raw === undefined) return 0;
-    let s = String(raw).trim();
-    if (!s) return 0;
+    let s = String(raw).trim(); if (!s) return 0;
     const neg = /^\(.*\)$/.test(s) || /^-/.test(s);
-    s = s.replace(/[^\d.,]/g, '');
-    if (!s) return 0;
+    s = s.replace(/[^\d.,]/g, ''); if (!s) return 0;
     if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
     else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
     else s = s.replace(',', '.');
-    const val = Number(s);
-    return Number.isFinite(val) ? (neg ? -Math.abs(val) : val) : 0;
+    const val = Number(s); return Number.isFinite(val) ? (neg ? -Math.abs(val) : val) : 0;
   }
-  function formatAngkaTitikLedger(n) {
-    const num = Number(n || 0);
-    if (!Number.isFinite(num)) return '';
-    const sign = num < 0 ? '-' : '';
-    const abs = Math.abs(num);
-    const hasDec = Math.abs(abs - Math.round(abs)) > 1e-6;
-    return sign + abs.toLocaleString('id-ID', hasDec ? { maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
-  }
+  function formatAngkaTitikLedger(n) { const num = Number(n || 0); return Number.isFinite(num) ? `${num < 0 ? '-' : ''}${Math.abs(num).toLocaleString('id-ID')}` : ''; }
   function formatRupiahLedger(n) { return `${n < 0 ? '-' : ''}Rp ${formatAngkaTitikLedger(Math.abs(n))}`; }
-  function formatSelLedger(raw) {
-    const txt = String(raw ?? '').trim();
-    if (!txt) return '';
-    if (!/^[\s(+-]*(?:rp\.?\s*)?[\d.,]+[\s)]*$/i.test(txt)) return txt;
-    const val = parseNominalLedger(txt);
-    if (val === 0 && !/^0([.,]0+)?$/.test(txt.replace(/rp\.?/gi, '').trim())) return txt;
-    return formatAngkaTitikLedger(val);
-  }
-  function isSubHeaderLedger(row) {
-    const cells = (row || []).map(c => String(c ?? '').trim().toLowerCase()).filter(Boolean);
-    if (!cells.length) return false;
-    if (cells.some(isLabelTahun)) return true;
-    const matchesSub = cells.filter(c => /^(masuk|keluar|debet|debit|kredit|credit|saldo|infaq|konsumsi|tabungan|bangunan|no)$/.test(c)).length;
-    return matchesSub >= 2;
-  }
-  function ekstrakTanggalTerakhir(rows) {
-    const polaTgl = /\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/g;
-    let terakhir = '';
-    (rows || []).forEach(r => {
-      const m = (r || []).map(c => String(c ?? '').trim()).join(' ').match(polaTgl);
-      if (m && m.length) terakhir = m[m.length - 1];
-    });
-    return terakhir || '-';
-  }
+  function formatSelLedger(raw) { const txt = String(raw ?? '').trim(); if (!txt) return ''; const val = parseNominalLedger(txt); return (val === 0 && !/^0/.test(txt.replace(/rp\.?/gi, '').trim())) ? txt : formatAngkaTitikLedger(val); }
+  function isSubHeaderLedger(row) { const cells = (row || []).map(c => String(c ?? '').trim().toLowerCase()).filter(Boolean); return cells.length && (cells.some(isLabelTahun) || cells.filter(c => /^(masuk|keluar|debet|debit|kredit|credit|saldo|infaq|konsumsi|tabungan|bangunan|no)$/.test(c)).length >= 2); }
+  function ekstrakTanggalTerakhir(rows) { let terakhir = ''; (rows || []).forEach(r => { const m = (r || []).map(c => String(c ?? '').trim()).join(' ').match(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/g); if (m && m.length) terakhir = m[m.length - 1]; }); return terakhir || '-'; }
   function deteksiKolomLedger(rows) {
-    const header = (rows && rows[0]) || [];
-    const sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
+    const header = (rows && rows[0]) || [], sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
     const h = header.map((c, i) => `${isLabelTahun(c) ? '' : String(c ?? '').trim()} ${isLabelTahun(sub[i]) ? '' : String(sub[i] ?? '').trim()}`.trim().toLowerCase());
     const findIdx = (preds) => h.findIndex(x => preds.some(p => p.test(x)));
-    const isKonsumsiOrInfaq = LEDGER_HAR_TGL_SHEETS.has(currentSheet) || currentSheet === 'LAPORAN KONSUMSI';
-    const idxNo = findIdx([/^no\.?$/, /nomor/]);
-    const idxHar = findIdx([/^har$/, /^hari$/]);
-    const idxTgl = findIdx([/^tgl$/, /tanggal/]);
-    const idxKet = findIdx([/keterangan/, /uraian/, /rincian/, /nama/]);
-    const idxMasuk = findIdx([/masuk/, /debet/, /debit/, /penerimaan/, /setor/]);
-    const idxKeluar = findIdx([/keluar/, /kredit/, /credit/, /pengeluaran/, /tarik/]);
-    const idxSaldo = findIdx([/saldo/, /sisa/]);
-    if (isKonsumsiOrInfaq && header.length >= 7) {
-      return { no: idxNo >= 0 ? idxNo : 0, har: idxHar >= 0 ? idxHar : 1, tgl: idxTgl >= 0 ? idxTgl : 2, id: idxHar >= 0 ? idxHar : 1, nama: idxKet >= 0 ? idxKet : 3, masuk: idxMasuk >= 0 ? idxMasuk : 4, keluar: idxKeluar >= 0 ? idxKeluar : 5, saldo: idxSaldo >= 0 ? idxSaldo : 6, hasSubHeader: sub.length > 0, hasSplitHarTgl: true };
-    }
-    return { no: idxNo >= 0 ? idxNo : 0, har: idxHar >= 0 ? idxHar : -1, tgl: idxTgl >= 0 ? idxTgl : -1, id: idxHar >= 0 ? idxHar : (findIdx([/^nim$/, /^nis$/]) >= 0 ? findIdx([/^nim$/, /^nis$/]) : 1), nama: idxKet >= 0 ? idxKet : 2, masuk: idxMasuk >= 0 ? idxMasuk : 3, keluar: idxKeluar >= 0 ? idxKeluar : 4, saldo: idxSaldo >= 0 ? idxSaldo : 5, hasSubHeader: sub.length > 0, hasSplitHarTgl: false };
+    const isKI = LEDGER_HAR_TGL_SHEETS.has(currentSheet) || currentSheet === 'LAPORAN KONSUMSI';
+    if (isKI && header.length >= 7) return { no: 0, har: 1, tgl: 2, id: 1, nama: 3, masuk: 4, keluar: 5, saldo: 6, hasSubHeader: sub.length > 0, hasSplitHarTgl: true };
+    return { no: 0, har: -1, tgl: -1, id: 1, nama: 2, masuk: 3, keluar: 4, saldo: 5, hasSubHeader: sub.length > 0, hasSplitHarTgl: false };
   }
 
-  const TF_FOR_LEDGER_MAP = {
-    'PENGELUARAN KONSUMSI': { key: 'KONSUMSI', label: 'TF Konsumsi s/d Hari Ini' },
-    'LAPORAN KONSUMSI':     { key: 'KONSUMSI', label: 'TF Konsumsi s/d Hari Ini' },
-    'PENGELUARAN INFAQ':    { key: 'INFAQ',    label: 'TF Infaq s/d Hari Ini' },
-    'DATA TABUNGAN':        { key: 'TABUNGAN', label: 'TF Tabungan s/d Hari Ini' }
-  };
-
+  const TF_FOR_LEDGER_MAP = { 'PENGELUARAN KONSUMSI': { key: 'KONSUMSI', label: 'TF Konsumsi s/d Hari Ini' }, 'LAPORAN KONSUMSI': { key: 'KONSUMSI', label: 'TF Konsumsi s/d Hari Ini' }, 'PENGELUARAN INFAQ': { key: 'INFAQ', label: 'TF Infaq s/d Hari Ini' }, 'DATA TABUNGAN': { key: 'TABUNGAN', label: 'TF Tabungan s/d Hari Ini' } };
   async function muatTfBelumDiambilCache(force = false) {
-    const now = Date.now();
-    if (!force && tfBelumCache && (now - tfCacheTime) < 120000) return tfBelumCache;
+    const now = Date.now(); if (!force && tfBelumCache && (now - tfCacheTime) < 120000) return tfBelumCache;
     if (!navigator.onLine) return tfBelumCache;
-    const candidates = ['DATA TF INFAQ KONSUMSI', 'TF BELUM DIAMBIL', 'DATA TF', 'TF'];
-    for (const cand of candidates) {
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json());
-        if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length) {
-          tfBelumCache = hitungTfBelumDiambil(res.rows);
-          tfCacheTime = Date.now();
-          syncTfStatDiLedger(currentRows);
-          return tfBelumCache;
-        }
-      } catch (_) {}
+    for (const cand of ['DATA TF INFAQ KONSUMSI', 'TF BELUM DIAMBIL', 'DATA TF', 'TF']) {
+      try { const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json()); if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length) { tfBelumCache = hitungTfBelumDiambil(res.rows); tfCacheTime = Date.now(); syncTfStatDiLedger(currentRows); return tfBelumCache; } } catch (_) {}
     }
     return tfBelumCache;
   }
-
   function syncTfStatDiLedger(rows) {
-    const box = document.getElementById('tfLedgerStatBox');
-    const lbl = document.getElementById('tfLedgerStatLbl');
-    const val = document.getElementById('tfLedgerStatVal');
+    const box = document.getElementById('tfLedgerStatBox'), lbl = document.getElementById('tfLedgerStatLbl'), val = document.getElementById('tfLedgerStatVal');
     if (!box || !lbl || !val) return;
-    const cfg = TF_FOR_LEDGER_MAP[currentSheet];
-    if (!cfg) { box.classList.add('hidden'); return; }
+    const cfg = TF_FOR_LEDGER_MAP[currentSheet]; if (!cfg) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     const tglAkhir = ekstrakTanggalTerakhir(rows || []);
-    lbl.textContent = tglAkhir && tglAkhir !== '-' ? `${cfg.label.replace('s/d Hari Ini', 's/d ' + tglAkhir)}` : cfg.label;
-    if (currentSheet === 'DATA TF INFAQ KONSUMSI' && Array.isArray(rows) && rows.length) {
-      tfBelumCache = hitungTfBelumDiambil(rows);
-      tfCacheTime = Date.now();
-    }
+    lbl.textContent = tglAkhir && tglAkhir !== '-' ? cfg.label.replace('s/d Hari Ini', 's/d ' + tglAkhir) : cfg.label;
+    if (currentSheet === 'DATA TF INFAQ KONSUMSI' && Array.isArray(rows) && rows.length) { tfBelumCache = hitungTfBelumDiambil(rows); tfCacheTime = Date.now(); }
     if (!tfBelumCache) { val.textContent = 'Memuat...'; muatTfBelumDiambilCache(false); return; }
     const sec = (tfBelumCache.sections || []).find(s => s.key === cfg.key);
     val.textContent = `${formatRupiahLedger(sec ? sec.totalBelum : 0)} (${sec ? sec.countBelum : 0})`;
   }
-
   function updateLedgerSummary(rows) {
-    const bar = document.getElementById('ledgerSummaryBar');
-    const badge = document.getElementById('sheetYearBadge');
-    const akhirBadge = document.getElementById('sheetAkhirBadge');
-    const btnRingkas = document.getElementById('btnRingkasLedger');
-    const isLedger = LEDGER_SHEETS.has(currentSheet);
-    const isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
-    const showRingkasBtn = RINGKAS_ALLOWED_SHEETS.has(currentSheet);
+    const bar = document.getElementById('ledgerSummaryBar'), badge = document.getElementById('sheetYearBadge'), akhirBadge = document.getElementById('sheetAkhirBadge'), btnRingkas = document.getElementById('btnRingkasLedger');
+    const isLedger = LEDGER_SHEETS.has(currentSheet), isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet), showRingkasBtn = RINGKAS_ALLOWED_SHEETS.has(currentSheet);
     bar.classList.toggle('hidden', !isLedger);
-    if (btnRingkas) {
-      btnRingkas.classList.toggle('hidden', !showRingkasBtn);
-      btnRingkas.classList.toggle('active', ringkasModeAktif && showRingkasBtn);
-    }
-    const tahun = currentSheet === 'LAPORAN KONSUMSI' ? 'Tahun 1447-1448' : (isHarTglSheet ? 'Tahun 1447-1448' : (isLedger ? ekstrakTahunLedger(rows) : ''));
+    if (btnRingkas) { btnRingkas.classList.toggle('hidden', !showRingkasBtn); btnRingkas.classList.toggle('active', ringkasModeAktif && showRingkasBtn); }
+    const tahun = (currentSheet === 'LAPORAN KONSUMSI' || isHarTglSheet) ? 'Tahun 1447-1448' : (isLedger ? ekstrakTahunLedger(rows) : '');
     if (badge) { badge.textContent = tahun; badge.classList.toggle('hidden', !tahun); }
     const tglAkhir = (isHarTglSheet || currentSheet === 'LAPORAN KONSUMSI') ? ekstrakTanggalTerakhir(rows) : '';
     if (akhirBadge) { akhirBadge.textContent = tglAkhir && tglAkhir !== '-' ? `Akhir ${tglAkhir}` : ''; akhirBadge.classList.toggle('hidden', !akhirBadge.textContent); }
     if (!isLedger || !rows || rows.length < 2) return;
-    const map = deteksiKolomLedger(rows);
-    const startIdx = map.hasSubHeader ? 2 : 1;
+    const map = deteksiKolomLedger(rows), startIdx = map.hasSubHeader ? 2 : 1;
     let totalMasuk = 0, totalKeluar = 0, saldoTerakhir = null;
     for (let i = startIdx; i < rows.length; i++) {
-      const r = rows[i] || [];
-      if (/^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(`${r[map.nama] ?? ''}`.toUpperCase().trim())) continue;
-      totalMasuk += parseNominalLedger(r[map.masuk]);
-      totalKeluar += parseNominalLedger(r[map.keluar]);
-      const sRaw = String(r[map.saldo] ?? '').trim();
-      if (sRaw !== '') { const parsedSaldo = parseNominalLedger(sRaw); if (Number.isFinite(parsedSaldo)) saldoTerakhir = parsedSaldo; }
+      const r = rows[i] || []; if (/^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(`${r[map.nama] ?? ''}`.toUpperCase().trim())) continue;
+      totalMasuk += parseNominalLedger(r[map.masuk]); totalKeluar += parseNominalLedger(r[map.keluar]);
+      const sRaw = String(r[map.saldo] ?? '').trim(); if (sRaw !== '') { const ps = parseNominalLedger(sRaw); if (Number.isFinite(ps)) saldoTerakhir = ps; }
     }
     document.getElementById('sumUangMasuk').textContent = formatRupiahLedger(totalMasuk);
     document.getElementById('sumUangKeluar').textContent = formatRupiahLedger(totalKeluar);
@@ -1866,20 +1557,19 @@
     syncTfStatDiLedger(rows);
   }
 
-  /* ===== LAPORAN RINGKAS KONSUMSI (BERDASARKAN KOLOM I: HANYA "YA", "TIDAK" DISEMBUNYIKAN) ===== */
   const BULAN_HIJRIYAH_RINGKAS = [
-    { key: 'SYAWAL',        label: 'Syawal',        pat: /\bSYAWAL\b/i },
-    { key: 'DZ_QODAH',      label: "Dzul Qodah",    pat: /\b(DZ\.?\s*Q[OA]'?DAH|DZUL\s*Q[OA]'?DAH|ZULKAIDAH)\b/i },
-    { key: 'DZ_HIJJAH',     label: 'Dzul Hijjah',   pat: /\b(DZ\.?\s*HIJJ?AH|DZUL\s*HIJJ?AH|ZULHIJJAH|IDUL\s*ADHA)\b/i },
-    { key: 'MUHARRAM',      label: 'Muharrom',      pat: /\bMUHARR?AM|MUHARR?OM\b/i },
-    { key: 'SHAFAR',        label: 'Shofar',        pat: /\b(SHAFAR|SHOFAR|SOFAR)\b/i },
-    { key: 'RABIUL_AWAL',   label: 'Robiul Awal',   pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AWAL\b/i },
-    { key: 'RABIUL_AKHIR',  label: 'Robiul Akhir',  pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AKHIR\b/i },
-    { key: 'JUMADIL_AWAL',  label: 'Jumadil Awal',  pat: /\b(JUMADIL|JMD\.?)\s*AWAL\b/i },
+    { key: 'SYAWAL', label: 'Syawal', pat: /\bSYAWAL\b/i },
+    { key: 'DZ_QODAH', label: 'Dzul Qodah', pat: /\b(DZ\.?\s*Q[OA]'?DAH|DZUL\s*Q[OA]'?DAH|ZULKAIDAH)\b/i },
+    { key: 'DZ_HIJJAH', label: 'Dzul Hijjah', pat: /\b(DZ\.?\s*HIJJ?AH|DZUL\s*HIJJ?AH|ZULHIJJAH|IDUL\s*ADHA)\b/i },
+    { key: 'MUHARRAM', label: 'Muharrom', pat: /\bMUHARR?AM|MUHARR?OM\b/i },
+    { key: 'SHAFAR', label: 'Shofar', pat: /\b(SHAFAR|SHOFAR|SOFAR)\b/i },
+    { key: 'RABIUL_AWAL', label: 'Robiul Awal', pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AWAL\b/i },
+    { key: 'RABIUL_AKHIR', label: 'Robiul Akhir', pat: /\b(RABIUL|ROBIUL|RB\.?)\s*AKHIR\b/i },
+    { key: 'JUMADIL_AWAL', label: 'Jumadil Awal', pat: /\b(JUMADIL|JMD\.?)\s*AWAL\b/i },
     { key: 'JUMADIL_AKHIR', label: 'Jumadil Akhir', pat: /\b(JUMADIL|JMD\.?)\s*AKHIR\b/i },
-    { key: 'RAJAB',         label: 'Rojab',         pat: /\b(RAJAB|ROJAB)\b/i },
-    { key: 'SYABAN',        label: "Sya'ban",       pat: /\bSYA'?BAN\b/i },
-    { key: 'RAMADLAN',      label: 'Ramadhan',      pat: /\b(RAMADLAN|RAMADHAN|ROMADLON)\b/i }
+    { key: 'RAJAB', label: 'Rojab', pat: /\b(RAJAB|ROJAB)\b/i },
+    { key: 'SYABAN', label: "Sya'ban", pat: /\bSYA'?BAN\b/i },
+    { key: 'RAMADLAN', label: 'Ramadhan', pat: /\b(RAMADLAN|RAMADHAN|ROMADLON)\b/i }
   ];
 
   function toggleRingkasKonsumsi() {
@@ -1888,20 +1578,12 @@
     document.getElementById('btnRingkasLedger')?.classList.toggle('active', ringkasModeAktif);
     document.getElementById('tableContainer')?.classList.toggle('hidden', ringkasModeAktif);
     const panel = document.getElementById('ringkasKonsumsiPanel');
-    if (!panel) return;
-    if (ringkasModeAktif) { panel.classList.remove('hidden'); renderRingkasKonsumsi(); }
-    else panel.classList.add('hidden');
+    if (panel) { panel.classList.toggle('hidden', !ringkasModeAktif); if (ringkasModeAktif) renderRingkasKonsumsi(); }
   }
-
   function cariIndexKolomRingkas(rows) {
-    for (let i = 0; i < Math.min(5, (rows || []).length); i++) {
-      const row = rows[i] || [];
-      const idx = row.findIndex(c => String(c ?? '').trim().toUpperCase() === 'RINGKAS');
-      if (idx >= 0) return idx;
-    }
+    for (let i = 0; i < Math.min(5, (rows || []).length); i++) { const idx = (rows[i] || []).findIndex(c => String(c ?? '').trim().toUpperCase() === 'RINGKAS'); if (idx >= 0) return idx; }
     return 8;
   }
-
   function parseFlagRingkasSheet(rawVal, fallbackVal = true) {
     const v = String(rawVal ?? '').trim().toUpperCase();
     if (!v) return fallbackVal;
@@ -1909,177 +1591,72 @@
     if (['TIDAK', 'T', 'NO', 'N', 'FALSE', '0', 'X', '✕', '✖', 'OFF'].includes(v)) return false;
     return fallbackVal;
   }
-
   function hitungRingkasKonsumsi(rows) {
-    const map = deteksiKolomLedger(rows || []);
-    const ringkasColIdx = cariIndexKolomRingkas(rows || []);
-    const startIdx = map.hasSubHeader ? 2 : 1;
-    const rekapEntries = [];
-    const bulanMap = new Map();
+    const map = deteksiKolomLedger(rows || []), ringkasColIdx = cariIndexKolomRingkas(rows || []), startIdx = map.hasSubHeader ? 2 : 1;
+    const rekapEntries = [], bulanMap = new Map();
     BULAN_HIJRIYAH_RINGKAS.forEach(b => bulanMap.set(b.key, { ...b, p1: 0, p2: 0, lain: 0, includeRow: false }));
-
     let totalMasukSheet = 0, totalKeluarSheet = 0, lastHarTgl = '';
     for (let i = startIdx; i < (rows || []).length; i++) {
-      const r = rows[i] || [];
-      const rawHarTgl = map.hasSplitHarTgl ? formatHarTglSingkat(`${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`) : formatHarTglSingkat(r[map.id] ?? '');
-      const ket = String(r[map.nama] ?? '').trim();
-      const ketUpper = ket.toUpperCase();
+      const r = rows[i] || [], rawHarTgl = map.hasSplitHarTgl ? formatHarTglSingkat(`${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`) : formatHarTglSingkat(r[map.id] ?? '');
+      const ket = String(r[map.nama] ?? '').trim(), ketUpper = ket.toUpperCase();
       if (!ket || /^(TOTAL|JUMLAH|GRAND TOTAL)\b/.test(ketUpper)) continue;
-      const harTglEff = rawHarTgl || lastHarTgl;
-      if (rawHarTgl) lastHarTgl = rawHarTgl;
-      const masuk = parseNominalLedger(r[map.masuk]);
-      const keluar = parseNominalLedger(r[map.keluar]);
-      totalMasukSheet += masuk;
-      totalKeluarSheet += keluar;
-
+      const harTglEff = rawHarTgl || lastHarTgl; if (rawHarTgl) lastHarTgl = rawHarTgl;
+      const masuk = parseNominalLedger(r[map.masuk]), keluar = parseNominalLedger(r[map.keluar]);
+      totalMasukSheet += masuk; totalKeluarSheet += keluar;
       const sheetFlagRaw = r[ringkasColIdx];
-      const hasSheetFlag = String(sheetFlagRaw ?? '').trim() !== '';
-
       if (masuk > 0) {
         const rekapMatch = ketUpper.match(/\bREKAP\s*0*(\d+)\b/);
-        const fallbackInc = Boolean(rekapMatch || /^TF\b/.test(ketUpper));
-        const tampil = parseFlagRingkasSheet(sheetFlagRaw, fallbackInc);
-        // Baris bertanda 'TIDAK' tidak dimasukkan ke daftar ringkas
-        if (tampil) {
-          rekapEntries.push({
-            id: `r${i}_${ketUpper.slice(0, 24)}`,
-            label: ket,
-            noRekap: rekapMatch ? Number(rekapMatch[1]) : null,
-            masuk,
-            tgl: harTglEff,
-            tampil: true,
-            flagText: hasSheetFlag ? String(sheetFlagRaw).trim().toUpperCase() : 'YA'
-          });
-        }
+        if (parseFlagRingkasSheet(sheetFlagRaw, Boolean(rekapMatch || /^TF\b/.test(ketUpper)))) rekapEntries.push({ label: ket, noRekap: rekapMatch ? Number(rekapMatch[1]) : null, masuk, tgl: harTglEff });
       }
-
       if (keluar > 0) {
         const matchedBulan = BULAN_HIJRIYAH_RINGKAS.find(b => b.pat.test(ketUpper));
-        if (matchedBulan) {
-          const entry = bulanMap.get(matchedBulan.key);
-          const tampilKeluar = parseFlagRingkasSheet(sheetFlagRaw, true);
-          if (tampilKeluar) {
-            entry.includeRow = true;
-            const m = ketUpper.match(/(?:\(\s*([12])\s*\)|\bKE\s*([12])\b|\b([12])\s*$)/i);
-            const tahap = m ? (m[1] || m[2] || m[3]) : '';
-            if (tahap === '1') entry.p1 += keluar;
-            else if (tahap === '2') entry.p2 += keluar;
-            else entry.lain += keluar;
-          }
+        if (matchedBulan && parseFlagRingkasSheet(sheetFlagRaw, true)) {
+          const entry = bulanMap.get(matchedBulan.key); entry.includeRow = true;
+          const m = ketUpper.match(/(?:\(\s*([12])\s*\)|\bKE\s*([12])\b|\b([12])\s*$)/i);
+          const tahap = m ? (m[1] || m[2] || m[3]) : '';
+          if (tahap === '1') entry.p1 += keluar; else if (tahap === '2') entry.p2 += keluar; else entry.lain += keluar;
         }
       }
     }
-
     const numberedRekaps = rekapEntries.filter(r => r.noRekap !== null);
-    const firstRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[0].noRekap).padStart(2, '0')}` : 'Rekap 01';
-    const lastRekap = numberedRekaps.length ? `Rekap ${String(numberedRekaps[numberedRekaps.length - 1].noRekap).padStart(2, '0')}` : 'Akhir';
+    const rangeLabel = `${numberedRekaps.length ? `Rekap ${String(numberedRekaps[0].noRekap).padStart(2, '0')}` : 'Rekap 01'} – ${numberedRekaps.length ? `Rekap ${String(numberedRekaps[numberedRekaps.length - 1].noRekap).padStart(2, '0')}` : 'Akhir'}`;
     const totalRekapMasuk = rekapEntries.reduce((a, b) => a + b.masuk, 0);
-
     const bulanRows = Array.from(bulanMap.values()).filter(b => b.includeRow || (b.p1 + b.p2 + b.lain) > 0);
-    const totalP1 = bulanRows.reduce((a, b) => a + b.p1, 0);
-    const totalP2 = bulanRows.reduce((a, b) => a + b.p2, 0);
-    const totalLain = bulanRows.reduce((a, b) => a + b.lain, 0);
-
-    return {
-      rekapEntries,
-      rangeLabel: `${firstRekap} – ${lastRekap}`,
-      totalMasukSheet,
-      totalRekapMasuk,
-      selisihMasukSheet: totalMasukSheet - totalRekapMasuk,
-      totalKeluarSheet,
-      bulanRows,
-      totalP1,
-      totalP2,
-      totalLain,
-      totalPengBulanan: totalP1 + totalP2 + totalLain
-    };
+    const totalP1 = bulanRows.reduce((a, b) => a + b.p1, 0), totalP2 = bulanRows.reduce((a, b) => a + b.p2, 0), totalLain = bulanRows.reduce((a, b) => a + b.lain, 0);
+    return { rekapEntries, rangeLabel, totalMasukSheet, totalRekapMasuk, selisihMasukSheet: totalMasukSheet - totalRekapMasuk, totalKeluarSheet, bulanRows, totalP1, totalP2, totalLain, totalPengBulanan: totalP1 + totalP2 + totalLain };
   }
-
   function buildRingkasContentHtml(rows, titleText, actionBtnHtml) {
-    const data = hitungRingkasKonsumsi(rows || []);
-    const selisihSheet = data.totalMasukSheet - data.totalKeluarSheet;
-    const selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
-
-    const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => {
-      const tglFull = escapeHtml(it.tgl || '-');
-      const tglShort = escapeHtml(stripNamaHari(it.tgl || '-'));
-      return `<tr><td class="col-hari-fit" style="text-align:center;white-space:nowrap;color:var(--muted);"><span class="rk-hari-long">${tglFull}</span><span class="rk-hari-short">${tglShort}</span></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRingkasNominal(it.masuk, !ringkasHideRibuan)}</td></tr>`;
-    }).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data pemasukan (YA).</td></tr>`;
-
-    const bulanListHtml = data.bulanRows.length ? data.bulanRows.map(b => {
-      const jml = b.p1 + b.p2 + b.lain;
-      return `<tr><td class="lbl">${escapeHtml(b.label)}</td><td class="num">${b.p1 ? formatRingkasNominal(b.p1, false) : '-'}</td><td class="num">${b.p2 ? formatRingkasNominal(b.p2, false) : '-'}</td><td class="num">${b.lain ? formatRingkasNominal(b.lain, false) : '-'}</td><td class="num">${formatRingkasNominal(jml, !ringkasHideRibuan)}</td></tr>`;
-    }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
-
-    return `
-      <div class="ringkas-head">
-        <strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Hanya Kolom I = YA</strong>
-        <div class="ringkas-mode-toggle">
-          <button type="button" class="btn btn-outline btn-sm btn-rk-view-mode ${ringkasViewMode === 'normal' ? 'active' : ''}" data-mode="normal" onclick="setRingkasViewMode('normal')">Normal</button>
-          <button type="button" class="btn btn-outline btn-sm btn-rk-view-mode ${ringkasViewMode === 'fit' ? 'active' : ''}" data-mode="fit" onclick="setRingkasViewMode('fit')">Muat Penuh</button>
-          <button type="button" class="btn btn-outline btn-sm ${ringkasHideRibuan ? 'active' : ''}" onclick="toggleRingkasRibuan()" title="Tampilkan/sembunyikan .000">${ringkasHideRibuan ? 'Dalam Rb ✓' : 'Sembunyi .000'}</button>
-          ${actionBtnHtml}
-        </div>
-      </div>
-      ${ringkasHideRibuan ? '<div class="rk-ribu-note">* Angka tabel dalam ribuan (×1.000)</div>' : ''}
-      <div class="ringkas-kpis">
-        <div class="ringkas-kpi"><div class="k-lbl">Pemasukan Ditampilkan (YA)</div><div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)} (selisih ${formatRupiahLedger(data.selisihMasukSheet)})</div></div>
-        <div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan (YA)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div>
-        <div class="ringkas-kpi"><div class="k-lbl">Selisih Ditampilkan</div><div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div><div class="k-sub">Saldo sheet (Masuk-Keluar): ${formatRupiahLedger(selisihSheet)}</div></div>
-      </div>
-      <div class="ringkas-split-grid">
-        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-hari-fit"><span class="rk-hari-long">Hari</span><span class="rk-hari-short">Tgl</span></th><th class="col-ket-fit">Pemasukan</th><th class="col-masuk-fit">${ringkasHideRibuan ? 'Masuk (rb)' : 'Masuk'}</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="2">Total Pemasukan</td><td class="num">${formatRingkasNominal(data.totalRekapMasuk, !ringkasHideRibuan)}</td></tr></tfoot></table></div>
-        <div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-bln-fit">Bulan</th><th class="col-p-fit">(1)</th><th class="col-p-fit">(2)</th><th class="col-lain-fit">Lain</th><th class="col-jml-fit">${ringkasHideRibuan ? 'Jml (rb)' : 'Jumlah'}</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td class="col-bln-fit">Total</td><td class="num">${formatRingkasNominal(data.totalP1, false)}</td><td class="num">${formatRingkasNominal(data.totalP2, false)}</td><td class="num">${formatRingkasNominal(data.totalLain, false)}</td><td class="num">${formatRingkasNominal(data.totalPengBulanan, !ringkasHideRibuan)}</td></tr></tfoot></table></div>
-      </div>
-    `;
+    const data = hitungRingkasKonsumsi(rows || []), selisihSheet = data.totalMasukSheet - data.totalKeluarSheet, selisihRekapVsBulan = data.totalRekapMasuk - data.totalPengBulanan;
+    const rekapListHtml = data.rekapEntries.length ? data.rekapEntries.map(it => `<tr><td class="col-hari-fit" style="text-align:center;white-space:nowrap;color:var(--muted);"><span class="rk-hari-long">${escapeHtml(it.tgl || '-')}</span><span class="rk-hari-short">${escapeHtml(stripNamaHari(it.tgl || '-'))}</span></td><td class="lbl">${escapeHtml(it.label)}</td><td class="num">${formatRingkasNominal(it.masuk, !ringkasHideRibuan)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data pemasukan (YA).</td></tr>`;
+    const bulanListHtml = data.bulanRows.length ? data.bulanRows.map(b => `<tr><td class="lbl">${escapeHtml(b.label)}</td><td class="num">${b.p1 ? formatRingkasNominal(b.p1, false) : '-'}</td><td class="num">${b.p2 ? formatRingkasNominal(b.p2, false) : '-'}</td><td class="num">${b.lain ? formatRingkasNominal(b.lain, false) : '-'}</td><td class="num">${formatRingkasNominal(b.p1 + b.p2 + b.lain, !ringkasHideRibuan)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data pengeluaran bulanan.</td></tr>`;
+    return `<div class="ringkas-head"><strong>${titleText} (${escapeHtml(data.rangeLabel)}) • Hanya Kolom I = YA</strong><div class="ringkas-mode-toggle"><button type="button" class="btn btn-outline btn-sm btn-rk-view-mode ${ringkasViewMode === 'normal' ? 'active' : ''}" data-mode="normal" onclick="setRingkasViewMode('normal')">Normal</button><button type="button" class="btn btn-outline btn-sm btn-rk-view-mode ${ringkasViewMode === 'fit' ? 'active' : ''}" data-mode="fit" onclick="setRingkasViewMode('fit')">Muat Penuh</button><button type="button" class="btn btn-outline btn-sm ${ringkasHideRibuan ? 'active' : ''}" onclick="toggleRingkasRibuan()">${ringkasHideRibuan ? 'Dalam Rb ✓' : 'Sembunyi .000'}</button>${actionBtnHtml}</div></div>${ringkasHideRibuan ? '<div class="rk-ribu-note">* Angka tabel dalam ribuan (×1.000)</div>' : ''}<div class="ringkas-kpis"><div class="ringkas-kpi"><div class="k-lbl">Pemasukan Ditampilkan (YA)</div><div class="k-val">${formatRupiahLedger(data.totalRekapMasuk)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalMasukSheet)}</div></div><div class="ringkas-kpi"><div class="k-lbl">Pengeluaran Ditampilkan (YA)</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(data.totalPengBulanan)}</div><div class="k-sub">Sheet: ${formatRupiahLedger(data.totalKeluarSheet)}</div></div><div class="ringkas-kpi"><div class="k-lbl">Selisih Ditampilkan</div><div class="k-val" style="color:${selisihRekapVsBulan < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(selisihRekapVsBulan)}</div><div class="k-sub">Saldo sheet: ${formatRupiahLedger(selisihSheet)}</div></div></div><div class="ringkas-split-grid"><div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-hari-fit"><span class="rk-hari-long">Hari</span><span class="rk-hari-short">Tgl</span></th><th class="col-ket-fit">Pemasukan</th><th class="col-masuk-fit">${ringkasHideRibuan ? 'Masuk (rb)' : 'Masuk'}</th></tr></thead><tbody>${rekapListHtml}</tbody><tfoot><tr><td colspan="2">Total Pemasukan</td><td class="num">${formatRingkasNominal(data.totalRekapMasuk, !ringkasHideRibuan)}</td></tr></tfoot></table></div><div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th class="col-bln-fit">Bulan</th><th class="col-p-fit">(1)</th><th class="col-p-fit">(2)</th><th class="col-lain-fit">Lain</th><th class="col-jml-fit">${ringkasHideRibuan ? 'Jml (rb)' : 'Jumlah'}</th></tr></thead><tbody>${bulanListHtml}</tbody><tfoot><tr><td class="col-bln-fit">Total</td><td class="num">${formatRingkasNominal(data.totalP1, false)}</td><td class="num">${formatRingkasNominal(data.totalP2, false)}</td><td class="num">${formatRingkasNominal(data.totalLain, false)}</td><td class="num">${formatRingkasNominal(data.totalPengBulanan, !ringkasHideRibuan)}</td></tr></tfoot></table></div></div>`;
   }
-
-  function renderRingkasKonsumsi() {
-    const panel = document.getElementById('ringkasKonsumsiPanel');
-    if (!panel) return;
-    panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
-    panel.innerHTML = buildRingkasContentHtml(
-      currentRows,
-      `Laporan Ringkas ${escapeHtml(currentSheet)}`,
-      `<button type="button" class="btn btn-outline btn-sm" onclick="toggleRingkasKonsumsi()">Tutup Ringkas</button>`
-    );
-  }
-
+  function renderRingkasKonsumsi() { const panel = document.getElementById('ringkasKonsumsiPanel'); if (panel) { panel.classList.toggle('mode-fit', ringkasViewMode === 'fit'); panel.innerHTML = buildRingkasContentHtml(currentRows, `Laporan Ringkas ${escapeHtml(currentSheet)}`, `<button type="button" class="btn btn-outline btn-sm" onclick="toggleRingkasKonsumsi()">Tutup Ringkas</button>`); } }
   function renderLaporanKonsumsitab(rows) {
-    const panel = document.getElementById('ringkasKonsumsiPanel');
-    const tblWrap = document.getElementById('tableContainer');
+    const panel = document.getElementById('ringkasKonsumsiPanel'), tblWrap = document.getElementById('tableContainer');
     if (!panel || currentSheet !== 'LAPORAN KONSUMSI') return;
     if (tblWrap) tblWrap.classList.add('hidden');
-    panel.classList.remove('hidden');
-    panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
-    panel.innerHTML = buildRingkasContentHtml(
-      rows || [],
-      'LAPORAN KONSUMSI (Ringkas Saja)',
-      `<button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Laporan</button>`
-    );
+    panel.classList.remove('hidden'); panel.classList.toggle('mode-fit', ringkasViewMode === 'fit');
+    panel.innerHTML = buildRingkasContentHtml(rows || [], 'LAPORAN KONSUMSI (Ringkas Saja)', `<button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Laporan</button>`);
   }
 
-  /* ===== WARNA & REKAP BULANAN ===== */
-  function normalisasiBgHex(hex) { const c = String(hex || '').trim().toLowerCase(); if (!c || c === 'transparent' || c === '#ffffff' || c === '#fff') return ''; return /^#[0-9a-f]{6}$/i.test(c) ? c : ''; }
-  function warnaTeksKontras(hex) { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); if (!m) return ''; return ((0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255) < 0.45 ? '#ffffff' : '#111827'; }
-  function isWarnaMerahHex(hex) { const c = normalisasiBgHex(hex); if (!c) return false; if (/^(#f4cccc|#ea9999|#e06666|#cc0000|#ea5b5b|#f8d7da|#f5c2c7|#ffcccc|#ff9999|#ff6666|#ff0000)/.test(c)) return true; return parseInt(c.slice(1, 3), 16) >= 195 && parseInt(c.slice(3, 5), 16) <= 165 && parseInt(c.slice(5, 7), 16) <= 165; }
-  function cekStatusKeluarRekap(row, bgRow) { if (/\b(KELUAR|BOYONG|STOP|NONAKTIF|PINDAH|MUTASI)\b/.test((row || []).map(c => String(c ?? '').trim()).join(' ').toUpperCase())) return true; return Array.isArray(bgRow) && bgRow.some(isWarnaMerahHex); }
-  function isBarisTanggalAtauKosong(row) { if (!Array.isArray(row)) return true; const joined = row.map(c => String(c ?? '').trim()).join(''); if (!joined) return true; const nonEmpty = row.map(c => String(c ?? '').trim()).filter(Boolean); return nonEmpty.length === 1 && /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(nonEmpty[0]); }
+  function normalisasiBgHex(hex) { const c = String(hex || '').trim().toLowerCase(); return (!c || c === 'transparent' || c === '#ffffff' || c === '#fff' || !/^#[0-9a-f]{6}$/i.test(c)) ? '' : c; }
+  function warnaTeksKontras(hex) { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return m ? (((0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255) < 0.45 ? '#ffffff' : '#111827') : ''; }
+  function isWarnaMerahHex(hex) { const c = normalisasiBgHex(hex); return c ? (parseInt(c.slice(1, 3), 16) >= 195 && parseInt(c.slice(3, 5), 16) <= 165 && parseInt(c.slice(5, 7), 16) <= 165) : false; }
+  function cekStatusKeluarRekap(row, bgRow) { return /\b(KELUAR|BOYONG|STOP|NONAKTIF|PINDAH|MUTASI)\b/.test((row || []).map(c => String(c ?? '').trim()).join(' ').toUpperCase()) || (Array.isArray(bgRow) && bgRow.some(isWarnaMerahHex)); }
+  function isBarisTanggalAtauKosong(row) { if (!Array.isArray(row)) return true; const ne = row.map(c => String(c ?? '').trim()).filter(Boolean); return !ne.length || (ne.length === 1 && /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(ne[0])); }
   function bersihkanHeaderRekapBulanan(rows, bgRows = []) {
     if (!rows || !rows.length) return { rows: [], bg: [] };
     let headerIdx = rows.findIndex(r => { const cells = (r || []).map(c => String(c ?? '').trim().toUpperCase()); return cells.includes('NO') && (cells.includes('NIM') || cells.includes('NIS')) && cells.includes('NAMA'); });
     if (headerIdx === -1) headerIdx = rows.findIndex(r => !isBarisTanggalAtauKosong(r));
     if (headerIdx === -1) return { rows, bg: bgRows };
     const outRows = [rows[headerIdx]], outBg = [bgRows[headerIdx] || []];
-    for (let i = headerIdx + 1; i < rows.length; i++) { if (!isBarisTanggalAtauKosong(rows[i])) { outRows.push(rows[i]); outBg.push(bgRows[i] || []); } }
+    for (let i = headerIdx + 1; i < rows.length; i++) if (!isBarisTanggalAtauKosong(rows[i])) { outRows.push(rows[i]); outBg.push(bgRows[i] || []); }
     return { rows: outRows, bg: outBg };
   }
   function ambilKolomRekapBulanan(rows, bgRows = []) {
-    const cleaned = bersihkanHeaderRekapBulanan(rows, bgRows);
-    if (!cleaned.rows.length) return { rows: [], bg: [], hasPeng: false };
-    const header = cleaned.rows[0] || [];
-    const baseCols = Math.min(header.length, 15);
-    const indices = Array.from({ length: baseCols }, (_, c) => c);
+    const cleaned = bersihkanHeaderRekapBulanan(rows, bgRows); if (!cleaned.rows.length) return { rows: [], bg: [], hasPeng: false };
+    const header = cleaned.rows[0] || [], baseCols = Math.min(header.length, 15), indices = Array.from({ length: baseCols }, (_, c) => c);
     let idxPeng = header.findIndex(h => String(h ?? '').toUpperCase().includes('PENGEMBANGAN'));
     if (idxPeng === -1 && header.length > 30) idxPeng = 30;
     const hasPeng = idxPeng >= baseCols && idxPeng < header.length;
@@ -2087,98 +1664,69 @@
     return { rows: cleaned.rows.map(r => indices.map(i => r[i] ?? '')), bg: cleaned.bg.map(r => indices.map(i => (r && r[i]) || '')), hasPeng };
   }
 
-  /* ===== KARTU SYAHRIYAH ===== */
   function normalisasiKeyBanding(text) { return String(text ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim(); }
-  function normalisasiBulanKey(text) { const normText = normalisasiKeyBanding(text); if (!normText) return ''; for (const bm of BULAN_KARTU_MAP) { if ([bm.label, ...(bm.keys || [])].some(k => { const nk = normalisasiKeyBanding(k); return nk && (normText === nk || normText.includes(nk) || normText.replace(/\s+/g, '') === nk.replace(/\s+/g, '')); })) return bm.label; } return ''; }
+  function normalisasiBulanKey(text) { const nt = normalisasiKeyBanding(text); if (!nt) return ''; for (const bm of BULAN_KARTU_MAP) if ([bm.label, ...(bm.keys || [])].some(k => { const nk = normalisasiKeyBanding(k); return nk && (nt === nk || nt.includes(nk)); })) return bm.label; return ''; }
   function parseAngkaKartu(raw) { const n = Number(String(raw ?? '').replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : 0; }
   function keRupiahKartu(val) { return (!val || val <= 0) ? 0 : (val < 1000 ? Math.round(val * 1000) : Math.round(val)); }
   function cariInfoKartuSantri(nim, nama) {
     const rows = dataKartuCache; if (!rows || rows.length < 2) return null;
-    const cleaned = bersihkanHeaderRekapBulanan(rows).rows;
-    const header = (cleaned[0] || rows[0] || []).map(h => String(h ?? '').trim().toLowerCase());
+    const cleaned = bersihkanHeaderRekapBulanan(rows).rows, header = (cleaned[0] || rows[0] || []).map(h => String(h ?? '').trim().toLowerCase());
     const findIdx = (preds) => header.findIndex(x => preds.some(p => p.test(x)));
-    const cNo = findIdx([/^no\.?$/, /nomor/]) >= 0 ? findIdx([/^no\.?$/, /nomor/]) : 0;
-    const cNim = findIdx([/^nim$/, /^nis$/]) >= 0 ? findIdx([/^nim$/, /^nis$/]) : 1;
-    const cNama = findIdx([/nama/]) >= 0 ? findIdx([/nama/]) : 2;
-    const idxKelas = findIdx([/kelas/, /kls/, /marhalah/, /tingkat/]);
-    const idxAlamat = findIdx([/alamat/, /domisili/, /kota/, /desa/, /daerah/]);
+    const cNo = findIdx([/^no\.?$/, /nomor/]) >= 0 ? findIdx([/^no\.?$/, /nomor/]) : 0, cNim = findIdx([/^nim$/, /^nis$/]) >= 0 ? findIdx([/^nim$/, /^nis$/]) : 1, cNama = findIdx([/nama/]) >= 0 ? findIdx([/nama/]) : 2;
+    const idxKelas = findIdx([/kelas/, /kls/]), idxAlamat = findIdx([/alamat/, /domisili/, /desa/]);
     const nimNorm = String(nim ?? '').trim().toUpperCase(), namaNorm = String(nama ?? '').trim().toUpperCase();
     const row = (cleaned.length > 1 ? cleaned.slice(1) : rows.slice(1)).find(r => r && ((nimNorm && String(r[cNim] ?? '').trim().toUpperCase() === nimNorm) || (!nimNorm && namaNorm && String(r[cNama] ?? '').trim().toUpperCase().includes(namaNorm))));
-    if (!row) return null;
-    return { no: String(row[cNo] ?? '').trim(), nim: String(row[cNim] ?? '').trim(), nama: String(row[cNama] ?? '').trim(), kelas: idxKelas >= 0 ? String(row[idxKelas] ?? '').trim() : '', alamat: idxAlamat >= 0 ? String(row[idxAlamat] ?? '').trim() : '' };
+    return row ? { no: String(row[cNo] ?? '').trim(), nim: String(row[cNim] ?? '').trim(), nama: String(row[cNama] ?? '').trim(), kelas: idxKelas >= 0 ? String(row[idxKelas] ?? '').trim() : '', alamat: idxAlamat >= 0 ? String(row[idxAlamat] ?? '').trim() : '' } : null;
   }
   function ekstrakRincianDariRows(rows, nim, nama) {
-    const acc = { months: {}, pengembangan: 0 };
-    BULAN_KARTU_MAP.forEach(bm => { acc.months[bm.label] = { k: 0, i: 0, t: 0, jumlah: 0 }; });
+    const acc = { months: {}, pengembangan: 0 }; BULAN_KARTU_MAP.forEach(bm => { acc.months[bm.label] = { k: 0, i: 0, t: 0, jumlah: 0 }; });
     if (!rows || rows.length < 2) return acc;
-    const cleaned = bersihkanHeaderRekapBulanan(rows).rows;
-    const header = (cleaned[0] || rows[0]).map(h => String(h ?? '').trim().toLowerCase());
+    const cleaned = bersihkanHeaderRekapBulanan(rows).rows, header = (cleaned[0] || rows[0]).map(h => String(h ?? '').trim().toLowerCase());
     const idxNim = header.findIndex(h => h === 'nim' || h.includes('nis')), idxNama = header.findIndex(h => h.includes('nama')), idxBulan = header.findIndex(h => h.includes('bulan'));
-    const idxK = header.findIndex(h => h.includes('konsumsi')), idxI = header.findIndex(h => h.includes('infaq') && !h.includes('pengembangan') && !h.includes('pembangunan'));
-    const idxT = header.findIndex(h => h.includes('tabungan')), idxPeng = header.findIndex(h => h.includes('pengembangan')), idxTotal = header.findIndex(h => h === 'total' || h.includes('jumlah'));
+    const idxK = header.findIndex(h => h.includes('konsumsi')), idxI = header.findIndex(h => h.includes('infaq') && !h.includes('pengembangan') && !h.includes('pembangunan')), idxT = header.findIndex(h => h.includes('tabungan')), idxPeng = header.findIndex(h => h.includes('pengembangan')), idxTotal = header.findIndex(h => h === 'total' || h.includes('jumlah'));
     const nimNorm = String(nim ?? '').trim().toUpperCase(), namaNorm = String(nama ?? '').trim().toUpperCase();
     cleaned.slice(1).forEach(r => {
       const rNim = String(r[idxNim >= 0 ? idxNim : 3] ?? '').trim().toUpperCase(), rNama = String(r[idxNama >= 0 ? idxNama : 2] ?? '').trim().toUpperCase();
       if (!((nimNorm && rNim === nimNorm) || (!nimNorm && namaNorm && rNama.includes(namaNorm)))) return;
-      const pengVal = idxPeng >= 0 ? parseAngkaKartu(r[idxPeng]) : 0;
-      if (pengVal > 0) acc.pengembangan += keRupiahKartu(pengVal);
+      const pengVal = idxPeng >= 0 ? parseAngkaKartu(r[idxPeng]) : 0; if (pengVal > 0) acc.pengembangan += keRupiahKartu(pengVal);
       const bulanParts = String(idxBulan >= 0 ? r[idxBulan] : '').split(/\s*(?:\+|,|;|\||\/|&|\bdan\b)\s*/i).filter(Boolean);
-      const kVal = idxK >= 0 ? parseAngkaKartu(r[idxK]) : 0, iVal = idxI >= 0 ? parseAngkaKartu(r[idxI]) : 0, tVal = idxT >= 0 ? parseAngkaKartu(r[idxT]) : 0;
-      const totVal = idxTotal >= 0 ? parseAngkaKartu(r[idxTotal]) : (kVal + iVal + tVal);
-      const matchedLabels = bulanParts.map(normalisasiBulanKey).filter(Boolean);
-      const pembagi = matchedLabels.length || 1;
-      matchedLabels.forEach(lbl => {
-        const m = acc.months[lbl];
-        m.k += keRupiahKartu(kVal / pembagi); m.i += keRupiahKartu(iVal / pembagi); m.t += keRupiahKartu(tVal / pembagi);
-        m.jumlah += keRupiahKartu(((kVal + iVal + tVal) > 0 ? (kVal + iVal + tVal) : totVal) / pembagi);
-      });
+      const kVal = idxK >= 0 ? parseAngkaKartu(r[idxK]) : 0, iVal = idxI >= 0 ? parseAngkaKartu(r[idxI]) : 0, tVal = idxT >= 0 ? parseAngkaKartu(r[idxT]) : 0, totVal = idxTotal >= 0 ? parseAngkaKartu(r[idxTotal]) : (kVal + iVal + tVal);
+      const matchedLabels = bulanParts.map(normalisasiBulanKey).filter(Boolean), pembagi = matchedLabels.length || 1;
+      matchedLabels.forEach(lbl => { const m = acc.months[lbl]; m.k += keRupiahKartu(kVal / pembagi); m.i += keRupiahKartu(iVal / pembagi); m.t += keRupiahKartu(tVal / pembagi); m.jumlah += keRupiahKartu(((kVal + iVal + tVal) > 0 ? (kVal + iVal + tVal) : totVal) / pembagi); });
     });
     return acc;
   }
   function cariBarisRekapSantri(nim, nama) {
-    const cleaned = bersihkanHeaderRekapBulanan(rekapBulananCache).rows;
-    if (!cleaned || cleaned.length < 2) return null;
-    const header = cleaned[0].map(h => String(h ?? '').trim().toUpperCase());
-    const nimNorm = String(nim ?? '').trim().toUpperCase(), namaNorm = String(nama ?? '').trim().toUpperCase();
+    const cleaned = bersihkanHeaderRekapBulanan(rekapBulananCache).rows; if (!cleaned || cleaned.length < 2) return null;
+    const header = cleaned[0].map(h => String(h ?? '').trim().toUpperCase()), nimNorm = String(nim ?? '').trim().toUpperCase(), namaNorm = String(nama ?? '').trim().toUpperCase();
     const row = cleaned.slice(1).find(r => (nimNorm && String(r[1] ?? '').trim().toUpperCase() === nimNorm) || (namaNorm && String(r[2] ?? '').trim().toUpperCase().includes(namaNorm)));
     if (!row) return null;
-    const byMonth = {};
-    header.forEach((h, idx) => { const m = BULAN_KARTU_MAP.find(bm => [bm.label, ...(bm.keys || [])].some(k => normalisasiKeyBanding(h) === normalisasiKeyBanding(k))); if (m) byMonth[m.label] = row[idx] ?? ''; });
+    const byMonth = {}; header.forEach((h, idx) => { const m = BULAN_KARTU_MAP.find(bm => [bm.label, ...(bm.keys || [])].some(k => normalisasiKeyBanding(h) === normalisasiKeyBanding(k))); if (m) byMonth[m.label] = row[idx] ?? ''; });
     return { no: row[0] ?? '', nim: row[1] ?? nim, nama: row[2] ?? nama, byMonth };
   }
   function renderKartuSyahriyah() {
-    const box = document.getElementById('kartuSyahriyahPreview');
-    const statusEl = document.getElementById('kartuStatus');
-    if (!box) return;
-    const ta = escapeHtml(document.getElementById('inpKartuTA')?.value || 'TH 1447/1448');
-    const s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '', alamat: '' };
-    const infoKartu = cariInfoKartuSantri(s.nim, s.nama);
-    const rekap = cariBarisRekapSantri(s.nim, s.nama);
+    const box = document.getElementById('kartuSyahriyahPreview'), statusEl = document.getElementById('kartuStatus'); if (!box) return;
+    const ta = escapeHtml(document.getElementById('inpKartuTA')?.value || 'TH 1447/1448'), s = kartuSantriAktif || { nim: '4760P', no: '297', nama: 'MUHAMMAD KANZAN BIN BP ANWAR', kelas: '', alamat: '' };
+    const infoKartu = cariInfoKartuSantri(s.nim, s.nama), rekap = cariBarisRekapSantri(s.nim, s.nama);
     const namaFinal = infoKartu?.nama || rekap?.nama || s.nama, nimFinal = infoKartu?.nim || rekap?.nim || s.nim, noFinal = infoKartu?.no || rekap?.no || s.no || '';
-    const kelasFinal = infoKartu?.kelas || s.kelas || '-', alamatFinal = infoKartu?.alamat || s.alamat || '-';
     const gender = /\bBINTI\b/.test(namaFinal.toUpperCase()) ? 'putri' : 'putra';
     box.classList.remove('kartu-putra', 'kartu-putri'); box.classList.add(`kartu-${gender}`);
-    const dr = ekstrakRincianDariRows(dataRekapCache, nimFinal, namaFinal);
-    const db = ekstrakRincianDariRows(dataBukuCache, nimFinal, namaFinal);
-    const dp = ekstrakRincianDariRows(rekapPengembanganCache, nimFinal, namaFinal);
+    const dr = ekstrakRincianDariRows(dataRekapCache, nimFinal, namaFinal), db = ekstrakRincianDariRows(dataBukuCache, nimFinal, namaFinal), dp = ekstrakRincianDariRows(rekapPengembanganCache, nimFinal, namaFinal);
     const totalPengembangan = dr.pengembangan || db.pengembangan || dp.pengembangan || 0;
     if (statusEl) statusEl.textContent = `Tersinkron untuk ${namaFinal} (${nimFinal}).`;
     const fmt = (n) => (n && n > 0) ? n.toLocaleString('id-ID') : '';
     const rowsHtml = BULAN_KARTU_MAP.map(bm => {
-      const k = dr.months[bm.label].k || db.months[bm.label].k || 0;
-      const i = dr.months[bm.label].i || db.months[bm.label].i || 0;
-      const t = dr.months[bm.label].t || db.months[bm.label].t || 0;
+      const k = dr.months[bm.label].k || db.months[bm.label].k || 0, i = dr.months[bm.label].i || db.months[bm.label].i || 0, t = dr.months[bm.label].t || db.months[bm.label].t || 0;
       const jumlah = dr.months[bm.label].jumlah || db.months[bm.label].jumlah || (k + i + t) || keRupiahKartu(parseAngkaKartu(rekap ? rekap.byMonth[bm.label] : '')) || 0;
       return `<tr${jumlah > 0 ? ' class="paid-row"' : ''}><td>${escapeHtml(bm.label)}</td><td class="num">${fmt(k)}</td><td class="num">${fmt(i)}</td><td class="num">${fmt(t)}</td><td class="num">${fmt(jumlah)}</td><td></td><td></td></tr>`;
     }).join('');
-    box.innerHTML = `<div class="kartu-kop"><img class="asset-logo" src="./logo.png" alt="Logo Darul Falah" /><div class="kartu-kop-right"><h3>KARTU SYAHRIYAH ${ta}</h3><div class="ar" lang="ar" dir="rtl">المعهد الإسلامي دار الفلاح</div><small>Pilangbangu, Sepat, Masaran, Sragen</small></div></div><div class="kartu-id-row"><div><div class="kartu-id-box"><div class="id-lbl">NIS:</div><div class="id-val">${escapeHtml(nimFinal)}</div></div><div class="kartu-id-sub">${escapeHtml(kelasFinal)}</div></div><div class="kartu-id-no">${escapeHtml(noFinal)}</div><div><div class="kartu-id-box"><div class="id-lbl">NAMA</div><div class="id-val">${escapeHtml(namaFinal)}</div></div><div class="kartu-id-sub">${escapeHtml(alamatFinal)}</div></div></div><table class="kartu-tbl"><thead><tr><th style="width:16%;">Bulan</th><th style="width:14%;">Konsumsi</th><th style="width:10%;">Infaq</th><th style="width:14%;">Tabungan</th><th style="width:13%;">Jumlah</th><th style="width:17%;">Penerima</th><th style="width:16%;">Tgl.Trm</th></tr></thead><tbody>${rowsHtml}<tr><td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td><td></td><td class="num">${fmt(totalPengembangan)}</td><td class="ttd-cell">TTD</td><td class="ttd-cell">TTD</td></tr><tr><td colspan="3" class="infaq-lbl">INFAQ PEMBANGUNAN</td><td></td><td></td><td></td><td></td></tr></tbody></table><div class="kartu-perhatian"><div class="kartu-perhatian-title">Perhatian:</div><ol><li><strong>Kartu Syahriyah</strong> dibawa saat pembayaran.</li><li>Rincian dan jumlah uang diisi sendiri oleh wali santri.</li><li>Pembayaran syahriyah dibayar pada bulan sebelumnya.</li><li>Dimohon dengan sangat untuk tidak terlambat (nunggak).</li></ol></div>`;
-    pasangFallbackGambar('#kartuSyahriyahPreview .asset-logo', LOGO_SOURCES);
-    sesuaikanSkalaKartu();
+    box.innerHTML = `<div class="kartu-kop"><img class="asset-logo" src="./logo.png" alt="Logo Darul Falah" /><div class="kartu-kop-right"><h3>KARTU SYAHRIYAH ${ta}</h3><div class="ar" lang="ar" dir="rtl">المعهد الإسلامي دار الفلاح</div><small>Pilangbangu, Sepat, Masaran, Sragen</small></div></div><div class="kartu-id-row"><div><div class="kartu-id-box"><div class="id-lbl">NIS:</div><div class="id-val">${escapeHtml(nimFinal)}</div></div><div class="kartu-id-sub">${escapeHtml(infoKartu?.kelas || s.kelas || '-')}</div></div><div class="kartu-id-no">${escapeHtml(noFinal)}</div><div><div class="kartu-id-box"><div class="id-lbl">NAMA</div><div class="id-val">${escapeHtml(namaFinal)}</div></div><div class="kartu-id-sub">${escapeHtml(infoKartu?.alamat || s.alamat || '-')}</div></div></div><table class="kartu-tbl"><thead><tr><th style="width:16%;">Bulan</th><th style="width:14%;">Konsumsi</th><th style="width:10%;">Infaq</th><th style="width:14%;">Tabungan</th><th style="width:13%;">Jumlah</th><th style="width:17%;">Penerima</th><th style="width:16%;">Tgl.Trm</th></tr></thead><tbody>${rowsHtml}<tr><td colspan="3" class="infaq-lbl">INFAQ PENGEMBANGAN</td><td></td><td class="num">${fmt(totalPengembangan)}</td><td class="ttd-cell">TTD</td><td class="ttd-cell">TTD</td></tr><tr><td colspan="3" class="infaq-lbl">INFAQ PEMBANGUNAN</td><td></td><td></td><td></td><td></td></tr></tbody></table><div class="kartu-perhatian"><div class="kartu-perhatian-title">Perhatian:</div><ol><li><strong>Kartu Syahriyah</strong> dibawa saat pembayaran.</li><li>Rincian dan jumlah uang diisi sendiri oleh wali santri.</li><li>Pembayaran syahriyah dibayar pada bulan sebelumnya.</li><li>Dimohon dengan sangat untuk tidak terlambat (nunggak).</li></ol></div>`;
+    pasangFallbackGambar('#kartuSyahriyahPreview .asset-logo', LOGO_SOURCES); sesuaikanSkalaKartu();
   }
   function bukaSaranKartu() { kartuActiveIndex = -1; kartuMatchesCurrent = renderDropdownSantri('kartuSuggestions', daftarSantriCache, document.getElementById('inpKartuSantri')?.value || '', -1, 'pilihSantriKartu').matches; }
   function filterKartuAutocomplete() { bukaSaranKartu(); }
   function handleKartuKeydown(e) {
-    const box = document.getElementById('kartuSuggestions'); const isOpen = box && !box.classList.contains('hidden');
+    const box = document.getElementById('kartuSuggestions'), isOpen = box && !box.classList.contains('hidden');
     if (e.key === 'ArrowDown') { if (!isOpen) return bukaSaranKartu(); e.preventDefault(); kartuActiveIndex = (kartuActiveIndex + 1) % Math.max(1, kartuMatchesCurrent.length); updateActiveSuggestion('kartuSuggestions', kartuActiveIndex); }
     else if (e.key === 'ArrowUp') { if (!isOpen) return bukaSaranKartu(); e.preventDefault(); kartuActiveIndex = (kartuActiveIndex - 1 + Math.max(1, kartuMatchesCurrent.length)) % Math.max(1, kartuMatchesCurrent.length); updateActiveSuggestion('kartuSuggestions', kartuActiveIndex); }
     else if (e.key === 'Enter' && isOpen && kartuActiveIndex >= 0) { e.preventDefault(); pilihSantriKartu(kartuActiveIndex); }
@@ -2190,32 +1738,24 @@
     toggleClearBtn('inpKartuSantri', 'btnClearKartu'); document.getElementById('kartuSuggestions').classList.add('hidden');
     renderKartuSyahriyah(); muatSumberKartuLengkap(false).then(() => renderKartuSyahriyah());
   }
-  function toggleRawKartuTable() {
-    tampilkanTabelRawKartu = !tampilkanTabelRawKartu; sinkronkanVisibilitasKartu(currentSheet);
-    document.getElementById('btnToggleRawKartu').textContent = tampilkanTabelRawKartu ? 'Sembunyikan Tabel' : 'Lihat Tabel Sheet';
-  }
+  function toggleRawKartuTable() { tampilkanTabelRawKartu = !tampilkanTabelRawKartu; sinkronkanVisibilitasKartu(currentSheet); document.getElementById('btnToggleRawKartu').textContent = tampilkanTabelRawKartu ? 'Sembunyikan Tabel' : 'Lihat Tabel Sheet'; }
   async function tangkapCanvasKartu() {
-    const sheet = document.getElementById('kartuSyahriyahPreview'), stage = document.getElementById('kartuSyahriyahStage');
-    const prevT = sheet.style.transform, prevH = stage.style.height;
+    const sheet = document.getElementById('kartuSyahriyahPreview'), stage = document.getElementById('kartuSyahriyahStage'), prevT = sheet.style.transform, prevH = stage.style.height;
     await tungguGambarSiap('#kartuSyahriyahPreview'); sheet.style.transform = 'none'; stage.style.height = `${sheet.offsetHeight}px`;
     try { return await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: null, width: sheet.offsetWidth, height: sheet.offsetHeight }); }
     finally { sheet.style.transform = prevT; stage.style.height = prevH; sesuaikanSkalaKartu(); }
   }
   async function downloadGambarKartu() { const c = await tangkapCanvasKartu(); const a = document.createElement('a'); a.download = `Kartu_Syahriyah_${kartuSantriAktif?.nim || 'santri'}.png`; a.href = c.toDataURL('image/png'); a.click(); }
   async function bagikanGambarKartuWA() {
-    const c = await tangkapCanvasKartu();
-    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
+    const c = await tangkapCanvasKartu(), blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
     const file = new File([blob], `Kartu_Syahriyah_${kartuSantriAktif?.nim || 'santri'}.png`, { type: 'image/png' });
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) await navigator.share({ files: [file], title: 'Kartu Syahriyah Darul Falah' });
-    else downloadGambarKartu();
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) await navigator.share({ files: [file], title: 'Kartu Syahriyah Darul Falah' }); else downloadGambarKartu();
   }
 
-  /* ===== KELOMPOK REKAP BULANAN & EKSPOR PNG ===== */
   function normVal(v) { return String(v ?? '').trim().toUpperCase(); }
   function cariIndexBatas(body, bound) {
     const targetNim = normVal(bound.nim), targetNo = normVal(bound.no);
-    let idx = body.findIndex(r => normVal(r[1]) === targetNim);
-    if (idx !== -1) return idx;
+    let idx = body.findIndex(r => normVal(r[1]) === targetNim); if (idx !== -1) return idx;
     idx = body.findIndex(r => normVal(r[0]) === targetNo && normVal(r[1]).includes(targetNim.replace(/P$/, '')));
     return idx !== -1 ? idx : body.findIndex(r => normVal(r[0]) === targetNo);
   }
@@ -2229,11 +1769,9 @@
       const sliceTotal = body.slice(300, 305).map((r, i) => ({ r, bg: bodyBg[300 + i] || [] })).filter(x => x.r.some(c => normVal(c) !== ''));
       if (sliceTotal.length) return { rows: [header.slice(2, 15), ...sliceTotal.map(x => x.r.slice(2, 15))], bg: [headerBg.slice(2, 15), ...sliceTotal.map(x => x.bg.slice(2, 15))], hasPeng: false };
     }
-    const order = ['PUTRA 01', 'PUTRA 02', 'PUTRI 01', 'PUTRI 02', 'PUTRI 03'];
-    const pos = order.indexOf(grp);
+    const order = ['PUTRA 01', 'PUTRA 02', 'PUTRI 01', 'PUTRI 02', 'PUTRI 03'], pos = order.indexOf(grp);
     if (pos === -1) return { rows: [header, ...body], bg: [headerBg, ...bodyBg], hasPeng: cleaned.hasPeng };
-    let startIdx = 0;
-    if (pos > 0) { const prevEnd = cariIndexBatas(body, REKAP_BOUNDS[order[pos - 1]]); startIdx = prevEnd !== -1 ? prevEnd + 1 : 0; }
+    let startIdx = 0; if (pos > 0) { const prevEnd = cariIndexBatas(body, REKAP_BOUNDS[order[pos - 1]]); startIdx = prevEnd !== -1 ? prevEnd + 1 : 0; }
     const endRel = cariIndexBatas(body.slice(startIdx), REKAP_BOUNDS[grp]);
     if (endRel !== -1) { const endIdx = startIdx + endRel + 1; return { rows: [header, ...body.slice(startIdx, endIdx)], bg: [headerBg, ...bodyBg.slice(startIdx, endIdx)], hasPeng: cleaned.hasPeng }; }
     return { rows: [header, ...body], bg: [headerBg, ...bodyBg], hasPeng: cleaned.hasPeng };
@@ -2241,71 +1779,40 @@
   function setRekapGroup(grp, btn) { aktifRekapGroup = grp; document.querySelectorAll('.rk-flt').forEach(b => b.classList.toggle('active', b === btn)); filterTable(); }
 
   function buildRekapCaptureNode(dataset, labelGroup) {
-    const periode = (document.getElementById('rekapPeriode')?.value || '').trim();
-    const header = dataset.rows[0] || [], body = dataset.rows.slice(1), bodyBg = dataset.bg.slice(1);
-    const pengIdx = dataset.hasPeng ? header.length - 1 : -1;
-    const box = document.createElement('div');
-    box.style.cssText = 'position:fixed; left:-9999px; top:0; width:1240px; background:#fff; padding:8px 10px 10px; color:#000; font-family:Arial,sans-serif;';
-    const thHtml = header.map((h, i) => {
-      const w = i === 0 ? 'width:40px;' : (i === 1 ? 'width:58px;' : (i === 2 ? 'width:225px;' : (i === pengIdx ? 'width:124px;' : 'width:66px;')));
-      return `<th style="border:1px solid #222;${i === pengIdx ? 'border-left:6px solid #fff;' : ''}background:#d9e2dc;color:#000;${w}padding:4px 3px;text-align:${i === 2 ? 'left' : 'center'};font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h)}</th>`;
-    }).join('');
+    const periode = (document.getElementById('rekapPeriode')?.value || '').trim(), header = dataset.rows[0] || [], body = dataset.rows.slice(1), bodyBg = dataset.bg.slice(1), pengIdx = dataset.hasPeng ? header.length - 1 : -1;
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed; left:-9999px; top:0; width:1240px; background:#fff; padding:8px 10px 10px; color:#000; font-family:Arial,sans-serif;';
+    const thHtml = header.map((h, i) => `<th style="border:1px solid #222;${i === pengIdx ? 'border-left:6px solid #fff;' : ''}background:#d9e2dc;color:#000;${i === 0 ? 'width:40px;' : i === 1 ? 'width:58px;' : i === 2 ? 'width:225px;' : i === pengIdx ? 'width:124px;' : 'width:66px;'}padding:4px 3px;text-align:${i === 2 ? 'left' : 'center'};font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h)}</th>`).join('');
     const tbHtml = body.map((r, rowIdx) => {
       const bgRow = bodyBg[rowIdx] || [], isKeluar = cekStatusKeluarRekap(r, bgRow), rowBg = isKeluar ? '#ff0000' : (rowIdx % 2 === 1 ? '#f2f2f2' : '#ffffff');
-      const cells = header.map((_, colIdx) => {
-        const strVal = String(r[colIdx] ?? '').trim(), rawBg = normalisasiBgHex(bgRow[colIdx]);
-        let cellBg = isKeluar ? '#ff0000' : ((/^\d+$/.test(strVal) && Number(strVal) === 265) ? '#ffff00' : (rawBg || rowBg));
-        return `<td style="border:1px solid #444;${colIdx === pengIdx ? 'border-left:6px solid #fff;' : ''}background:${cellBg};color:${warnaTeksKontras(cellBg) || '#000'};padding:3px 3px;font-size:11px;font-weight:800;text-align:${colIdx === 2 ? 'left' : 'center'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(strVal)}</td>`;
-      }).join('');
-      return `<tr>${cells}</tr>`;
+      return `<tr>${header.map((_, colIdx) => { const strVal = String(r[colIdx] ?? '').trim(), rawBg = normalisasiBgHex(bgRow[colIdx]); const cellBg = isKeluar ? '#ff0000' : ((/^\d+$/.test(strVal) && Number(strVal) === 265) ? '#ffff00' : (rawBg || rowBg)); return `<td style="border:1px solid #444;${colIdx === pengIdx ? 'border-left:6px solid #fff;' : ''}background:${cellBg};color:${warnaTeksKontras(cellBg) || '#000'};padding:3px 3px;font-size:11px;font-weight:800;text-align:${colIdx === 2 ? 'left' : 'center'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(strVal)}</td>`; }).join('')}</tr>`;
     }).join('');
     box.innerHTML = `<div style="font-size:12px;font-weight:900;margin-bottom:4px;">${escapeHtml(periode)} • ${escapeHtml(labelGroup)}</div><table style="width:100%;border-collapse:collapse;table-layout:fixed;"><thead><tr>${thHtml}</tr></thead><tbody>${tbHtml}</tbody></table>`;
-    document.body.appendChild(box);
-    return box;
+    document.body.appendChild(box); return box;
   }
-
   async function cetakRekapPNG(grp = 'ALL', mode = 'download') {
-    const statusEl = document.getElementById('rekapPngStatus');
-    const label = grp === 'ALL' ? 'SEMUA' : grp;
-    const dataset = getDatasetForGroup(currentRows, currentBgColors, grp);
+    const statusEl = document.getElementById('rekapPngStatus'), label = grp === 'ALL' ? 'SEMUA' : grp, dataset = getDatasetForGroup(currentRows, currentBgColors, grp);
     if (dataset.rows.length <= 1) { statusEl.textContent = `Data ${label} kosong.`; return; }
-    statusEl.textContent = `Menyiapkan ${label}...`;
-    const node = buildRekapCaptureNode(dataset, label);
+    statusEl.textContent = `Menyiapkan ${label}...`; const node = buildRekapCaptureNode(dataset, label);
     try {
-      const scale = mode === 'share_img' ? 1.35 : 2.5;
-      const canvas = await html2canvas(node, { scale, useCORS: true, backgroundColor: '#ffffff' });
-      const fileName = `Rekap_${label.replace(/\s+/g, '_')}.png`;
+      const canvas = await html2canvas(node, { scale: mode === 'share_img' ? 1.35 : 2.5, useCORS: true, backgroundColor: '#ffffff' }), fileName = `Rekap_${label.replace(/\s+/g, '_')}.png`;
       if ((mode === 'share_img' || mode === 'share_file') && navigator.share) {
-        const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png'));
-        const file = new File([blob], fileName, { type: 'image/png' });
-        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: mode === 'share_file' ? fileName : `Rekap Bulanan ${label}` });
-          statusEl.textContent = mode === 'share_file' ? `File ${fileName} siap/terkirim.` : `Gambar ${fileName} dibagikan.`;
-          return;
-        }
+        const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Blob gagal')), 'image/png')), file = new File([blob], fileName, { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `Rekap Bulanan ${label}` }); statusEl.textContent = `File ${fileName} siap/terkirim.`; return; }
       }
-      const a = document.createElement('a'); a.download = fileName; a.href = canvas.toDataURL('image/png'); a.click();
-      statusEl.textContent = `Unduh ${fileName} (HD).`;
-    } catch (e) { statusEl.textContent = `Gagal: ${e.message}`; }
-    finally { node.remove(); }
+      const a = document.createElement('a'); a.download = fileName; a.href = canvas.toDataURL('image/png'); a.click(); statusEl.textContent = `Unduh ${fileName} (HD).`;
+    } catch (e) { statusEl.textContent = `Gagal: ${e.message}`; } finally { node.remove(); }
   }
   async function cetakSemuaRekapPNG() { for (const grp of REKAP_GROUPS) { await cetakRekapPNG(grp, 'download'); await new Promise(r => setTimeout(r, 350)); } }
 
   function parseNominalTfSheet(val) {
     if (typeof val === 'number') return (!Number.isFinite(val) || val <= 0) ? 0 : (val < 50000 ? Math.round(val * 1000) : Math.round(val));
-    const s = String(val ?? '').trim();
-    if (!s || s === '-') return 0;
-    if (/juta/i.test(s)) { const n = parseNominalLedger(s); return n > 0 ? Math.round(n * 1000000) : 0; }
-    const n = parseNominalLedger(s);
-    if (n <= 0) return 0;
-    return n < 50000 ? Math.round(n * 1000) : Math.round(n);
+    const s = String(val ?? '').trim(); if (!s || s === '-') return 0;
+    const n = parseNominalLedger(s); return n <= 0 ? 0 : (n < 50000 ? Math.round(n * 1000) : Math.round(n));
   }
   function isStatusTfSudahDiambil(ket) { return /(?:TF\s*-?\s*SDH|TF\s+SUDAH|SDH|SUDAH|DIAMBIL|CAIR|LUNAS)/.test(String(ket || '').toUpperCase().replace(/\s+/g, ' ').trim()); }
   function isStatusTfBelumDiambil(ket) { const u = String(ket || '').toUpperCase().replace(/\s+/g, ' ').trim(); return u && !isStatusTfSudahDiambil(u) && /^TF\b/.test(u); }
   function deteksiBlokTfSections(rows) {
-    const safeRows = Array.isArray(rows) ? rows : [];
-    const defaults = [{ key: 'KONSUMSI', label: 'Konsumsi', startCol: 0 }, { key: 'INFAQ', label: 'Infaq', startCol: 5 }, { key: 'TABUNGAN', label: 'Tabungan', startCol: 11 }];
-    const detected = [], detectedOffsets = [];
+    const safeRows = Array.isArray(rows) ? rows : [], defaults = [{ key: 'KONSUMSI', label: 'Konsumsi', startCol: 0 }, { key: 'INFAQ', label: 'Infaq', startCol: 5 }, { key: 'TABUNGAN', label: 'Tabungan', startCol: 11 }], detected = [], detectedOffsets = [];
     for (let rIdx = 0; rIdx < Math.min(safeRows.length, 6); rIdx++) {
       const row = safeRows[rIdx] || [];
       for (let c = 0; c < row.length; c++) {
@@ -2316,24 +1823,17 @@
       }
     }
     const blocks = detected.length >= 1 ? detected.sort((a, b) => a.startCol - b.startCol) : defaults;
-    return blocks.map(b => {
-      const hit = detectedOffsets.find(x => x.key === b.key);
-      return { ...b, noCol: hit ? Math.max(0, hit.headerCol - 2) : b.startCol, tglCol: hit ? Math.max(0, hit.headerCol - 1) : b.startCol + 1, ketCol: hit ? hit.headerCol + 1 : b.startCol + 2, nomCol: hit ? hit.headerCol + 2 : b.startCol + 3, labelCol: hit ? hit.headerCol : b.startCol + 2 };
-    });
+    return blocks.map(b => { const hit = detectedOffsets.find(x => x.key === b.key); return { ...b, noCol: hit ? Math.max(0, hit.headerCol - 2) : b.startCol, tglCol: hit ? Math.max(0, hit.headerCol - 1) : b.startCol + 1, ketCol: hit ? hit.headerCol + 1 : b.startCol + 2, nomCol: hit ? hit.headerCol + 2 : b.startCol + 3, labelCol: hit ? hit.headerCol : b.startCol + 2 }; });
   }
   function hitungTfBelumDiambil(rows) {
     const blocks = deteksiBlokTfSections(rows);
     const sections = blocks.map(blk => {
       const items = []; let totalBelum = 0, totalSudah = 0, countBelum = 0;
       for (let i = 0; i < (rows || []).length; i++) {
-        const r = rows[i] || [];
-        const noRaw = String(r[blk.noCol] ?? '').trim(), tglRaw = String(r[blk.tglCol] ?? '').trim(), labelRaw = String(r[blk.labelCol] ?? '').trim(), ketRaw = String(r[blk.ketCol] ?? '').trim();
+        const r = rows[i] || [], noRaw = String(r[blk.noCol] ?? '').trim(), tglRaw = String(r[blk.tglCol] ?? '').trim(), labelRaw = String(r[blk.labelCol] ?? '').trim(), ketRaw = String(r[blk.ketCol] ?? '').trim();
         if (!labelRaw && !ketRaw) continue;
-        if (/^(TF\s*)?(KONSUMSI|INFAQ|TABUNGAN)$/i.test(labelRaw.toUpperCase())) continue;
-        if (/^(NO|HARI\s*\/\s*TGL|KET|KETERANGAN|NOMINAL|TOTAL|JUMLAH)$/i.test(ketRaw.toUpperCase())) continue;
-        if (/\bTF\s*TOTAL\b/i.test(labelRaw) || /\bTF\s*TOTAL\b/i.test(ketRaw) || /^(TOTAL|JUMLAH)\s*TF\b/i.test(labelRaw)) continue;
-        const rekapMatch = labelRaw.toUpperCase().match(/REKAP\s*0*(\d+)/i);
-        const nom = parseNominalTfSheet(r[blk.nomCol]);
+        if (/^(TF\s*)?(KONSUMSI|INFAQ|TABUNGAN)$/i.test(labelRaw.toUpperCase()) || /\bTF\s*TOTAL\b/i.test(labelRaw) || /\bTF\s*TOTAL\b/i.test(ketRaw)) continue;
+        const rekapMatch = labelRaw.toUpperCase().match(/REKAP\s*0*(\d+)/i), nom = parseNominalTfSheet(r[blk.nomCol]);
         if (isStatusTfSudahDiambil(ketRaw)) totalSudah += nom;
         if (isStatusTfBelumDiambil(ketRaw)) { totalBelum += nom; countBelum += 1; items.push({ no: noRaw || String(items.length + 1), harTgl: formatHarTglSingkat(tglRaw) || tglRaw || '-', rekap: rekapMatch ? `REKAP ${String(rekapMatch[1]).padStart(2, '0')}` : (labelRaw || ketRaw), status: ketRaw, nominal: nom }); }
       }
@@ -2347,11 +1847,8 @@
     const panel = document.getElementById('ringkasKonsumsiPanel'), tblWrap = document.getElementById('tableContainer');
     if (!panel) return;
     if (currentSheet !== 'DATA TF INFAQ KONSUMSI') { if (!ringkasModeAktif && currentSheet !== 'LAPORAN KONSUMSI') panel.classList.add('hidden'); return; }
-    const data = hitungTfBelumDiambil(rows), byKey = {};
-    data.sections.forEach(s => { byKey[s.key] = s; });
-    const kStats = byKey.KONSUMSI || { key: 'KONSUMSI', label: 'Konsumsi', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
-    const iStats = byKey.INFAQ || { key: 'INFAQ', label: 'Infaq', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
-    const tStats = byKey.TABUNGAN || { key: 'TABUNGAN', label: 'Tabungan', totalBelum: 0, totalSudah: 0, countBelum: 0, items: [] };
+    const data = hitungTfBelumDiambil(rows), byKey = {}; data.sections.forEach(s => { byKey[s.key] = s; });
+    const kStats = byKey.KONSUMSI || { key: 'KONSUMSI', label: 'Konsumsi', totalBelum: 0, countBelum: 0, items: [] }, iStats = byKey.INFAQ || { key: 'INFAQ', label: 'Infaq', totalBelum: 0, countBelum: 0, items: [] }, tStats = byKey.TABUNGAN || { key: 'TABUNGAN', label: 'Tabungan', totalBelum: 0, countBelum: 0, items: [] };
     const activeStats = activeTfSubTab === 'INFAQ' ? iStats : activeTfSubTab === 'TABUNGAN' ? tStats : activeTfSubTab === 'SEMUA' ? null : kStats;
     const buildSectionTable = (sec) => `<div class="ringkas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th colspan="4" style="background:#064e2b;color:#fffbe0;text-align:left;">${escapeHtml(sec.label)} — Belum Diambil (${sec.countBelum} item)</th></tr><tr><th style="width:78px;">Hari/Tgl</th><th>Rekap</th><th style="width:62px;">Status</th><th>Nominal</th></tr></thead><tbody>${sec.items.length ? sec.items.map(it => `<tr><td style="text-align:center;white-space:nowrap;">${escapeHtml(it.harTgl)}</td><td class="lbl">${escapeHtml(it.rekap)}</td><td style="text-align:center;font-size:10px;color:#92400e;font-weight:700;">${escapeHtml(it.status)}</td><td class="num">${formatRupiahLedger(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Tidak ada TF belum diambil</td></tr>`}</tbody><tfoot><tr><td colspan="3">Total ${escapeHtml(sec.label)}</td><td class="num">${formatRupiahLedger(sec.totalBelum)}</td></tr></tfoot></table></div>`;
     if (tblWrap) tblWrap.classList.add('hidden');
@@ -2359,672 +1856,162 @@
     panel.innerHTML = `<div class="ringkas-head"><strong>TF Belum Diambil — ${escapeHtml(activeStats ? 'TF ' + activeStats.label.toUpperCase() : 'SEMUA KELOMPOK')}</strong><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tableContainer')?.classList.toggle('hidden')">Lihat/Sembunyi Sheet Asli</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><button type="button" class="btn btn-sm ${activeTfSubTab === 'KONSUMSI' ? '' : 'btn-outline'}" onclick="setTfSubTab('KONSUMSI')">TF KONSUMSI (${formatRupiahLedger(kStats.totalBelum)})</button><button type="button" class="btn btn-sm ${activeTfSubTab === 'INFAQ' ? '' : 'btn-outline'}" onclick="setTfSubTab('INFAQ')">TF INFAQ (${formatRupiahLedger(iStats.totalBelum)})</button><button type="button" class="btn btn-sm ${activeTfSubTab === 'TABUNGAN' ? '' : 'btn-outline'}" onclick="setTfSubTab('TABUNGAN')">TF TABUNGAN (${formatRupiahLedger(tStats.totalBelum)})</button><button type="button" class="btn btn-sm ${activeTfSubTab === 'SEMUA' ? '' : 'btn-outline'}" onclick="setTfSubTab('SEMUA')">SEMUA (${formatRupiahLedger(data.grandTotalBelum)})</button></div><div class="ringkas-kpis"><div class="ringkas-kpi"><div class="k-lbl">TF Belum Diambil</div><div class="k-val" style="color:#b91c1c;">${formatRupiahLedger(activeStats ? activeStats.totalBelum : data.grandTotalBelum)}</div></div><div class="ringkas-kpi"><div class="k-lbl">Ringkasan 3 Kelompok</div><div class="k-sub">Konsumsi: <strong>${formatRupiahLedger(kStats.totalBelum)}</strong> • Infaq: <strong>${formatRupiahLedger(iStats.totalBelum)}</strong> • Tabungan: <strong>${formatRupiahLedger(tStats.totalBelum)}</strong></div></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;">${(activeStats ? [activeStats] : [kStats, iStats, tStats]).map(buildSectionTable).join('')}</div>`;
   }
 
-
-  /* ===== REKAP PENGEMBANGAN (3 TOMBOL + UPDATE SALDO) ===== */
-  let aktifPengView = 'SALDO';
-  let pengPengeluaranRows = [];
-  let pengPengeluaranLoaded = false;
-
-  function parseNominalPengembangan(raw) {
-    if (raw === null || raw === undefined) return 0;
-    const s = String(raw).trim();
-    if (!s || s === '-') return 0;
-    const n = parseNominalLedger(s);
-    if (!Number.isFinite(n) || n <= 0) return 0;
-    return n < 5000 ? Math.round(n * 1000) : Math.round(n);
-  }
-
-  let aktifPengWaliFilter = 'ALL';
-  let pengTanpaRibuan = localStorage.getItem('df_peng_no_ribuan') === '1';
-
-  function setPengWaliFilter(flt) {
-    aktifPengWaliFilter = flt || 'ALL';
-    renderPengembanganPanel();
-  }
-
-  function togglePengRibuan() {
-    pengTanpaRibuan = !pengTanpaRibuan;
-    try { localStorage.setItem('df_peng_no_ribuan', pengTanpaRibuan ? '1' : '0'); } catch (_) {}
-    renderPengembanganPanel();
-  }
-
-  function formatNominalPeng(n, withRp = true) {
-    const num = Number(n || 0);
-    if (!Number.isFinite(num)) return '0';
-    if (pengTanpaRibuan) {
-      const sign = num < 0 ? '-' : '';
-      const rb = Math.round(Math.abs(num) / 1000);
-      return `${sign}${rb.toLocaleString('id-ID')}`;
-    }
-    return withRp ? formatRupiahLedger(num) : formatAngkaTitikLedger(num);
-  }
-
+  let aktifPengView = 'SALDO', pengPengeluaranRows = [], pengPengeluaranLoaded = false, aktifPengWaliFilter = 'ALL', pengTanpaRibuan = localStorage.getItem('df_peng_no_ribuan') === '1';
+  function parseNominalPengembangan(raw) { const s = String(raw ?? '').trim(); if (!s || s === '-') return 0; const n = parseNominalLedger(s); return (!Number.isFinite(n) || n <= 0) ? 0 : (n < 5000 ? Math.round(n * 1000) : Math.round(n)); }
+  function setPengWaliFilter(flt) { aktifPengWaliFilter = flt || 'ALL'; renderPengembanganPanel(); }
+  function togglePengRibuan() { pengTanpaRibuan = !pengTanpaRibuan; try { localStorage.setItem('df_peng_no_ribuan', pengTanpaRibuan ? '1' : '0'); } catch (_) {} renderPengembanganPanel(); }
+  function formatNominalPeng(n, withRp = true) { const num = Number(n || 0); if (!Number.isFinite(num)) return '0'; if (pengTanpaRibuan) return `${num < 0 ? '-' : ''}${Math.round(Math.abs(num) / 1000).toLocaleString('id-ID')}`; return withRp ? formatRupiahLedger(num) : formatAngkaTitikLedger(num); }
   function hitungDataPengembangan(rows, keluarRows = []) {
-    const safeRows = Array.isArray(rows) ? rows : [];
-    const waliItems = [];
-    let totalWali = 0;
-    let countSudahBayar = 0;
-    let countBelumBayar = 0;
-    let countSetengah = 0;
-    let countLunasPenuh = 0;
-
-    let updateStartCol = -1;
-    for (let r = 0; r < Math.min(safeRows.length, 6); r++) {
-      const row = safeRows[r] || [];
-      for (let c = 0; c < row.length; c++) {
-        const cell = String(row[c] ?? '').trim().toUpperCase();
-        if (cell === 'UPDATE REKAP PENGEMBANGAN' || (cell === 'NO' && c >= 7)) {
-          updateStartCol = c;
-          break;
-        }
-      }
-      if (updateStartCol >= 0) break;
-    }
-
-    const pengumpulanItems = [];
-    let totalPengumpulan = 0;
-    let lastTglPeng = '';
-
+    const safeRows = Array.isArray(rows) ? rows : [], waliItems = []; let totalWali = 0, countSudahBayar = 0, countBelumBayar = 0, countSetengah = 0, countLunasPenuh = 0, updateStartCol = -1;
+    for (let r = 0; r < Math.min(safeRows.length, 6); r++) { const row = safeRows[r] || []; for (let c = 0; c < row.length; c++) { const cell = String(row[c] ?? '').trim().toUpperCase(); if (cell === 'UPDATE REKAP PENGEMBANGAN' || (cell === 'NO' && c >= 7)) { updateStartCol = c; break; } } if (updateStartCol >= 0) break; }
+    const pengumpulanItems = []; let totalPengumpulan = 0, lastTglPeng = '';
     for (let i = 0; i < safeRows.length; i++) {
-      const r = safeRows[i] || [];
-      const nim = String(r[1] ?? '').trim();
-      const nama = String(r[2] ?? '').trim();
-      const rawNomWali = r[3];
-      const sdh = Number(parseNominalLedger(r[5]) || 0);
+      const r = safeRows[i] || [], nim = String(r[1] ?? '').trim(), nama = String(r[2] ?? '').trim(), sdh = Number(parseNominalLedger(r[5]) || 0);
       if (/^\d+$/.test(nim) && nama) {
-        const nomWali = parseNominalPengembangan(rawNomWali);
-        const effNom = nomWali > 0 ? nomWali : (sdh > 0 ? sdh * 50000 : 0);
+        const nomWali = parseNominalPengembangan(r[3]), effNom = nomWali > 0 ? nomWali : (sdh > 0 ? sdh * 50000 : 0);
         totalWali += effNom;
-
-        let status = 'BELUM';
-        if (effNom <= 0) {
-          status = 'BELUM';
-          countBelumBayar += 1;
-        } else {
-          countSudahBayar += 1;
-          if (effNom === 50000) {
-            status = 'SETENGAH';
-            countSetengah += 1;
-          } else if (effNom >= 100000) {
-            status = 'LUNAS';
-            countLunasPenuh += 1;
-          } else {
-            status = 'KURANG';
-          }
-        }
-
-        waliItems.push({
-          no: String(r[0] ?? '').trim() || String(waliItems.length + 1),
-          nim,
-          nama,
-          nominal: effNom,
-          sdh,
-          status
-        });
+        if (effNom <= 0) countBelumBayar += 1; else { countSudahBayar += 1; if (effNom === 50000) countSetengah += 1; else if (effNom >= 100000) countLunasPenuh += 1; }
+        waliItems.push({ no: String(r[0] ?? '').trim() || String(waliItems.length + 1), nim, nama, nominal: effNom });
       }
-
-      if (updateStartCol >= 0) {
-        const tgl = String(r[updateStartCol + 1] ?? '').trim();
-        const ket = String(r[updateStartCol + 2] ?? '').trim();
-        const nom = parseNominalPengembangan(r[updateStartCol + 3]);
-        if (ket && !/^(KET|KETERANGAN|NOMINAL)$/i.test(ket) && nom > 0) {
-          if (tgl) lastTglPeng = tgl;
-          pengumpulanItems.push({ tgl: tgl || lastTglPeng || '-', ket, nominal: nom });
-          totalPengumpulan += nom;
-        }
-      }
+      if (updateStartCol >= 0) { const tgl = String(r[updateStartCol + 1] ?? '').trim(), ket = String(r[updateStartCol + 2] ?? '').trim(), nom = parseNominalPengembangan(r[updateStartCol + 3]); if (ket && !/^(KET|KETERANGAN|NOMINAL)$/i.test(ket) && nom > 0) { if (tgl) lastTglPeng = tgl; pengumpulanItems.push({ tgl: tgl || lastTglPeng || '-', ket, nominal: nom }); totalPengumpulan += nom; } }
     }
-
-    const pengeluaranItems = [];
-    let totalPengeluaran = 0;
-    const srcKeluar = Array.isArray(keluarRows) && keluarRows.length ? keluarRows : [];
-    if (srcKeluar.length > 1) {
-      const mapK = deteksiKolomLedger(srcKeluar);
-      const startK = mapK.hasSubHeader ? 2 : 1;
-      for (let i = startK; i < srcKeluar.length; i++) {
-        const r = srcKeluar[i] || [];
-        const ket = String(r[mapK.nama] ?? '').trim();
-        if (!ket || /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ket)) continue;
-        const keluar = parseNominalLedger(r[mapK.keluar]);
-        if (keluar > 0) {
-          const tgl = mapK.hasSplitHarTgl ? formatHarTglSingkat(`${r[mapK.har] ?? ''} ${r[mapK.tgl] ?? ''}`) : formatHarTglSingkat(r[mapK.id] ?? '');
-          pengeluaranItems.push({ tgl: tgl || '-', ket, nominal: keluar });
-          totalPengeluaran += keluar;
-        }
-      }
+    const pengeluaranItems = []; let totalPengeluaran = 0;
+    if (Array.isArray(keluarRows) && keluarRows.length > 1) {
+      const mapK = deteksiKolomLedger(keluarRows), startK = mapK.hasSubHeader ? 2 : 1;
+      for (let i = startK; i < keluarRows.length; i++) { const r = keluarRows[i] || [], ket = String(r[mapK.nama] ?? '').trim(); if (!ket || /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ket)) continue; const keluar = parseNominalLedger(r[mapK.keluar]); if (keluar > 0) { pengeluaranItems.push({ tgl: formatHarTglSingkat(mapK.hasSplitHarTgl ? `${r[mapK.har] ?? ''} ${r[mapK.tgl] ?? ''}` : r[mapK.id] ?? '') || '-', ket, nominal: keluar }); totalPengeluaran += keluar; } }
     }
-
-    const pemasukanAcuan = totalPengumpulan > 0 ? totalPengumpulan : totalWali;
-    const saldoUpdate = pemasukanAcuan - totalPengeluaran;
-
-    return {
-      waliItems,
-      totalWali,
-      countWaliTotal: waliItems.length,
-      countSudahBayar,
-      countBelumBayar,
-      countSetengah,
-      countLunasPenuh,
-      pengumpulanItems,
-      totalPengumpulan,
-      pengeluaranItems,
-      totalPengeluaran,
-      pemasukanAcuan,
-      saldoUpdate
-    };
+    return { waliItems, totalWali, countWaliTotal: waliItems.length, countSudahBayar, countBelumBayar, countSetengah, countLunasPenuh, pengumpulanItems, totalPengumpulan, pengeluaranItems, totalPengeluaran, saldoUpdate: (totalPengumpulan > 0 ? totalPengumpulan : totalWali) - totalPengeluaran };
   }
-
   async function muatPengeluaranPengembanganJikaPerlu() {
     if (pengPengeluaranLoaded || !navigator.onLine) return;
-    const candidates = ['PENGELUARAN PENGEMBANGAN', 'REKAP PENGELUARAN PENGEMBANGAN', 'KAS PENGEMBANGAN'];
-    for (const cand of candidates) {
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json());
-        if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length > 1) {
-          pengPengeluaranRows = res.rows;
-          pengPengeluaranLoaded = true;
-          renderPengembanganPanel();
-          return;
-        }
-      } catch (_) {}
+    for (const cand of ['PENGELUARAN PENGEMBANGAN', 'REKAP PENGELUARAN PENGEMBANGAN', 'KAS PENGEMBANGAN']) {
+      try { const res = await fetch(`${APPS_SCRIPT_URL}?action=data&sheet=${encodeURIComponent(cand)}&_t=${Date.now()}`).then(r => r.json()); if (isApiOk(res) && Array.isArray(res.rows) && res.rows.length > 1) { pengPengeluaranRows = res.rows; pengPengeluaranLoaded = true; renderPengembanganPanel(); return; } } catch (_) {}
     }
     pengPengeluaranLoaded = true;
   }
-
   function setPengembanganView(view, btn) {
     aktifPengView = view || 'SALDO';
-    document.querySelectorAll('.peng-flt').forEach(b => {
-      const isAct = b === btn || (!btn && b.dataset.peng === aktifPengView);
-      b.classList.toggle('active', isAct);
-      b.classList.toggle('btn-outline', !isAct);
-    });
-    sinkronkanVisibilitasKartu(currentSheet);
-    renderPengembanganPanel();
+    document.querySelectorAll('.peng-flt').forEach(b => { const isAct = b === btn || (!btn && b.dataset.peng === aktifPengView); b.classList.toggle('active', isAct); b.classList.toggle('btn-outline', !isAct); });
+    sinkronkanVisibilitasKartu(currentSheet); renderPengembanganPanel();
   }
-
   function renderPengembanganPanel() {
-    const box = document.getElementById('pengembanganSummary');
-    if (!box || currentSheet !== 'REKAP PENGEMBANGAN') return;
+    const box = document.getElementById('pengembanganSummary'); if (!box || currentSheet !== 'REKAP PENGEMBANGAN') return;
     const data = hitungDataPengembangan(currentRows, pengPengeluaranRows);
-
-    const cardsHtml = `
-      <div class="peng-saldo-grid">
-        <div class="peng-card">
-          <div class="p-lbl">Dari Wali</div>
-          <div class="p-val">${formatNominalPeng(data.totalWali)}</div>
-          <div class="p-sub">${data.countSudahBayar} sudah / ${data.countWaliTotal} wali</div>
-        </div>
-        <div class="peng-card">
-          <div class="p-lbl">Rekap Pengumpulan</div>
-          <div class="p-val">${formatNominalPeng(data.totalPengumpulan)}</div>
-          <div class="p-sub">${data.pengumpulanItems.length} rekap masuk</div>
-        </div>
-        <div class="peng-card out">
-          <div class="p-lbl">Pengeluaran</div>
-          <div class="p-val">${formatNominalPeng(data.totalPengeluaran)}</div>
-          <div class="p-sub">${data.pengeluaranItems.length} item keluar</div>
-        </div>
-        <div class="peng-card saldo">
-          <div class="p-lbl">Update Saldo</div>
-          <div class="p-val" style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatNominalPeng(data.saldoUpdate)}</div>
-          <div class="p-sub">Pengumpulan − Pengeluaran</div>
-        </div>
-      </div>
-    `;
-
+    const cardsHtml = `<div class="peng-saldo-grid"><div class="peng-card"><div class="p-lbl">Dari Wali</div><div class="p-val">${formatNominalPeng(data.totalWali)}</div><div class="p-sub">${data.countSudahBayar} sudah / ${data.countWaliTotal} wali</div></div><div class="peng-card"><div class="p-lbl">Rekap Pengumpulan</div><div class="p-val">${formatNominalPeng(data.totalPengumpulan)}</div><div class="p-sub">${data.pengumpulanItems.length} rekap masuk</div></div><div class="peng-card out"><div class="p-lbl">Pengeluaran</div><div class="p-val">${formatNominalPeng(data.totalPengeluaran)}</div><div class="p-sub">${data.pengeluaranItems.length} item keluar</div></div><div class="peng-card saldo"><div class="p-lbl">Update Saldo</div><div class="p-val" style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatNominalPeng(data.saldoUpdate)}</div><div class="p-sub">Pengumpulan − Pengeluaran</div></div></div>`;
     let detailHtml = '';
     if (aktifPengView === 'WALI') {
-      const filteredWali = data.waliItems.filter(it => {
-        if (aktifPengWaliFilter === 'SUDAH') return it.nominal > 0;
-        if (aktifPengWaliFilter === 'BELUM') return it.nominal <= 0;
-        if (aktifPengWaliFilter === 'SETENGAH') return it.nominal === 50000;
-        if (aktifPengWaliFilter === 'LUNAS') return it.nominal >= 100000;
-        return true;
-      });
-      const rowsHtml = filteredWali.length ? filteredWali.map(it => {
-        let badge = '<span class="peng-badge-belum">Belum</span>';
-        if (it.nominal === 50000) badge = '<span class="peng-badge-half">50rb (1/2)</span>';
-        else if (it.nominal >= 100000) badge = '<span class="peng-badge-lunas">Lunas</span>';
-        else if (it.nominal > 0) badge = '<span class="peng-badge-half">Sebagian</span>';
-        return `<tr>
-          <td class="col-no">${escapeHtml(it.no)}</td>
-          <td class="col-nim">${escapeHtml(it.nim)}</td>
-          <td class="col-nama">${escapeHtml(it.nama)}</td>
-          <td class="col-nom">${it.nominal > 0 ? formatNominalPeng(it.nominal, false) : '-'}</td>
-          <td class="col-st">${badge}</td>
-        </tr>`;
-      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:10px;">Tidak ada data wali untuk filter ini.</td></tr>`;
-
-      detailHtml = `
-        <div class="peng-wali-stats">
-          <div class="peng-stat-box"><div class="s-lbl">Sudah Bayar</div><div class="s-val">${data.countSudahBayar}</div></div>
-          <div class="peng-stat-box bad"><div class="s-lbl">Belum Bayar</div><div class="s-val">${data.countBelumBayar}</div></div>
-          <div class="peng-stat-box warn"><div class="s-lbl">Bayar 50.000 (1/2)</div><div class="s-val">${data.countSetengah}</div></div>
-          <div class="peng-stat-box"><div class="s-lbl">Minimal 100.000</div><div class="s-val">${data.countLunasPenuh}</div></div>
-        </div>
-        <div class="peng-wali-toolbar">
-          <div class="peng-wali-filters">
-            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'ALL' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('ALL')">Semua (${data.countWaliTotal})</button>
-            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'SUDAH' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('SUDAH')">Sudah (${data.countSudahBayar})</button>
-            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'BELUM' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('BELUM')">Belum (${data.countBelumBayar})</button>
-            <button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'SETENGAH' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('SETENGAH')">50rb (${data.countSetengah})</button>
-          </div>
-          <button type="button" class="btn btn-sm ${pengTanpaRibuan ? '' : 'btn-outline'}" onclick="togglePengRibuan()">${pengTanpaRibuan ? 'Tanpa .000 ✓' : 'Sembunyi .000'}</button>
-        </div>
-        <div class="peng-wali-scroll">
-          <table class="peng-wali-tbl">
-            <thead><tr><th style="width:34px;">No</th><th style="width:48px;">NIM</th><th>Nama Santri</th><th style="width:68px;">${pengTanpaRibuan ? 'Nom (rb)' : 'Nominal'}</th><th style="width:64px;">Status</th></tr></thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-        <div style="margin-top:5px;font-size:10px;color:var(--muted);">* Target minimal 1 tahun: 100.000 (50.000 = setengahnya). ${pengTanpaRibuan ? 'Nominal ditampilkan dalam ribuan (tanpa .000).' : ''}</div>
-      `;
+      const filteredWali = data.waliItems.filter(it => aktifPengWaliFilter === 'SUDAH' ? it.nominal > 0 : aktifPengWaliFilter === 'BELUM' ? it.nominal <= 0 : aktifPengWaliFilter === 'SETENGAH' ? it.nominal === 50000 : aktifPengWaliFilter === 'LUNAS' ? it.nominal >= 100000 : true);
+      detailHtml = `<div class="peng-wali-stats"><div class="peng-stat-box"><div class="s-lbl">Sudah Bayar</div><div class="s-val">${data.countSudahBayar}</div></div><div class="peng-stat-box bad"><div class="s-lbl">Belum Bayar</div><div class="s-val">${data.countBelumBayar}</div></div><div class="peng-stat-box warn"><div class="s-lbl">Bayar 50.000 (1/2)</div><div class="s-val">${data.countSetengah}</div></div><div class="peng-stat-box"><div class="s-lbl">Minimal 100.000</div><div class="s-val">${data.countLunasPenuh}</div></div></div><div class="peng-wali-toolbar"><div class="peng-wali-filters"><button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'ALL' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('ALL')">Semua (${data.countWaliTotal})</button><button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'SUDAH' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('SUDAH')">Sudah (${data.countSudahBayar})</button><button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'BELUM' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('BELUM')">Belum (${data.countBelumBayar})</button><button type="button" class="btn btn-sm ${aktifPengWaliFilter === 'SETENGAH' ? '' : 'btn-outline'}" onclick="setPengWaliFilter('SETENGAH')">50rb (${data.countSetengah})</button></div><button type="button" class="btn btn-sm ${pengTanpaRibuan ? '' : 'btn-outline'}" onclick="togglePengRibuan()">${pengTanpaRibuan ? 'Tanpa .000 ✓' : 'Sembunyi .000'}</button></div><div class="peng-wali-scroll"><table class="peng-wali-tbl"><thead><tr><th style="width:34px;">No</th><th style="width:48px;">NIM</th><th>Nama Santri</th><th style="width:68px;">${pengTanpaRibuan ? 'Nom (rb)' : 'Nominal'}</th><th style="width:64px;">Status</th></tr></thead><tbody>${filteredWali.map(it => { const badge = it.nominal === 50000 ? '<span class="peng-badge-half">50rb (1/2)</span>' : it.nominal >= 100000 ? '<span class="peng-badge-lunas">Lunas</span>' : it.nominal > 0 ? '<span class="peng-badge-half">Sebagian</span>' : '<span class="peng-badge-belum">Belum</span>'; return `<tr><td class="col-no">${escapeHtml(it.no)}</td><td class="col-nim">${escapeHtml(it.nim)}</td><td class="col-nama">${escapeHtml(it.nama)}</td><td class="col-nom">${it.nominal > 0 ? formatNominalPeng(it.nominal, false) : '-'}</td><td class="col-st">${badge}</td></tr>`; }).join('')}</tbody></table></div>`;
     } else if (aktifPengView === 'PENGUMPULAN') {
-      detailHtml = `
-        <div class="peng-sub-table-wrap">
-          <table class="ringkas-tbl">
-            <thead><tr><th>Tgl</th><th>Keterangan Rekap</th><th>Nominal</th></tr></thead>
-            <tbody>${data.pengumpulanItems.length ? data.pengumpulanItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatNominalPeng(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada rekap pengumpulan.</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="2">Total Rekap Pengumpulan</td><td class="num">${formatNominalPeng(data.totalPengumpulan)}</td></tr></tfoot>
-          </table>
-        </div>
-      `;
+      detailHtml = `<div class="peng-sub-table-wrap"><table class="ringkas-tbl"><thead><tr><th>Tgl</th><th>Keterangan Rekap</th><th>Nominal</th></tr></thead><tbody>${data.pengumpulanItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatNominalPeng(it.nominal)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total Rekap Pengumpulan</td><td class="num">${formatNominalPeng(data.totalPengumpulan)}</td></tr></tfoot></table></div>`;
     } else if (aktifPengView === 'PENGELUARAN') {
-      detailHtml = `
-        <div class="peng-sub-table-wrap">
-          <table class="ringkas-tbl">
-            <thead><tr><th>Tgl</th><th>Keterangan Pengeluaran</th><th>Nominal</th></tr></thead>
-            <tbody>${data.pengeluaranItems.length ? data.pengeluaranItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatNominalPeng(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data sheet pengeluaran pengembangan. Saldo dihitung 0 keluar.</td></tr>`}</tbody>
-            <tfoot><tr><td colspan="2">Total Pengeluaran</td><td class="num">${formatNominalPeng(data.totalPengeluaran)}</td></tr></tfoot>
-          </table>
-        </div>
-      `;
-    } else if (aktifPengView === 'SALDO') {
-      detailHtml = `
-        <div class="ringkas-panel" style="margin-bottom:0;">
-          <div class="ringkas-head" style="margin-bottom:4px;">
-            <strong>Ringkasan Update Saldo Pengembangan</strong>
-            <span style="font-size:11px;color:var(--muted);">Selisih Wali vs Pengumpulan: <strong>${formatNominalPeng(data.totalWali - data.totalPengumpulan)}</strong></span>
-          </div>
-          <div style="font-size:11.5px;color:var(--text);line-height:1.55;">
-            • <strong>Dari Wali:</strong> ${formatNominalPeng(data.totalWali)} (${data.countSudahBayar} sudah, ${data.countBelumBayar} belum, ${data.countSetengah} baru 50.000)<br/>
-            • <strong>Rekap Pengumpulan:</strong> ${formatNominalPeng(data.totalPengumpulan)}<br/>
-            • <strong>Pengeluaran:</strong> ${formatNominalPeng(data.totalPengeluaran)}<br/>
-            • <strong>Update Saldo:</strong> <strong style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatNominalPeng(data.saldoUpdate)}</strong>
-          </div>
-        </div>
-      `;
+      detailHtml = `<div class="peng-sub-table-wrap"><table class="ringkas-tbl"><thead><tr><th>Tgl</th><th>Keterangan Pengeluaran</th><th>Nominal</th></tr></thead><tbody>${data.pengeluaranItems.length ? data.pengeluaranItems.map(it => `<tr><td style="text-align:center;">${escapeHtml(it.tgl)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${formatNominalPeng(it.nominal)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada data sheet pengeluaran pengembangan.</td></tr>`}</tbody><tfoot><tr><td colspan="2">Total Pengeluaran</td><td class="num">${formatNominalPeng(data.totalPengeluaran)}</td></tr></tfoot></table></div>`;
+    } else {
+      detailHtml = `<div class="ringkas-panel" style="margin-bottom:0;"><div class="ringkas-head" style="margin-bottom:4px;"><strong>Ringkasan Update Saldo Pengembangan</strong><span style="font-size:11px;color:var(--muted);">Selisih Wali vs Pengumpulan: <strong>${formatNominalPeng(data.totalWali - data.totalPengumpulan)}</strong></span></div><div style="font-size:11.5px;line-height:1.55;">• <strong>Dari Wali:</strong> ${formatNominalPeng(data.totalWali)}<br/>• <strong>Rekap Pengumpulan:</strong> ${formatNominalPeng(data.totalPengumpulan)}<br/>• <strong>Pengeluaran:</strong> ${formatNominalPeng(data.totalPengeluaran)}<br/>• <strong>Update Saldo:</strong> <strong style="color:${data.saldoUpdate < 0 ? '#b91c1c' : '#064e2b'};">${formatNominalPeng(data.saldoUpdate)}</strong></div></div>`;
     }
-
     box.innerHTML = cardsHtml + detailHtml;
   }
 
-
-  /* ===== CETAK KAS TAHUNAN (KAS KONSUMSI & INFAQ) ===== */
   let aktifKasView = 'KONSUMSI';
-
   function hitungKasTahunan(rows) {
-    const safeRows = Array.isArray(rows) ? rows : [];
-    const konsumsiItems = [];
-    const infaqItems = [];
-    let masukKonsumsi = 0, keluarKonsumsi = 0, saldoAkhirKonsumsi = null;
-    let masukInfaq = 0, keluarInfaq = 0, saldoAkhirInfaq = null;
-
-    // Deteksi header kolom blok kanan (H..M -> index 7..12) untuk KAS INFAQ
-    let infaqBase = -1;
-    for (let r = 0; r < Math.min(safeRows.length, 6); r++) {
-      const row = safeRows[r] || [];
-      for (let c = 6; c < row.length; c++) {
-        const cell = String(row[c] ?? '').trim().toUpperCase();
-        if (cell.includes('KET. KAS IFAQ') || cell.includes('KET. KAS INFAQ') || cell === 'KAS INFAQ' || cell === 'KAS IFAQ') {
-          infaqBase = Math.max(0, c - 2);
-          break;
-        }
-      }
-      if (infaqBase >= 0) break;
-    }
-    if (infaqBase < 0 && safeRows.some(r => Array.isArray(r) && r.length >= 13)) {
-      infaqBase = 7; // Kolom H (index 7) s/d M (index 12)
-    }
-
-    // Kelompok data pertama: Kas Konsumsi (A..F -> index 0..5)
+    const safeRows = Array.isArray(rows) ? rows : [], konsumsiItems = [], infaqItems = [];
+    let masukKonsumsi = 0, keluarKonsumsi = 0, saldoAkhirKonsumsi = null, masukInfaq = 0, keluarInfaq = 0, saldoAkhirInfaq = null, infaqBase = -1;
+    for (let r = 0; r < Math.min(safeRows.length, 6); r++) { const row = safeRows[r] || []; for (let c = 6; c < row.length; c++) { const cell = String(row[c] ?? '').trim().toUpperCase(); if (cell.includes('KET. KAS IFAQ') || cell.includes('KET. KAS INFAQ') || cell === 'KAS INFAQ' || cell === 'KAS IFAQ') { infaqBase = Math.max(0, c - 2); break; } } if (infaqBase >= 0) break; }
+    if (infaqBase < 0 && safeRows.some(r => Array.isArray(r) && r.length >= 13)) infaqBase = 7;
     let lastTglK = '';
     for (let i = 1; i < safeRows.length; i++) {
-      const r = safeRows[i] || [];
-      const kNo = String(r[0] ?? '').trim();
-      const kTglRaw = String(r[1] ?? '').trim();
-      const kKet = String(r[2] ?? '').trim();
-      const kMasuk = parseNominalLedger(r[3]);
-      const kKeluar = parseNominalLedger(r[4]);
-      const kSaldoRaw = String(r[5] ?? '').trim();
-      const kIsDivider = !kKet && !kMasuk && !kKeluar && !kSaldoRaw;
-      if (!kIsDivider && (kKet || kMasuk || kKeluar || kSaldoRaw)) {
+      const r = safeRows[i] || [], kNo = String(r[0] ?? '').trim(), kTglRaw = String(r[1] ?? '').trim(), kKet = String(r[2] ?? '').trim(), kMasuk = parseNominalLedger(r[3]), kKeluar = parseNominalLedger(r[4]), kSaldoRaw = String(r[5] ?? '').trim();
+      if (kKet || kMasuk || kKeluar || kSaldoRaw) {
         if (kTglRaw) lastTglK = formatHarTglSingkat(kTglRaw) || kTglRaw;
-        if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(kKet)) {
-          masukKonsumsi += kMasuk;
-          keluarKonsumsi += kKeluar;
-          konsumsiItems.push({
-            col1: kNo || lastTglK || '-',
-            tgl: formatHarTglSingkat(kTglRaw) || lastTglK || '-',
-            ket: kKet || '-',
-            masuk: kMasuk,
-            keluar: kKeluar,
-            saldo: kSaldoRaw
-          });
-        }
-        if (kSaldoRaw !== '') {
-          const ps = parseNominalLedger(kSaldoRaw);
-          if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps;
-        }
+        if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(kKet)) { masukKonsumsi += kMasuk; keluarKonsumsi += kKeluar; konsumsiItems.push({ col1: kNo || lastTglK || '-', ket: kKet || '-', masuk: kMasuk, keluar: kKeluar, saldo: kSaldoRaw }); }
+        if (kSaldoRaw !== '') { const ps = parseNominalLedger(kSaldoRaw); if (Number.isFinite(ps)) saldoAkhirKonsumsi = ps; }
       }
-
-      // Kelompok data kedua: Kas Infaq dari kolom H..M (infaqBase..infaqBase+5)
       if (infaqBase >= 0) {
-        const iNo = String(r[infaqBase] ?? '').trim();
-        const iTglRaw = String(r[infaqBase + 1] ?? '').trim();
-        const iKet = String(r[infaqBase + 2] ?? '').trim();
-        const iMasuk = parseNominalLedger(r[infaqBase + 3]);
-        const iKeluar = parseNominalLedger(r[infaqBase + 4]);
-        const iSaldoRaw = String(r[infaqBase + 5] ?? '').trim();
-        const iIsHeader = /^(NO|HARI\/TGL|KET\.?\s*KAS\s*I[NF]FAQ|MASUK|KELUAR|SALDO)$/i.test(iKet);
-        if (!iIsHeader && (iKet || iMasuk || iKeluar || iSaldoRaw)) {
+        const iNo = String(r[infaqBase] ?? '').trim(), iTglRaw = String(r[infaqBase + 1] ?? '').trim(), iKet = String(r[infaqBase + 2] ?? '').trim(), iMasuk = parseNominalLedger(r[infaqBase + 3]), iKeluar = parseNominalLedger(r[infaqBase + 4]), iSaldoRaw = String(r[infaqBase + 5] ?? '').trim();
+        if (!/^(NO|HARI\/TGL|KET\.?\s*KAS\s*I[NF]FAQ|MASUK|KELUAR|SALDO)$/i.test(iKet) && (iKet || iMasuk || iKeluar || iSaldoRaw)) {
           const iTglFmt = formatHarTglSingkat(iTglRaw);
-          if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(iKet)) {
-            masukInfaq += iMasuk;
-            keluarInfaq += iKeluar;
-            infaqItems.push({
-              col1: iNo || iTglFmt || '-',
-              tgl: iTglFmt || '-',
-              ket: iKet || '-',
-              masuk: iMasuk,
-              keluar: iKeluar,
-              saldo: iSaldoRaw
-            });
-          }
-          if (iSaldoRaw !== '') {
-            const ps = parseNominalLedger(iSaldoRaw);
-            if (Number.isFinite(ps)) saldoAkhirInfaq = ps;
-          }
+          if (!/^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(iKet)) { masukInfaq += iMasuk; keluarInfaq += iKeluar; infaqItems.push({ col1: iNo || iTglFmt || '-', ket: iKet || '-', masuk: iMasuk, keluar: iKeluar, saldo: iSaldoRaw }); }
+          if (iSaldoRaw !== '') { const ps = parseNominalLedger(iSaldoRaw); if (Number.isFinite(ps)) saldoAkhirInfaq = ps; }
         }
       }
     }
-
-    const saldoKonsumsi = saldoAkhirKonsumsi !== null ? saldoAkhirKonsumsi : (masukKonsumsi - keluarKonsumsi);
-    const saldoInfaq = saldoAkhirInfaq !== null ? saldoAkhirInfaq : (masukInfaq - keluarInfaq);
-    return {
-      konsumsi: { items: konsumsiItems, masuk: masukKonsumsi, keluar: keluarKonsumsi, saldo: saldoKonsumsi },
-      infaq: { items: infaqItems, masuk: masukInfaq, keluar: keluarInfaq, saldo: saldoInfaq },
-      totalSaldo: saldoKonsumsi + saldoInfaq
-    };
+    const saldoKonsumsi = saldoAkhirKonsumsi !== null ? saldoAkhirKonsumsi : (masukKonsumsi - keluarKonsumsi), saldoInfaq = saldoAkhirInfaq !== null ? saldoAkhirInfaq : (masukInfaq - keluarInfaq);
+    return { konsumsi: { items: konsumsiItems, masuk: masukKonsumsi, keluar: keluarKonsumsi, saldo: saldoKonsumsi }, infaq: { items: infaqItems, masuk: masukInfaq, keluar: keluarInfaq, saldo: saldoInfaq }, totalSaldo: saldoKonsumsi + saldoInfaq };
   }
-
-  function setKasTahunanView(view, btn) {
-    aktifKasView = view || 'KONSUMSI';
-    document.querySelectorAll('.kas-flt').forEach(b => {
-      const isAct = b === btn || (!btn && b.dataset.kas === aktifKasView);
-      b.classList.toggle('active', isAct);
-      b.classList.toggle('btn-outline', !isAct);
-    });
-    renderKasTahunanPanel();
-  }
-
+  function setKasTahunanView(view, btn) { aktifKasView = view || 'KONSUMSI'; document.querySelectorAll('.kas-flt').forEach(b => { const isAct = b === btn || (!btn && b.dataset.kas === aktifKasView); b.classList.toggle('active', isAct); b.classList.toggle('btn-outline', !isAct); }); renderKasTahunanPanel(); }
   function buildKasTableHtml(title, blk) {
-    const rowsHtml = blk.items.length ? blk.items.map(it => `
-      <tr>
-        <td style="text-align:center;white-space:nowrap;">${escapeHtml(it.col1)}</td>
-        <td class="lbl">${escapeHtml(it.ket)}</td>
-        <td class="num">${it.masuk ? formatAngkaTitikLedger(it.masuk) : '-'}</td>
-        <td class="num">${it.keluar ? formatAngkaTitikLedger(it.keluar) : '-'}</td>
-        <td class="num">${it.saldo ? formatSelLedger(it.saldo) : '-'}</td>
-      </tr>
-    `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:10px;">Belum ada data ${escapeHtml(title)}.</td></tr>`;
-
-    return `
-      <div class="kas-tbl-wrap">
-        <table class="ringkas-tbl">
-          <thead>
-            <tr><th colspan="5" style="background:#064e2b;color:#fffbe0;text-align:left;">${escapeHtml(title)} — Saldo Akhir: ${formatRupiahLedger(blk.saldo)}</th></tr>
-            <tr><th style="width:74px;">No/Tgl</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Saldo</th></tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2">Total ${escapeHtml(title)}</td>
-              <td class="num">${formatRupiahLedger(blk.masuk)}</td>
-              <td class="num">${formatRupiahLedger(blk.keluar)}</td>
-              <td class="num">${formatRupiahLedger(blk.saldo)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    `;
+    return `<div class="kas-tbl-wrap"><table class="ringkas-tbl"><thead><tr><th colspan="5" style="background:#064e2b;color:#fffbe0;text-align:left;">${escapeHtml(title)} — Saldo Akhir: ${formatRupiahLedger(blk.saldo)}</th></tr><tr><th style="width:74px;">No/Tgl</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Saldo</th></tr></thead><tbody>${blk.items.map(it => `<tr><td style="text-align:center;white-space:nowrap;">${escapeHtml(it.col1)}</td><td class="lbl">${escapeHtml(it.ket)}</td><td class="num">${it.masuk ? formatAngkaTitikLedger(it.masuk) : '-'}</td><td class="num">${it.keluar ? formatAngkaTitikLedger(it.keluar) : '-'}</td><td class="num">${it.saldo ? formatSelLedger(it.saldo) : '-'}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total ${escapeHtml(title)}</td><td class="num">${formatRupiahLedger(blk.masuk)}</td><td class="num">${formatRupiahLedger(blk.keluar)}</td><td class="num">${formatRupiahLedger(blk.saldo)}</td></tr></tfoot></table></div>`;
   }
-
   function renderKasTahunanPanel() {
-    const box = document.getElementById('kasTahunanSummary');
-    if (!box || currentSheet !== 'KAS KONSUMSI & INFAQ') return;
+    const box = document.getElementById('kasTahunanSummary'); if (!box || currentSheet !== 'KAS KONSUMSI & INFAQ') return;
     const data = hitungKasTahunan(currentRows);
-
-    const cardsHtml = `
-      <div class="kas-saldo-grid">
-        <div class="kas-card">
-          <div class="k-lbl">Saldo Akhir Kas Konsumsi</div>
-          <div class="k-val" style="color:${data.konsumsi.saldo < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(data.konsumsi.saldo)}</div>
-          <div class="k-sub">Masuk: ${formatRupiahLedger(data.konsumsi.masuk)} • Keluar: ${formatRupiahLedger(data.konsumsi.keluar)}</div>
-        </div>
-        <div class="kas-card infaq">
-          <div class="k-lbl">Saldo Akhir Kas Infaq</div>
-          <div class="k-val" style="color:${data.infaq.saldo < 0 ? '#b91c1c' : '#0f766e'};">${formatRupiahLedger(data.infaq.saldo)}</div>
-          <div class="k-sub">Masuk: ${formatRupiahLedger(data.infaq.masuk)} • Keluar: ${formatRupiahLedger(data.infaq.keluar)}</div>
-        </div>
-        <div class="kas-card total">
-          <div class="k-lbl">Gabungan Saldo Akhir</div>
-          <div class="k-val" style="color:${data.totalSaldo < 0 ? '#b91c1c' : '#064e2b'};">${formatRupiahLedger(data.totalSaldo)}</div>
-          <div class="k-sub">Konsumsi + Infaq</div>
-        </div>
-      </div>
-    `;
-
-    let tablesHtml = '';
-    if (aktifKasView === 'KONSUMSI') tablesHtml = buildKasTableHtml('Kas Konsumsi', data.konsumsi);
-    else if (aktifKasView === 'INFAQ') tablesHtml = buildKasTableHtml('Kas Infaq', data.infaq);
-    else tablesHtml = `<div class="ringkas-split-grid">${buildKasTableHtml('Kas Konsumsi', data.konsumsi)}${buildKasTableHtml('Kas Infaq', data.infaq)}</div>`;
-
+    const cardsHtml = `<div class="kas-saldo-grid"><div class="kas-card"><div class="k-lbl">Saldo Akhir Kas Konsumsi</div><div class="k-val" style="color:${data.konsumsi.saldo < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(data.konsumsi.saldo)}</div><div class="k-sub">Masuk: ${formatRupiahLedger(data.konsumsi.masuk)} • Keluar: ${formatRupiahLedger(data.konsumsi.keluar)}</div></div><div class="kas-card infaq"><div class="k-lbl">Saldo Akhir Kas Infaq</div><div class="k-val" style="color:${data.infaq.saldo < 0 ? '#b91c1c' : '#0f766e'};">${formatRupiahLedger(data.infaq.saldo)}</div><div class="k-sub">Masuk: ${formatRupiahLedger(data.infaq.masuk)} • Keluar: ${formatRupiahLedger(data.infaq.keluar)}</div></div><div class="kas-card total"><div class="k-lbl">Gabungan Saldo Akhir</div><div class="k-val">${formatRupiahLedger(data.totalSaldo)}</div><div class="k-sub">Konsumsi + Infaq</div></div></div>`;
+    const tablesHtml = aktifKasView === 'KONSUMSI' ? buildKasTableHtml('Kas Konsumsi', data.konsumsi) : aktifKasView === 'INFAQ' ? buildKasTableHtml('Kas Infaq', data.infaq) : `<div class="ringkas-split-grid">${buildKasTableHtml('Kas Konsumsi', data.konsumsi)}${buildKasTableHtml('Kas Infaq', data.infaq)}</div>`;
     box.innerHTML = cardsHtml + tablesHtml;
   }
 
   function renderTable(dataset) {
-    if (currentSheet === 'LAPORAN KONSUMSI') {
-      renderLaporanKonsumsitab(dataset.rows || []);
-      return;
-    }
+    if (currentSheet === 'LAPORAN KONSUMSI') { renderLaporanKonsumsitab(dataset.rows || []); return; }
     const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
-    if (currentSheet === 'KAS KONSUMSI & INFAQ') {
-      renderKasTahunanPanel();
-      document.getElementById('tableContainer')?.classList.add('hidden');
-      return;
-    }
-    if (currentSheet === 'REKAP PENGEMBANGAN') {
-      renderPengembanganPanel();
-      muatPengeluaranPengembanganJikaPerlu();
-      if (aktifPengView !== 'ALL') {
-        document.getElementById('tableContainer')?.classList.add('hidden');
-        return;
-      }
-      document.getElementById('tableContainer')?.classList.remove('hidden');
-    }
-    const container = document.getElementById('tableContainer');
-    updateLedgerSummary(rows);
+    if (currentSheet === 'KAS KONSUMSI & INFAQ') { renderKasTahunanPanel(); document.getElementById('tableContainer')?.classList.add('hidden'); return; }
+    if (currentSheet === 'REKAP PENGEMBANGAN') { renderPengembanganPanel(); muatPengeluaranPengembanganJikaPerlu(); if (aktifPengView !== 'ALL') { document.getElementById('tableContainer')?.classList.add('hidden'); return; } document.getElementById('tableContainer')?.classList.remove('hidden'); }
+    const container = document.getElementById('tableContainer'); updateLedgerSummary(rows);
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
-
     const header = rows[0], headerBg = bgRows[0] || [], pengIdx = hasPeng ? header.length - 1 : -1;
-
     if (LEDGER_SHEETS.has(currentSheet)) {
-      const map = deteksiKolomLedger(rows);
-      const isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet);
-      const isInfaqSheet = currentSheet === 'PENGELUARAN INFAQ';
-      const cols = [
-        { key: 'no', label: 'No', cls: 'ctr' },
-        { key: 'id', label: isHarTglSheet ? 'HarTgl' : 'NIM / Hari', cls: 'ctr' },
-        { key: 'nama', label: 'Keterangan', cls: 'col-ket' },
-        { key: 'masuk', label: 'Masuk', cls: 'num' },
-        { key: 'keluar', label: 'Keluar', cls: 'num' },
-        { key: 'saldo', label: 'Saldo', cls: 'num' }
-      ];
-      let html = '<table class="data-tbl ledger-fit"><thead><tr>';
-      cols.forEach(c => { html += `<th class="${c.cls}">${escapeHtml(c.label)}</th>`; });
-      html += '</tr></thead><tbody>';
-      const startIdx = map.hasSubHeader ? 2 : 1;
-      let lastHarTgl = '', lastNo = '';
+      const map = deteksiKolomLedger(rows), isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet), isInfaqSheet = currentSheet === 'PENGELUARAN INFAQ';
+      const cols = [{ key: 'no', label: 'No', cls: 'ctr' }, { key: 'id', label: isHarTglSheet ? 'HarTgl' : 'NIM / Hari', cls: 'ctr' }, { key: 'nama', label: 'Keterangan', cls: 'col-ket' }, { key: 'masuk', label: 'Masuk', cls: 'num' }, { key: 'keluar', label: 'Keluar', cls: 'num' }, { key: 'saldo', label: 'Saldo', cls: 'num' }];
+      let html = '<table class="data-tbl ledger-fit"><thead><tr>' + cols.map(c => `<th class="${c.cls}">${escapeHtml(c.label)}</th>`).join('') + '</tr></thead><tbody>';
+      const startIdx = map.hasSubHeader ? 2 : 1; let lastHarTgl = '', lastNo = '';
       for (let i = startIdx; i < rows.length; i++) {
-        const r = rows[i] || [], bgRow = bgRows[i] || [];
-        if (i === startIdx && isSubHeaderLedger(r)) continue;
-        const ketRaw = String(r[map.nama] ?? '').trim();
-        const isTotalRow = /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ketRaw);
-        const rawHarTglSource = map.hasSplitHarTgl ? `${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`.trim() : String(r[map.id] ?? '').trim();
-        const harTglFormatted = isHarTglSheet ? formatHarTglSingkat(rawHarTglSource) : rawHarTglSource;
-        let harTglEff = harTglFormatted;
-        if (isInfaqSheet && !isTotalRow) {
-          if (harTglFormatted) {
-            lastHarTgl = harTglFormatted;
-            harTglEff = harTglFormatted;
-          } else if (lastHarTgl) {
-            harTglEff = lastHarTgl;
-          }
-        }
-        const rawNoSource = String(r[map.no] ?? '').trim();
-        const noClean = isLabelTahun(rawNoSource) ? '' : rawNoSource;
-        let noEff = noClean;
-        if (isInfaqSheet && !isTotalRow) { if (harTglFormatted) { noEff = noClean || lastNo; if (noClean) lastNo = noClean; } else if (ketRaw && lastNo && harTglEff) noEff = noClean || lastNo; }
-        html += '<tr>';
-        cols.forEach(c => {
-          let val = '', idx = map[c.key];
-          if (c.key === 'no') val = isInfaqSheet ? noEff : noClean;
-          else if (c.key === 'id') { val = isInfaqSheet ? harTglEff : harTglFormatted; idx = map.har; }
-          else if (c.key === 'masuk' || c.key === 'keluar' || c.key === 'saldo') val = formatSelLedger(r[idx] ?? '');
-          else val = r[idx] ?? '';
-          const bg = normalisasiBgHex(bgRow[idx]);
-          html += `<td class="${c.cls}"${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
-        });
-        html += '</tr>';
+        const r = rows[i] || [], bgRow = bgRows[i] || []; if (i === startIdx && isSubHeaderLedger(r)) continue;
+        const ketRaw = String(r[map.nama] ?? '').trim(), isTotalRow = /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ketRaw);
+        const harTglFormatted = isHarTglSheet ? formatHarTglSingkat(map.hasSplitHarTgl ? `${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`.trim() : String(r[map.id] ?? '').trim()) : String(r[map.id] ?? '').trim();
+        let harTglEff = harTglFormatted; if (isInfaqSheet && !isTotalRow) { if (harTglFormatted) { lastHarTgl = harTglFormatted; harTglEff = harTglFormatted; } else if (lastHarTgl) harTglEff = lastHarTgl; }
+        const noClean = isLabelTahun(String(r[map.no] ?? '').trim()) ? '' : String(r[map.no] ?? '').trim();
+        let noEff = noClean; if (isInfaqSheet && !isTotalRow) { if (harTglFormatted) { noEff = noClean || lastNo; if (noClean) lastNo = noClean; } else if (ketRaw && lastNo && harTglEff) noEff = noClean || lastNo; }
+        html += '<tr>' + cols.map(c => { let val = '', idx = map[c.key]; if (c.key === 'no') val = isInfaqSheet ? noEff : noClean; else if (c.key === 'id') { val = isInfaqSheet ? harTglEff : harTglFormatted; idx = map.har; } else if (['masuk', 'keluar', 'saldo'].includes(c.key)) val = formatSelLedger(r[idx] ?? ''); else val = r[idx] ?? ''; const bg = normalisasiBgHex(bgRow[idx]); return `<td class="${c.cls}"${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`; }).join('') + '</tr>';
       }
-      container.innerHTML = html + '</tbody></table>';
-      renderTfBelumDiambilBanner(rows);
-      return;
+      container.innerHTML = html + '</tbody></table>'; renderTfBelumDiambilBanner(rows); return;
     }
-
     if (currentSheet === 'REKAP BULANAN') {
       const colGroup = header.map((_, i) => i === 0 ? '<col style="width:40px;" />' : i === 1 ? '<col style="width:58px;" />' : i === 2 ? '<col style="width:225px;" />' : i === pengIdx ? '<col style="width:124px;" />' : '<col style="width:66px;" />').join('');
-      let html = `<div class="rekap-scroll"><div class="rekap-stage" id="rekapStage"><div class="rekap-sheet" id="rekapSheet"><div class="table-wrap"><table class="rekap-fit-tbl"><colgroup>${colGroup}</colgroup><thead><tr>`;
-      header.forEach((h, i) => {
-        const hBg = normalisasiBgHex(headerBg[i]);
-        html += `<th class="${i === 2 ? 'col-nama' : ''}${i === pengIdx ? ' gap-before' : ''}"${hBg ? ` style="background:${hBg};color:${warnaTeksKontras(hBg)};"` : ''}>${escapeHtml(h || '')}</th>`;
-      });
-      html += '</tr></thead><tbody>';
+      let html = `<div class="rekap-scroll"><div class="rekap-stage" id="rekapStage"><div class="rekap-sheet" id="rekapSheet"><div class="table-wrap"><table class="rekap-fit-tbl"><colgroup>${colGroup}</colgroup><thead><tr>` + header.map((h, i) => `<th class="${i === 2 ? 'col-nama' : ''}${i === pengIdx ? ' gap-before' : ''}">${escapeHtml(h || '')}</th>`).join('') + '</tr></thead><tbody>';
       for (let i = 1; i < rows.length; i++) {
         const bgRow = bgRows[i] || [], isKeluar = cekStatusKeluarRekap(rows[i], bgRow);
-        html += `<tr${isKeluar ? ' class="row-keluar"' : ''}>`;
-        rows[i].forEach((c, ci) => {
-          const strVal = String(c ?? '').trim(), cellBg = normalisasiBgHex(bgRow[ci]);
-          let styleAttr = '';
-          if (!isKeluar) {
-            if (/^\d+$/.test(strVal) && Number(strVal) === 265) styleAttr = ' style="background:#ffff00;color:#000;font-weight:900;"';
-            else if (cellBg) styleAttr = ` style="background:${cellBg};color:${warnaTeksKontras(cellBg)};"`;
-          }
-          html += `<td class="${ci === 0 ? 'col-no' : ci === 1 ? 'col-nim' : ci === 2 ? 'col-nama' : ci === pengIdx ? 'col-peng' : 'col-bln'}${ci === pengIdx ? ' gap-before' : ''}"${styleAttr} title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
-        });
-        html += '</tr>';
+        html += `<tr${isKeluar ? ' class="row-keluar"' : ''}>` + rows[i].map((c, ci) => { const strVal = String(c ?? '').trim(), cellBg = normalisasiBgHex(bgRow[ci]); const styleAttr = !isKeluar ? ((/^\d+$/.test(strVal) && Number(strVal) === 265) ? ' style="background:#ffff00;color:#000;font-weight:900;"' : (cellBg ? ` style="background:${cellBg};color:${warnaTeksKontras(cellBg)};"` : '')) : ''; return `<td class="${ci === 0 ? 'col-no' : ci === 1 ? 'col-nim' : ci === 2 ? 'col-nama' : ci === pengIdx ? 'col-peng' : 'col-bln'}${ci === pengIdx ? ' gap-before' : ''}"${styleAttr}>${escapeHtml(strVal)}</td>`; }).join('') + '</tr>';
       }
-      container.innerHTML = html + '</tbody></table></div></div></div></div>';
-      requestAnimationFrame(sesuaikanSkalaRekap);
-      return;
+      container.innerHTML = html + '</tbody></table></div></div></div></div>'; requestAnimationFrame(sesuaikanSkalaRekap); return;
     }
-
-    const qActive = Boolean((document.getElementById('sheetSearch')?.value || '').trim());
-    const useMerge = !qActive && (currentSheet === 'Sheet4' || currentSheet === 'DATA REKAP') && Array.isArray(currentMerges) && currentMerges.length > 0;
-    const mergeStart = new Map();
-    const mergeSkip = new Set();
-    if (useMerge) {
-      currentMerges.forEach(m => {
-        if (!m || m.row < 0 || m.col < 0) return;
-        const rSpan = Math.max(1, Number(m.rowspan || 1));
-        const cSpan = Math.max(1, Number(m.colspan || 1));
-        mergeStart.set(`${m.row},${m.col}`, { row: m.row, col: m.col, rowspan: rSpan, colspan: cSpan });
-        for (let rr = m.row; rr < m.row + rSpan; rr++) {
-          for (let cc = m.col; cc < m.col + cSpan; cc++) {
-            if (rr !== m.row || cc !== m.col) mergeSkip.add(`${rr},${cc}`);
-          }
-        }
-      });
-    }
-
-    const colGroupHtml = (useMerge && Array.isArray(currentColWidths) && currentColWidths.length)
-      ? `<colgroup>${header.map((_, idx) => {
-          const w = Number(currentColWidths[idx] || 0);
-          const px = w > 0 ? Math.max(46, Math.min(360, Math.round(w * 0.88))) : (idx === 0 ? 64 : 96);
-          return `<col style="width:${px}px;" />`;
-        }).join('')}</colgroup>`
-      : '';
-
-    const freezeClass = FREEZE_SHEETS.has(currentSheet) ? ' freeze-cols' : '';
-    const mergedClass = useMerge ? ' sheet-merged' : '';
-    let html = `<table class="data-tbl${freezeClass}${mergedClass}">${colGroupHtml}<thead><tr>`;
-    header.forEach((h, idx) => {
-      if (mergeSkip.has(`0,${idx}`)) return;
-      const m = mergeStart.get(`0,${idx}`);
-      const spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : '';
-      const hBg = normalisasiBgHex(headerBg[idx]);
-      html += `<th${spanAttr}${hBg ? ` style="background:${hBg};color:${warnaTeksKontras(hBg)};"` : ''}>${escapeHtml(h || '')}</th>`;
-    });
-    html += '</tr></thead><tbody>';
+    const qActive = Boolean((document.getElementById('sheetSearch')?.value || '').trim()), useMerge = !qActive && ['Sheet4', 'DATA REKAP'].includes(currentSheet) && Array.isArray(currentMerges) && currentMerges.length > 0;
+    const mergeStart = new Map(), mergeSkip = new Set();
+    if (useMerge) currentMerges.forEach(m => { if (!m || m.row < 0 || m.col < 0) return; const rSpan = Math.max(1, Number(m.rowspan || 1)), cSpan = Math.max(1, Number(m.colspan || 1)); mergeStart.set(`${m.row},${m.col}`, { row: m.row, col: m.col, rowspan: rSpan, colspan: cSpan }); for (let rr = m.row; rr < m.row + rSpan; rr++) for (let cc = m.col; cc < m.col + cSpan; cc++) if (rr !== m.row || cc !== m.col) mergeSkip.add(`${rr},${cc}`); });
+    const freezeClass = FREEZE_SHEETS.has(currentSheet) ? ' freeze-cols' : '', mergedClass = useMerge ? ' sheet-merged' : '';
+    let html = `<table class="data-tbl${freezeClass}${mergedClass}"><thead><tr>` + header.map((h, idx) => { if (mergeSkip.has(`0,${idx}`)) return ''; const m = mergeStart.get(`0,${idx}`), spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : ''; return `<th${spanAttr}>${escapeHtml(h || '')}</th>`; }).join('') + '</tr></thead><tbody>';
     for (let i = 1; i < rows.length; i++) {
       const bgRow = bgRows[i] || [];
-      html += '<tr>';
-      for (let ci = 0; ci < header.length; ci++) {
-        if (mergeSkip.has(`${i},${ci}`)) continue;
-        const m = mergeStart.get(`${i},${ci}`);
-        const spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : '';
-        const bg = normalisasiBgHex(bgRow[ci]);
-        const styleParts = [];
-        if (bg) styleParts.push(`background:${bg}`, `color:${warnaTeksKontras(bg)}`);
-        if (useMerge && m && m.colspan > 1) styleParts.push('text-align:center', 'font-weight:800');
-        const styleAttr = styleParts.length ? ` style="${styleParts.join(';')}"` : '';
-        html += `<td${spanAttr}${styleAttr}>${escapeHtml(rows[i][ci] ?? '')}</td>`;
-      }
-      html += '</tr>';
+      html += '<tr>' + Array.from({ length: header.length }, (_, ci) => { if (mergeSkip.has(`${i},${ci}`)) return ''; const m = mergeStart.get(`${i},${ci}`), spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : '', bg = normalisasiBgHex(bgRow[ci]); return `<td${spanAttr}${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''}>${escapeHtml(rows[i][ci] ?? '')}</td>`; }).join('') + '</tr>';
     }
-    container.innerHTML = html + '</tbody></table>';
-    renderTfBelumDiambilBanner(rows);
+    container.innerHTML = html + '</tbody></table>'; renderTfBelumDiambilBanner(rows);
   }
 
   function filterTable() {
-    if (currentSheet === 'LAPORAN KONSUMSI') {
-      renderLaporanKonsumsitab(currentRows);
-      return;
-    }
+    if (currentSheet === 'LAPORAN KONSUMSI') { renderLaporanKonsumsitab(currentRows); return; }
     if (!currentRows.length) return renderTable({ rows: [], bg: [], hasPeng: false });
     const q = document.getElementById('sheetSearch').value.toLowerCase();
     let baseRows = currentRows, baseBg = currentBgColors;
     if (currentSheet === 'REKAP BULANAN') { const cleaned = bersihkanHeaderRekapBulanan(currentRows, currentBgColors); baseRows = cleaned.rows; baseBg = cleaned.bg; }
-    if (q) {
-      const fRows = [baseRows[0]], fBg = [baseBg[0] || []];
-      for (let i = 1; i < baseRows.length; i++) { if (baseRows[i].some(cell => String(cell).toLowerCase().includes(q))) { fRows.push(baseRows[i]); fBg.push(baseBg[i] || []); } }
-      baseRows = fRows; baseBg = fBg;
-    }
+    if (q) { const fRows = [baseRows[0]], fBg = [baseBg[0] || []]; for (let i = 1; i < baseRows.length; i++) if (baseRows[i].some(cell => String(cell).toLowerCase().includes(q))) { fRows.push(baseRows[i]); fBg.push(baseBg[i] || []); } baseRows = fRows; baseBg = fBg; }
     renderTable(getDatasetForGroup(baseRows, baseBg, aktifRekapGroup));
   }
 
-  async function kirimPayloadKeSheet(payload) {
-    await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-  }
+  async function kirimPayloadKeSheet(payload) { await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); }
   async function flushPendingQueue(manual = false) {
     const statusEl = document.getElementById('saveStatus'), queue = getPendingQueue();
     if (!queue.length) { if (manual) statusEl.textContent = 'Tidak ada antrean offline.'; return; }
     if (!navigator.onLine) { if (manual) statusEl.textContent = `Masih offline (${queue.length}).`; return; }
-    const sisa = [];
-    for (const item of queue) { try { await kirimPayloadKeSheet(item); } catch { sisa.push(item); } }
-    setPendingQueue(sisa);
-    statusEl.textContent = sisa.length ? `Sisa antrean: ${sisa.length}.` : 'Semua antrean terkirim.';
+    const sisa = []; for (const item of queue) { try { await kirimPayloadKeSheet(item); } catch { sisa.push(item); } }
+    setPendingQueue(sisa); statusEl.textContent = sisa.length ? `Sisa antrean: ${sisa.length}.` : 'Semua antrean terkirim.';
   }
   function simpanKeSheet() {
     const statusEl = document.getElementById('saveStatus'), { sumK, sumI, sumT, sumRibu } = hitungRekapItems();
@@ -3034,8 +2021,7 @@
     kirimPayloadKeSheet(payload).then(() => { statusEl.textContent = 'Terkirim.'; setTimeout(() => { if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true); }, 1500); }).catch(() => { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); });
   }
   function kirimWA() {
-    const { totalRp } = hitungRekapItems();
-    const rincian = itemsBulan.map((it, i) => `${i + 1}. ${getItemBulanLabel(it)}: Rp ${formatAngka(getItemNominalRb(it) * 1000)}`).join('%0A');
+    const { totalRp } = hitungRekapItems(), rincian = itemsBulan.map((it, i) => `${i + 1}. ${getItemBulanLabel(it)}: Rp ${formatAngka(getItemNominalRb(it) * 1000)}`).join('%0A');
     window.open(`https://wa.me/?text=${encodeURIComponent(`Assalamu'alaikum. Bukti Syahriyah Darul Falah\nNama: ${document.getElementById('pvNama').textContent}\nNIM: ${document.getElementById('pvNim').textContent}\nTotal: Rp ${formatAngka(totalRp)}`) + '%0A' + rincian}`, '_blank');
   }
 
