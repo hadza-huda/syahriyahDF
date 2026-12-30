@@ -1,10 +1,13 @@
-const CACHE_NAME = 'syahriyah-df-v17';
+const CACHE_NAME = 'syahriyah-df-v18';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   './logo.png',
+  './back.png',
   './ttd.png',
   './setempel.png',
   './Cinzel.woff2',
@@ -15,7 +18,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+      .then((cache) => cache.addAll(CORE_ASSETS))
       .then(() => self.skipWaiting())
   );
 });
