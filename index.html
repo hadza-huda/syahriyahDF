@@ -665,34 +665,39 @@
   font-size: 11px;
   white-space: nowrap;
 }
+/* Warna hijau + rapatkan teks terbilang ke titik dua */
 .kw-terbilang,
-.terbilang-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  box-sizing: border-box;
-  border: 1.5px solid #065f46;
-  background: #f0fdf4;
-  padding: 5px 8px;
-  margin-top: 4px;
-  font-size: 12px;
+.terbilang-box,
+.terbilang-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  color: #065f46 !important;
 }
 
 .kw-terbilang strong,
-.terbilang-label {
-  flex: 0 0 auto;
-  border-right: 1px solid #065f46;
-  padding-right: 8px;
-  white-space: nowrap;
+.kw-terbilang .terbilang-label,
+.terbilang-box strong,
+.terbilang-box .terbilang-label {
+  flex: 0 0 auto !important;
+  color: #065f46 !important;
+  border-right: none !important;
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+  white-space: nowrap !important;
 }
 
 .kw-terbilang span,
-.terbilang-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-style: italic;
+.kw-terbilang .terbilang-text,
+.terbilang-box span,
+.terbilang-box .terbilang-text {
+  flex: 0 1 auto !important;
+  margin-left: 0 !important;
+  color: #065f46 !important;
 }
+.kw-terbilang td:first-child { width: 1%; white-space: nowrap; color: #065f46; }
+.kw-terbilang td:last-child { text-align: left !important; padding-left: 6px !important; color: #065f46; }
   </style>
 </head>
 <body>
