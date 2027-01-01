@@ -759,6 +759,70 @@
   font-size: 10.5px !important;
   min-width: 0 !important;
 }
+  /* Perkecil & naikkan batas bawah kertas kwitansi */
+.kw-footer,
+.kw-bottom,
+.kw-ttd-wrap {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  margin-top: 2px !important;
+  padding-bottom: 0 !important;
+  line-height: 1.18 !important;
+}
+
+.kw-rek {
+  font-size: 10.5px !important;
+  line-height: 1.22 !important;
+}
+
+.kw-ttd-grid,
+.kw-ttd-row,
+.kw-ttd-group {
+  flex: 1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  text-align: center !important;
+}
+
+.kw-ttd-col,
+.kw-ttd-box {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+}
+
+.kw-ttd-col img,
+.kw-ttd-box img,
+.kw-ttd-group img {
+  max-height: 30px !important;
+  width: auto !important;
+  margin: -2px 0 -4px !important;
+  object-fit: contain !important;
+}
+
+.kw-ttd-role {
+  font-size: 10.5px !important;
+  line-height: 1.1 !important;
+  margin-bottom: 2px !important;
+}
+
+.kw-ttd-line,
+.kw-ttd-name {
+  margin-top: auto !important;
+  padding-top: 1px !important;
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+}
 </style>
 </head>
 <body>
