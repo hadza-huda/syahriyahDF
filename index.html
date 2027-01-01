@@ -495,49 +495,91 @@
 
     /* ===== KWITANSI PREVIEW ===== */
     .kw-scroll { width: 100%; overflow: hidden; display: flex; justify-content: center; padding: 2px 0 8px; }
-    .kw-stage { position: relative; width: 100%; max-width: 780px; margin: 0 auto; }
+    .kw-stage { position: relative; width: 100%; max-width: 740px; margin: 0 auto; }
     #kwitansi-preview, #kwitansi-preview *:not(.kw-bismillah-txt) { font-family: 'Segoe UI', Arial, sans-serif; }
-    #kwitansi-preview { display: flex; width: 780px; min-width: 780px; transform-origin: top left; border: 2px solid #0d8a4b; background: #fff; color: #000; }
-    .kw-strip { width: 48px; background: #0d8a4b; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .kw-strip span { transform: rotate(-90deg); white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: 6px; }
-    .kw-body { flex: 1; padding: 10px 14px 12px; }
-    .kw-header { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 6px; }
-    .kw-header-left { display: flex; align-items: center; gap: 10px; }
-    .kw-logo { width: 56px; height: 56px; object-fit: contain; }
+    #kwitansi-preview { display: flex; width: 740px; min-width: 740px; transform-origin: top left; border: 2px solid #0d8a4b; background: #fff; color: #000; }
+    .kw-strip { width: 44px; background: #0d8a4b; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kw-strip span { transform: rotate(-90deg); white-space: nowrap; font-size: 24px; font-weight: 800; letter-spacing: 5px; }
+    .kw-body { flex: 1; padding: 8px 12px 10px; }
+    .kw-header { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 5px; }
+    .kw-header-left { display: flex; align-items: center; gap: 8px; }
+    .kw-logo { width: 52px; height: 52px; object-fit: contain; }
     .kw-title-box { min-width: 0; }
-    .kw-title-box h2 { margin: 0; font-size: 14px; color: #0d8a4b; font-weight: 700; white-space: nowrap; }
-    .kw-title-box .badge-df { display: inline-block; background: #0d8a4b; color: #fff; font-weight: 800; font-size: 17px; padding: 1px 8px; margin: 2px 0; white-space: nowrap; }
-    .kw-title-box p { margin: 0; font-size: 10px; color: #0d8a4b; font-style: italic; font-weight: 700; white-space: nowrap; }
-    .kw-bismillah-txt { direction: rtl; text-align: center; color: #0d8a4b; font-family: 'KaligrafiDF', 'Amiri', serif !important; font-size: 26px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+    .kw-title-box h2 { margin: 0; font-size: 13.5px; color: #0d8a4b; font-weight: 700; white-space: nowrap; }
+    .kw-title-box .badge-df { display: inline-block; background: #0d8a4b; color: #fff; font-weight: 800; font-size: 16px; padding: 1px 7px; margin: 2px 0; white-space: nowrap; }
+    .kw-title-box p { margin: 0; font-size: 9.5px; color: #0d8a4b; font-style: italic; font-weight: 700; white-space: nowrap; }
+    .kw-bismillah-txt { direction: rtl; text-align: center; color: #0d8a4b; font-family: 'KaligrafiDF', 'Amiri', serif !important; font-size: 24px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
     .kw-header-right { text-align: right; white-space: nowrap; }
-    .kw-tgl-row { font-size: 12px; font-weight: 700; color: #0d8a4b; margin-bottom: 6px; }
-    .kw-tgl-row span.val { color: #000; margin-left: 10px; }
-    .kw-badge-bukti { background: #0d8a4b; color: #fff; font-weight: 800; font-size: 15px; padding: 4px 14px; display: inline-block; }
-    .kw-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin: 6px 0 4px; }
+    .kw-tgl-row { font-size: 11.5px; font-weight: 700; color: #0d8a4b; margin-bottom: 4px; }
+    .kw-tgl-row span.val { color: #000; margin-left: 8px; }
+    .kw-badge-bukti { background: #0d8a4b; color: #fff; font-weight: 800; font-size: 14px; padding: 3px 12px; display: inline-block; }
+    .kw-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin: 5px 0 4px; }
     .kw-meta .lbl { color: #0d8a4b; }
     .kw-meta .val { color: #000; text-transform: uppercase; }
-    table.kw-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
-    table.kw-table th { background: #0d8a4b; color: #fff; border: 1px solid #111; padding: 4px 6px; }
-    table.kw-table td { border: 1px solid #111; padding: 4px 7px; height: 24px; }
+    table.kw-table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: fixed; }
+    table.kw-table th { background: #0d8a4b; color: #fff; border: 1px solid #111; padding: 3.5px 6px; }
+    table.kw-table td { border: 1px solid #111; padding: 3.5px 7px; height: 22px; }
     table.kw-table tbody tr.row-alt td { background: #eef7f1; }
     table.kw-table tbody tr.row-total td { background: #e6f4ec; }
-    .kw-no { width: 44px; text-align: center; font-weight: 700; }
-    .kw-nom { width: 155px; }
+    .kw-no { width: 42px; text-align: center; font-weight: 700; }
+    .kw-nom { width: 145px; }
     .kw-nom-wrap { display: flex; justify-content: space-between; font-weight: 700; }
-    .kw-rincian-cell { font-size: 11px; font-weight: 700; }
+    .kw-rincian-cell { font-size: 10.5px; font-weight: 700; }
     .kw-total-val { font-weight: 800; }
-    .kw-terbilang { display: flex; border: 1px solid #0d8a4b; background: #e8f5ee; margin-top: 5px; margin-bottom: 10px; font-size: 12px; }
-    .kw-terbilang .lbl { background: #fff; color: #0d8a4b; font-weight: 800; padding: 4px 8px; border-right: 1px solid #0d8a4b; }
-    .kw-terbilang .val { padding: 4px 10px; font-style: italic; font-weight: 600; }
-    .kw-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; }
-    .kw-bank { color: #0d8a4b; line-height: 1.38; font-weight: 600; }
-    .kw-signs { display: flex; gap: 22px; text-align: center; }
-    .kw-sign-box { position: relative; width: 126px; color: #0d8a4b; font-weight: 600; }
-    .kw-sign-box img.ttd { position: relative; display: block; margin: 2px auto -18px; height: 54px; max-width: 118px; object-fit: contain; z-index: 2; }
-    .stempel-biru { position: absolute; left: 50%; top: 8px; width: 98px; height: 98px; transform: translateX(-50%) rotate(-12deg); opacity: 0.8; z-index: 1; object-fit: contain; }
+    .kw-terbilang { display: flex; border: 1px solid #0d8a4b; background: #e8f5ee; margin-top: 4px; margin-bottom: 6px; font-size: 11.5px; }
+    .kw-terbilang .lbl { background: #fff; color: #0d8a4b; font-weight: 800; padding: 3.5px 8px; border-right: 1px solid #0d8a4b; }
+    .kw-terbilang .val { padding: 3.5px 9px; font-style: italic; font-weight: 600; }
+
+    .kw-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 10.5px; margin-top: 2px; }
+    .kw-bank { color: #0d8a4b; line-height: 1.35; font-weight: 600; flex-shrink: 0; }
+    .kw-signs { display: flex; gap: 18px; text-align: center; align-items: stretch; }
+    .kw-sign-box {
+      position: relative;
+      width: 126px;
+      min-height: 92px;
+      color: #0d8a4b;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kw-sign-space {
+      position: relative;
+      flex: 1;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kw-sign-box img.ttd {
+      position: relative;
+      display: block;
+      height: 52px;
+      max-width: 116px;
+      object-fit: contain;
+      z-index: 2;
+    }
+    .stempel-biru {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 84px;
+      height: 84px;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      opacity: 0.78;
+      z-index: 1;
+      object-fit: contain;
+      pointer-events: none;
+    }
     .stempel-biru.hidden { display: none !important; }
-    .kw-sign-space { height: 22px; }
-    .kw-sign-name { color: #000; font-size: 11px; position: relative; z-index: 3; }
+    .kw-sign-name {
+      color: #000;
+      font-size: 10.5px;
+      line-height: 1.15;
+      white-space: nowrap;
+      position: relative;
+      z-index: 3;
+    }
 
     /* ===== KARTU SYAHRIYAH ===== */
     .kartu-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f6fbf8; border: 1px solid #d1fae5; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
@@ -768,9 +810,24 @@
             <div class="kw-footer">
               <div class="kw-bank">Rekening BRI:<br/><strong>6883 0102817 0536</strong><br/>a.n PP AL ISLAM DARUL FALAH<br/>wa.me/+62851 8606 2242 (Huda Nur R)</div>
               <div class="kw-signs">
-                <div class="kw-sign-box">Bendahara<img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" /><img class="ttd" id="bendaharaTtdImg" src="./ttd.png" alt="TTD & Stempel" /><div class="kw-sign-space"></div><div class="kw-sign-name" id="pvBendaharaNama">(...U. Huda Nur R...)</div></div>
-                <div class="kw-sign-box">Penerima<div class="kw-sign-space"></div><div class="kw-sign-name">(........................)</div></div>
-                <div class="kw-sign-box">Pembayar<div class="kw-sign-space"></div><div class="kw-sign-name">(........................)</div></div>
+                <div class="kw-sign-box">
+                  <div>Bendahara</div>
+                  <div class="kw-sign-space">
+                    <img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" />
+                    <img class="ttd" id="bendaharaTtdImg" src="./ttd.png" alt="TTD & Stempel" />
+                  </div>
+                  <div class="kw-sign-name" id="pvBendaharaNama">(....Huda Nur R....)</div>
+                </div>
+                <div class="kw-sign-box">
+                  <div>Penerima</div>
+                  <div class="kw-sign-space"></div>
+                  <div class="kw-sign-name">(........................)</div>
+                </div>
+                <div class="kw-sign-box">
+                  <div>Pembayar</div>
+                  <div class="kw-sign-space"></div>
+                  <div class="kw-sign-name">(........................)</div>
+                </div>
               </div>
             </div>
           </div>
@@ -907,7 +964,7 @@
   const QUEUE_CACHE_KEY = 'df_pending_queue_v1';
   const KARTU_SHEET_NAME = 'DATA CETAK KARTU SYAHRIYAH';
   const KARTU_BASE_WIDTH = 720;
-  const KWITANSI_BASE_WIDTH = 780;
+  const KWITANSI_BASE_WIDTH = 740;
   const REKAP_BASE_WIDTH = 1180;
 
   function isApiOk(res) { return Boolean(res && (res.ok === true || res.status === 'ok')); }
@@ -1018,7 +1075,7 @@
     { label: 'Rb. Awal',   keys: ['ROBIUL AWAL', 'RABIUL AWAL', 'ROBI AWAL', 'RABI AWAL', 'RB. AWAL', 'RB AWAL'] },
     { label: 'Rb. Akhir',  keys: ['ROBIUL AKHIR', 'RABIUL AKHIR', 'ROBI AKHIR', 'RABI AKHIR', 'RB. AKHIR', 'RB AKHIR'] },
     { label: 'Jmd. Awal',  keys: ['JUMADIL AWAL', 'JUMADI AWAL', 'JM. AWAL', 'JMD. AWAL', 'JMD AWAL'] },
-    { label: 'Jmd. Akhir', keys: ['JUMADIL AKHIR', 'JUMADI AWAL', 'JM. AKHIR', 'JMD. AKHIR', 'JMD AKHIR'] },
+    { label: 'Jmd. Akhir', keys: ['JUMADIL AKHIR', 'JUMADI AKHIR', 'JM. AKHIR', 'JMD. AKHIR', 'JMD AKHIR'] },
     { label: 'Rojab',      keys: ['RAJAB', 'ROJAB'] },
     { label: "Sya'ban",    keys: ["SYA'BAN", 'SYABAN', 'SHABAN'] },
     { label: 'Romadlon',   keys: ['RAMADLAN', 'RAMADHAN', 'ROMADLON', 'ROMADHON'] }
@@ -1552,7 +1609,6 @@
   function ekstrakTanggalTerakhir(rows) { let terakhir = ''; (rows || []).forEach(r => { const m = (r || []).map(c => String(c ?? '').trim()).join(' ').match(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{2})\b/g); if (m && m.length) terakhir = m[m.length - 1]; }); return terakhir || '-'; }
   function deteksiKolomLedger(rows) {
     const header = (rows && rows[0]) || [], sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
-    const h = header.map((c, i) => `${isLabelTahun(c) ? '' : String(c ?? '').trim()} ${isLabelTahun(sub[i]) ? '' : String(sub[i] ?? '').trim()}`.trim().toLowerCase());
     const isKI = LEDGER_HAR_TGL_SHEETS.has(currentSheet) || currentSheet === 'LAPORAN KONSUMSI';
     if (isKI && header.length >= 7) return { no: 0, har: 1, tgl: 2, id: 1, nama: 3, masuk: 4, keluar: 5, saldo: 6, hasSubHeader: sub.length > 0, hasSplitHarTgl: true };
     return { no: 0, har: -1, tgl: -1, id: 1, nama: 2, masuk: 3, keluar: 4, saldo: 5, hasSubHeader: sub.length > 0, hasSplitHarTgl: false };
