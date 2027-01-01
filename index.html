@@ -86,28 +86,6 @@
       justify-content: space-between;
       margin-bottom: 12px;
     }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .form-grid label {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .form-grid input, .form-grid select {
-      padding: 7px 9px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--text);
-      background: #fff;
-    }
     .btn {
       border: 1px solid var(--border);
       background: #fff;
@@ -123,112 +101,6 @@
       color: #fff;
       border-color: var(--green);
     }
-    /* Kwitansi Preview */
-    .kw-sheet {
-      display: flex;
-      border: 2px solid var(--green-dark);
-      border-radius: 6px;
-      overflow: hidden;
-      background: #fff;
-      margin-top: 12px;
-    }
-    .kw-spine {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      background: var(--green-dark);
-      color: #fff;
-      font-weight: 800;
-      letter-spacing: 6px;
-      text-align: center;
-      padding: 12px 6px;
-      font-size: 16px;
-    }
-    .kw-body {
-      flex: 1;
-      padding: 12px 16px;
-    }
-    .kw-kop {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 2px solid var(--green-dark);
-      padding-bottom: 6px;
-      gap: 10px;
-    }
-    .kw-kop h3 { margin: 0; color: var(--green-dark); font-size: 17px; }
-    .kw-kop small { color: var(--muted); display: block; }
-    .kw-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      margin: 8px 0 6px;
-      font-weight: 600;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: left;
-    }
-    th {
-      background: #ecfdf5;
-      color: var(--green-dark);
-      font-weight: 700;
-    }
-    td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    tfoot td { background: #f1f5f9; font-weight: 700; }
-    .kw-terbilang {
-      border: 1px solid var(--green-dark);
-      padding: 5px 9px;
-      margin-top: 6px;
-      font-size: 12px;
-      background: #f0fdf4;
-    }
-    /* Footer Kwitansi: rapat ke atas & sejajar dengan info rekening/WA */
-    .kw-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-top: 6px;
-      font-size: 12px;
-      line-height: 1.35;
-    }
-    .kw-rek {
-      min-width: 220px;
-    }
-    .kw-ttd-group {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      text-align: center;
-      margin-top: -2px;
-    }
-    .kw-ttd-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .kw-ttd-role {
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-    .kw-ttd-line {
-      border-top: 1px solid #334155;
-      width: 100%;
-      max-width: 150px;
-      padding-top: 2px;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-    /* Rincian */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -248,6 +120,26 @@
       border: 1px solid var(--border);
       border-radius: 8px;
     }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+    }
+    th {
+      background: #ecfdf5;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tfoot td {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
     .print-header {
       display: none;
       margin-bottom: 12px;
@@ -261,6 +153,7 @@
       main { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
       .print-header { display: block; }
+      th, td { padding: 5px 6px; font-size: 11px; }
     }
   </style>
 </head>
@@ -274,8 +167,8 @@
   </header>
 
   <nav class="nav-bar" id="nav-tabs">
-    <button class="nav-btn" data-tab="menu-utama">Menu Utama</button>
-    <button class="nav-btn active" data-tab="kwitansi">Kwitansi</button>
+    <button class="nav-btn active" data-tab="menu-utama">Menu Utama</button>
+    <button class="nav-btn" data-tab="kwitansi">Kwitansi</button>
     <button class="nav-btn" data-sheet="DATA BUKU">DATA BUKU</button>
     <button class="nav-btn" data-sheet="DATA REKAP">DATA REKAP</button>
     <button class="nav-btn" data-sheet="REKAP BULANAN">REKAP BULANAN</button>
@@ -293,141 +186,18 @@
 
   <main>
     <!-- Tab Menu Utama -->
-    <section id="panel-menu-utama" class="tab-panel">
+    <section id="panel-menu-utama" class="tab-panel active">
       <div class="card">
         <h3>Menu Utama</h3>
-        <p>Gunakan tab <strong>Kwitansi</strong> untuk input &amp; cetak bukti bayar, atau <strong>CETAK RINCIAN</strong> untuk proyeksi konsumsi &amp; infaq 1 bulan.</p>
+        <p>Pilih tab di atas untuk membuka rekap sheet atau klik <strong>CETAK RINCIAN</strong> untuk melihat proyeksi total pemasukan konsumsi & infaq 1 bulan dari kolom A–E sheet <code>RINCI KONSUMSI &amp; INFAQ</code>.</p>
       </div>
     </section>
 
-    <!-- Tab Kwitansi -->
-    <section id="panel-kwitansi" class="tab-panel active">
+    <!-- Tab Kwitansi (Placeholder agar navigasi tetap utuh) -->
+    <section id="panel-kwitansi" class="tab-panel">
       <div class="card">
-        <div class="toolbar no-print">
-          <h3 style="margin:0;">Input Kwitansi (1–5 Bulan)</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="simpanKwitansi()">Simpan Sheet</button>
-            <button class="btn" onclick="window.print()">Cetak Kwitansi</button>
-          </div>
-        </div>
-
-        <div class="form-grid no-print">
-          <label>NIM
-            <input type="text" id="kw-nim" value="4708" oninput="updateKwitansi()" />
-          </label>
-          <label>Nama Santri
-            <input type="text" id="kw-nama" value="HAMDAN HANAFI BIN BP. MUHAMAD TARYONO" oninput="updateKwitansi()" />
-          </label>
-          <label>Tanggal
-            <input type="date" id="kw-tanggal" value="2027-01-01" onchange="updateKwitansi()" />
-          </label>
-          <label>Bulan
-            <input type="text" id="kw-bulan" value="RAJAB 1448 H" oninput="updateKwitansi()" />
-          </label>
-          <label>Metode
-            <select id="kw-metode" onchange="updateKwitansi()">
-              <option value="TRANSFER" selected>TRANSFER</option>
-              <option value="TUNAI">TUNAI</option>
-            </select>
-          </label>
-          <label>Bendahara &amp; TTD
-            <select id="kw-bendahara" onchange="updateKwitansi()">
-              <option value="U. Huda Nur R" selected>U. Huda Nur R</option>
-              <option value="U. Rozi A">U. Rozi A</option>
-            </select>
-          </label>
-          <label>Konsumsi (Rp)
-            <input type="number" id="kw-konsumsi" value="285000" oninput="updateKwitansi()" />
-          </label>
-          <label>Infaq (Rp)
-            <input type="number" id="kw-infaq" value="190000" oninput="updateKwitansi()" />
-          </label>
-          <label>Tabungan (Rp)
-            <input type="number" id="kw-tabungan" value="200000" oninput="updateKwitansi()" />
-          </label>
-        </div>
-
-        <div class="kw-sheet">
-          <div class="kw-spine">KWITANSI</div>
-          <div class="kw-body">
-            <div class="kw-kop">
-              <div>
-                <h3>Ma'had Al Islam DARUL FALAH</h3>
-                <small>Pilangbangu, Sepat, Masaran, Sragen</small>
-              </div>
-              <div style="text-align:right; font-size:12px;">
-                <div><strong>Tanggal:</strong> <span id="out-tanggal">01.01.2027</span></div>
-                <div class="badge" style="background:#065f46; color:#fff; margin-top:4px;">BUKTI PEMBAYARAN</div>
-              </div>
-            </div>
-
-            <div class="kw-meta">
-              <div>Pembayaran Santri: <span id="out-nama">HAMDAN HANAFI BIN BP. MUHAMAD TARYONO</span></div>
-              <div>NIM : <span id="out-nim">4708</span></div>
-            </div>
-
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:55px;">No.</th>
-                  <th>Keterangan Pembayaran</th>
-                  <th style="width:150px; text-align:right;">Nominal</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>1</td>
-                  <td>PEMBAYARAN SYAHRIYAH BULAN <span id="out-bulan">RAJAB 1448 H</span></td>
-                  <td class="num" id="out-total-top">Rp 675.000</td>
-                </tr>
-                <tr><td>2</td><td></td><td></td></tr>
-                <tr><td>3</td><td></td><td></td></tr>
-                <tr><td>4</td><td></td><td></td></tr>
-                <tr><td>5</td><td></td><td></td></tr>
-                <tr>
-                  <td>6</td>
-                  <td id="out-rincian">KONSUMSI 285 ; INFAQ 190 ; TABUNGAN 200 ;</td>
-                  <td></td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="2"><span id="out-metode">TRANSFER</span> &nbsp;&nbsp;&nbsp;&nbsp; TOTAL :</td>
-                  <td class="num" id="out-total-foot">Rp 675.000</td>
-                </tr>
-              </tfoot>
-            </table>
-
-            <div class="kw-terbilang">
-              <strong>TERBILANG:</strong> <span id="out-terbilang">enam ratus tujuh puluh lima ribu rupiah</span>
-            </div>
-
-            <div class="kw-footer">
-              <div class="kw-rek">
-                <div><strong>Rekening BRI:</strong></div>
-                <div>6883 0102817 0536</div>
-                <div>a.n PP AL ISLAM DARUL FALAH</div>
-                <div>wa.me/+62851 8606 2242 (<span id="out-wa-bendahara">U. Huda Nur R</span>)</div>
-              </div>
-
-              <div class="kw-ttd-group">
-                <div class="kw-ttd-box">
-                  <div class="kw-ttd-role">Bendahara</div>
-                  <div class="kw-ttd-line">(....<span id="out-ttd-bendahara">U. Huda Nur R</span>....)</div>
-                </div>
-                <div class="kw-ttd-box">
-                  <div class="kw-ttd-role">Penerima</div>
-                  <div class="kw-ttd-line">(........................)</div>
-                </div>
-                <div class="kw-ttd-box">
-                  <div class="kw-ttd-role">Pembayar</div>
-                  <div class="kw-ttd-line">(........................)</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="status-msg" id="kw-status"></div>
+        <h3>Input Kwitansi</h3>
+        <p>Gunakan form kwitansi utama atau gunakan tab <strong>CETAK RINCIAN</strong> untuk rekap proyeksi 1 bulan.</p>
       </div>
     </section>
 
@@ -499,11 +269,12 @@
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxRM6deFHWoisEjqYUcvjhCQYqkL2myLZ8EbDxXf-5Ob7yZvsaWa9d-aV1WiZ3i_R3n/exec';
+    // Ganti dengan URL Web App Google Apps Script kamu
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_KAMU/exec';
 
     // Index kolom A-E: 0=A, 1=B, 2=C, 3=D, 4=E
-    const IDX_KONSUMSI = 3;
-    const IDX_INFAQ = 4;
+    const IDX_KONSUMSI = 3; // Kolom D
+    const IDX_INFAQ = 4;    // Kolom E
 
     let currentSheetName = '';
     let rinciLoadedOnce = false;
@@ -517,88 +288,6 @@
 
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
-
-    function terbilang(n) {
-      const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
-      n = Math.floor(Math.abs(Number(n) || 0));
-      if (n === 0) return 'nol';
-      if (n < 12) return satuan[n];
-      if (n < 20) return terbilang(n - 10) + ' belas';
-      if (n < 100) return terbilang(Math.floor(n / 10)) + ' puluh ' + (n % 10 ? terbilang(n % 10) : '');
-      if (n < 200) return 'seratus ' + (n % 100 ? terbilang(n - 100) : '');
-      if (n < 1000) return terbilang(Math.floor(n / 100)) + ' ratus ' + (n % 100 ? terbilang(n % 100) : '');
-      if (n < 2000) return 'seribu ' + (n % 1000 ? terbilang(n - 1000) : '');
-      if (n < 1000000) return terbilang(Math.floor(n / 1000)) + ' ribu ' + (n % 1000 ? terbilang(n % 1000) : '');
-      return n.toLocaleString('id-ID') + ' rupiah';
-    }
-
-    function updateKwitansi() {
-      const nim = document.getElementById('kw-nim').value.trim();
-      const nama = document.getElementById('kw-nama').value.trim();
-      const tglRaw = document.getElementById('kw-tanggal').value;
-      const bulan = document.getElementById('kw-bulan').value.trim();
-      const metode = document.getElementById('kw-metode').value;
-      const bendahara = document.getElementById('kw-bendahara').value;
-
-      const k = parseRupiah(document.getElementById('kw-konsumsi').value);
-      const i = parseRupiah(document.getElementById('kw-infaq').value);
-      const t = parseRupiah(document.getElementById('kw-tabungan').value);
-      const total = k + i + t;
-
-      const tglFormatted = tglRaw ? tglRaw.split('-').reverse().join('.') : '';
-
-      document.getElementById('out-nim').textContent = nim;
-      document.getElementById('out-nama').textContent = nama;
-      document.getElementById('out-tanggal').textContent = tglFormatted;
-      document.getElementById('out-bulan').textContent = bulan;
-      document.getElementById('out-metode').textContent = metode;
-      document.getElementById('out-rincian').textContent =
-        `KONSUMSI ${Math.round(k / 1000)} ; INFAQ ${Math.round(i / 1000)} ; TABUNGAN ${Math.round(t / 1000)} ;`;
-      document.getElementById('out-total-top').textContent = formatRupiah(total);
-      document.getElementById('out-total-foot').textContent = formatRupiah(total);
-      document.getElementById('out-terbilang').textContent = (terbilang(total) + ' rupiah').replace(/\s+/g, ' ').trim();
-
-      // Bendahara: U. Huda Nur R atau U. Rozi A
-      document.getElementById('out-wa-bendahara').textContent = bendahara;
-      document.getElementById('out-ttd-bendahara').textContent = bendahara;
-    }
-
-    async function simpanKwitansi() {
-      const statusEl = document.getElementById('kw-status');
-      const k = parseRupiah(document.getElementById('kw-konsumsi').value);
-      const i = parseRupiah(document.getElementById('kw-infaq').value);
-      const t = parseRupiah(document.getElementById('kw-tabungan').value);
-
-      const payload = {
-        action: 'simpankwitansi',
-        data: {
-          tanggal: document.getElementById('kw-tanggal').value,
-          nim: document.getElementById('kw-nim').value.trim(),
-          nama: document.getElementById('kw-nama').value.trim(),
-          bulan: document.getElementById('kw-bulan').value.trim(),
-          konsumsi: k,
-          infaq: i,
-          tabungan: t,
-          bangunan: 0,
-          pengembangan: 0,
-          total: k + i + t,
-          metode: document.getElementById('kw-metode').value
-        }
-      };
-
-      statusEl.textContent = 'Menyimpan kwitansi...';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        statusEl.textContent = json.ok ? 'Kwitansi berhasil disimpan ke DATA REKAP.' : ('Gagal: ' + (json.message || json.error));
-      } catch (err) {
-        statusEl.textContent = 'Error simpan: ' + err.message;
-      }
     }
 
     function setActiveNav(el) {
@@ -768,8 +457,6 @@
         statusEl.textContent = 'Gagal memuat: ' + err.message;
       }
     }
-
-    updateKwitansi();
   </script>
 </body>
 </html>
