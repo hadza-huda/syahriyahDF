@@ -455,10 +455,15 @@
     #kw-form-card { padding: 8px 10px; margin-bottom: 8px; }
     .kw-form-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
     .kw-form-top h3 { margin: 0; font-size: 12.5px; color: var(--primary); }
-    .form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px 6px; margin-bottom: 6px; }
+    .form-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px 6px; margin-bottom: 6px; }
     .form-group.span-2 { grid-column: span 2; }
     .form-group label { display: block; font-size: 9.5px; font-weight: 700; margin-bottom: 2px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #kw-form-card input[type="text"], #kw-form-card input[type="number"], #kw-form-card input[type="date"], #kw-form-card select { padding: 4px 6px; font-size: 11px; border-radius: 5px; height: 28px; }
+    @media (max-width: 900px) {
+      .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 5px; }
+      .form-group.span-santri { grid-column: 1 / -1; }
+      .form-group.span-2 { grid-column: span 2; }
+    }
     @media (max-width: 720px) {
       .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 5px; }
       .form-group.span-santri { grid-column: 1 / -1; }
@@ -528,7 +533,7 @@
     .kw-bank { color: #0d8a4b; line-height: 1.38; font-weight: 600; }
     .kw-signs { display: flex; gap: 22px; text-align: center; }
     .kw-sign-box { position: relative; width: 126px; color: #0d8a4b; font-weight: 600; }
-    .kw-sign-box img.ttd { position: relative; display: block; margin: 2px auto -18px; height: 54px; z-index: 2; }
+    .kw-sign-box img.ttd { position: relative; display: block; margin: 2px auto -18px; height: 54px; max-width: 118px; object-fit: contain; z-index: 2; }
     .stempel-biru { position: absolute; left: 50%; top: 8px; width: 98px; height: 98px; transform: translateX(-50%) rotate(-12deg); opacity: 0.8; z-index: 1; object-fit: contain; }
     .stempel-biru.hidden { display: none !important; }
     .kw-sign-space { height: 22px; }
@@ -692,6 +697,13 @@
           </select>
         </div>
         <div class="form-group">
+          <label>Bendahara &amp; TTD</label>
+          <select id="inpBendahara" onchange="applyBendahara()">
+            <option value="HUDA" selected>U. Huda NR</option>
+            <option value="ROZI">U. Rozi A</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>Tahun H / Stempel</label>
           <div style="display:flex; gap:3px;">
             <input type="text" id="inpTahunH" value="1448 H" style="width:52%;" oninput="updatePreview()" />
@@ -756,7 +768,7 @@
             <div class="kw-footer">
               <div class="kw-bank">Rekening BRI:<br/><strong>6883 0102817 0536</strong><br/>a.n PP AL ISLAM DARUL FALAH<br/>wa.me/+62851 8606 2242 (Huda Nur R)</div>
               <div class="kw-signs">
-                <div class="kw-sign-box">Bendahara<img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" /><img class="ttd asset-ttd" src="./ttd.png" alt="TTD & Stempel" /><div class="kw-sign-space"></div><div class="kw-sign-name">(....Huda Nur R....)</div></div>
+                <div class="kw-sign-box">Bendahara<img class="stempel-biru" id="stempelImg" src="./setempel.png" alt="Stempel" onerror="this.style.display='none'" /><img class="ttd" id="bendaharaTtdImg" src="./ttd.png" alt="TTD & Stempel" /><div class="kw-sign-space"></div><div class="kw-sign-name" id="pvBendaharaNama">(...U. Huda Nur R...)</div></div>
                 <div class="kw-sign-box">Penerima<div class="kw-sign-space"></div><div class="kw-sign-name">(........................)</div></div>
                 <div class="kw-sign-box">Pembayar<div class="kw-sign-space"></div><div class="kw-sign-name">(........................)</div></div>
               </div>
@@ -921,11 +933,23 @@
   const RINGKAS_ALLOWED_SHEETS = new Set(['PENGELUARAN KONSUMSI']);
 
   const LOGO_SOURCES = ['./logo.png', './logo.jpg', './mahad.png', 'https://drive.google.com/uc?export=view&id=1BX44oQVr9JVEhGGKtc9y-Rqj__0hvv0j'];
-  const TTD_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png', 'https://drive.google.com/uc?export=view&id=19Evxm8tZmV84iU0gFfqdGyUfRznTcdBD'];
+  const TTD_HUDA_SOURCES = ['./ttd.png', './ttd.jpg', './ttd_stempel.png'];
+  const TTD_ROZI_SOURCES = ['./ttd2.png', './ttd2.jpg'];
+  const BENDAHARA_CONFIG = {
+    HUDA: {
+      nama: '(....Huda Nur R....)',
+      sources: TTD_HUDA_SOURCES
+    },
+    ROZI: {
+      nama: '(....U. Rozi A....)',
+      sources: TTD_ROZI_SOURCES
+    }
+  };
 
   function pasangFallbackGambar(selector, sources) {
     document.querySelectorAll(selector).forEach(img => {
       let idx = 0;
+      img.style.display = '';
       img.src = sources[idx];
       img.onerror = () => {
         idx += 1;
@@ -935,7 +959,25 @@
     });
   }
   pasangFallbackGambar('.asset-logo', LOGO_SOURCES);
-  pasangFallbackGambar('.asset-ttd', TTD_SOURCES);
+
+  function applyBendahara() {
+    const key = (document.getElementById('inpBendahara')?.value || 'HUDA').toUpperCase();
+    const cfg = BENDAHARA_CONFIG[key] || BENDAHARA_CONFIG.HUDA;
+    const namaEl = document.getElementById('pvBendaharaNama');
+    const imgEl = document.getElementById('bendaharaTtdImg');
+    if (namaEl) namaEl.textContent = cfg.nama;
+    if (imgEl) {
+      let idx = 0;
+      imgEl.style.display = '';
+      imgEl.src = cfg.sources[idx];
+      imgEl.onerror = () => {
+        idx += 1;
+        if (idx < cfg.sources.length) imgEl.src = cfg.sources[idx];
+        else imgEl.style.display = 'none';
+      };
+    }
+    sesuaikanSkalaKwitansi();
+  }
 
   function toggleStempel() {
     const val = document.getElementById('inpStempel').value;
@@ -1118,6 +1160,7 @@
       stopAutoRefresh();
       document.getElementById('view-kwitansi').classList.remove('hidden');
       toggleClearBtn('inpCariSantri', 'btnClearSantri');
+      applyBendahara();
       requestAnimationFrame(sesuaikanSkalaKwitansi);
     } else {
       document.getElementById('view-sheet').classList.remove('hidden');
@@ -1506,11 +1549,10 @@
   function formatRupiahLedger(n) { return `${n < 0 ? '-' : ''}Rp ${formatAngkaTitikLedger(Math.abs(n))}`; }
   function formatSelLedger(raw) { const txt = String(raw ?? '').trim(); if (!txt) return ''; const val = parseNominalLedger(txt); return (val === 0 && !/^0/.test(txt.replace(/rp\.?/gi, '').trim())) ? txt : formatAngkaTitikLedger(val); }
   function isSubHeaderLedger(row) { const cells = (row || []).map(c => String(c ?? '').trim().toLowerCase()).filter(Boolean); return cells.length && (cells.some(isLabelTahun) || cells.filter(c => /^(masuk|keluar|debet|debit|kredit|credit|saldo|infaq|konsumsi|tabungan|bangunan|no)$/.test(c)).length >= 2); }
-  function ekstrakTanggalTerakhir(rows) { let terakhir = ''; (rows || []).forEach(r => { const m = (r || []).map(c => String(c ?? '').trim()).join(' ').match(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/g); if (m && m.length) terakhir = m[m.length - 1]; }); return terakhir || '-'; }
+  function ekstrakTanggalTerakhir(rows) { let terakhir = ''; (rows || []).forEach(r => { const m = (r || []).map(c => String(c ?? '').trim()).join(' ').match(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{2})\b/g); if (m && m.length) terakhir = m[m.length - 1]; }); return terakhir || '-'; }
   function deteksiKolomLedger(rows) {
     const header = (rows && rows[0]) || [], sub = (rows && rows.length > 1 && isSubHeaderLedger(rows[1])) ? rows[1] : [];
     const h = header.map((c, i) => `${isLabelTahun(c) ? '' : String(c ?? '').trim()} ${isLabelTahun(sub[i]) ? '' : String(sub[i] ?? '').trim()}`.trim().toLowerCase());
-    const findIdx = (preds) => h.findIndex(x => preds.some(p => p.test(x)));
     const isKI = LEDGER_HAR_TGL_SHEETS.has(currentSheet) || currentSheet === 'LAPORAN KONSUMSI';
     if (isKI && header.length >= 7) return { no: 0, har: 1, tgl: 2, id: 1, nama: 3, masuk: 4, keluar: 5, saldo: 6, hasSubHeader: sub.length > 0, hasSplitHarTgl: true };
     return { no: 0, har: -1, tgl: -1, id: 1, nama: 2, masuk: 3, keluar: 4, saldo: 5, hasSubHeader: sub.length > 0, hasSplitHarTgl: false };
@@ -1960,7 +2002,7 @@
     if (currentSheet === 'REKAP PENGEMBANGAN') { renderPengembanganPanel(); muatPengeluaranPengembanganJikaPerlu(); if (aktifPengView !== 'ALL') { document.getElementById('tableContainer')?.classList.add('hidden'); return; } document.getElementById('tableContainer')?.classList.remove('hidden'); }
     const container = document.getElementById('tableContainer'); updateLedgerSummary(rows);
     if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
-    const header = rows[0], headerBg = bgRows[0] || [], pengIdx = hasPeng ? header.length - 1 : -1;
+    const header = rows[0], pengIdx = hasPeng ? header.length - 1 : -1;
     if (LEDGER_SHEETS.has(currentSheet)) {
       const map = deteksiKolomLedger(rows), isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet), isInfaqSheet = currentSheet === 'PENGELUARAN INFAQ';
       const cols = [{ key: 'no', label: 'No', cls: 'ctr' }, { key: 'id', label: isHarTglSheet ? 'HarTgl' : 'NIM / Hari', cls: 'ctr' }, { key: 'nama', label: 'Keterangan', cls: 'col-ket' }, { key: 'masuk', label: 'Masuk', cls: 'num' }, { key: 'keluar', label: 'Keluar', cls: 'num' }, { key: 'saldo', label: 'Saldo', cls: 'num' }];
@@ -2018,7 +2060,7 @@
   }
   function simpanKeSheet() {
     const statusEl = document.getElementById('saveStatus'), { sumK, sumI, sumT, sumRibu } = hitungRekapItems();
-    const payload = { action: 'simpanKwitansi', data: { tanggal: document.getElementById('pvTgl').textContent, metode: document.getElementById('inpMetode').value, nama: document.getElementById('pvNama').textContent, nim: document.getElementById('pvNim').textContent, total: sumRibu, bulan: itemsBulan.map(x => getItemBulanLabel(x)).join(' + '), konsumsi: sumK, infaq: sumI, tabungan: sumT, bangunan: 0, pengembangan: 0 } };
+    const payload = { action: 'simpanKwitansi', data: { tanggal: document.getElementById('pvTgl').textContent, metode: document.getElementById('inpMetode').value, bendahara: document.getElementById('inpBendahara')?.value || 'HUDA', nama: document.getElementById('pvNama').textContent, nim: document.getElementById('pvNim').textContent, total: sumRibu, bulan: itemsBulan.map(x => getItemBulanLabel(x)).join(' + '), konsumsi: sumK, infaq: sumI, tabungan: sumT, bangunan: 0, pengembangan: 0 } };
     if (!navigator.onLine) { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); statusEl.textContent = `Offline: antrean (${q.length}).`; return; }
     statusEl.textContent = 'Menyimpan...';
     kirimPayloadKeSheet(payload).then(() => { statusEl.textContent = 'Terkirim.'; setTimeout(() => { if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true); }, 1500); }).catch(() => { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); });
@@ -2038,6 +2080,7 @@
 
   updateNetBadge();
   setPendingQueue(getPendingQueue());
+  applyBendahara();
   renderItemsForm();
   updatePreview();
   toggleClearBtn('inpCariSantri', 'btnClearSantri');
