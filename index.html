@@ -1949,4 +1949,100 @@
     const box = document.getElementById('kasTahunanSummary'); if (!box || currentSheet !== 'KAS KONSUMSI & INFAQ') return;
     const data = hitungKasTahunan(currentRows);
     const cardsHtml = `<div class="kas-saldo-grid"><div class="kas-card"><div class="k-lbl">Saldo Akhir Kas Konsumsi</div><div class="k-val" style="color:${data.konsumsi.saldo < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${formatRupiahLedger(data.konsumsi.saldo)}</div><div class="k-sub">Masuk: ${formatRupiahLedger(data.konsumsi.masuk)} • Keluar: ${formatRupiahLedger(data.konsumsi.keluar)}</div></div><div class="kas-card infaq"><div class="k-lbl">Saldo Akhir Kas Infaq</div><div class="k-val" style="color:${data.infaq.saldo < 0 ? '#b91c1c' : '#0f766e'};">${formatRupiahLedger(data.infaq.saldo)}</div><div class="k-sub">Masuk: ${formatRupiahLedger(data.infaq.masuk)} • Keluar: ${formatRupiahLedger(data.infaq.keluar)}</div></div><div class="kas-card total"><div class="k-lbl">Gabungan Saldo Akhir</div><div class="k-val">${formatRupiahLedger(data.totalSaldo)}</div><div class="k-sub">Konsumsi + Infaq</div></div></div>`;
-    const tablesHtml = aktifKasView === 'KONSUMSI' ? buildKasTableHtml('Kas Konsumsi', data.konsumsi) : aktifKasView === 'INFAQ' ? buildKasTableHtml('Kas Infaq', data.infaq) : `<div class="ringkas-split-grid">${buildKasTable
+    const tablesHtml = aktifKasView === 'KONSUMSI' ? buildKasTableHtml('Kas Konsumsi', data.konsumsi) : aktifKasView === 'INFAQ' ? buildKasTableHtml('Kas Infaq', data.infaq) : `<div class="ringkas-split-grid">${buildKasTableHtml('Kas Konsumsi', data.konsumsi)}${buildKasTableHtml('Kas Infaq', data.infaq)}</div>`;
+    box.innerHTML = cardsHtml + tablesHtml;
+  }
+
+  function renderTable(dataset) {
+    if (currentSheet === 'LAPORAN KONSUMSI') { renderLaporanKonsumsitab(dataset.rows || []); return; }
+    const rows = dataset.rows || [], bgRows = dataset.bg || [], hasPeng = Boolean(dataset.hasPeng);
+    if (currentSheet === 'KAS KONSUMSI & INFAQ') { renderKasTahunanPanel(); document.getElementById('tableContainer')?.classList.add('hidden'); return; }
+    if (currentSheet === 'REKAP PENGEMBANGAN') { renderPengembanganPanel(); muatPengeluaranPengembanganJikaPerlu(); if (aktifPengView !== 'ALL') { document.getElementById('tableContainer')?.classList.add('hidden'); return; } document.getElementById('tableContainer')?.classList.remove('hidden'); }
+    const container = document.getElementById('tableContainer'); updateLedgerSummary(rows);
+    if (!rows.length) { container.innerHTML = '<div class="loading">Tidak ada data.</div>'; return; }
+    const header = rows[0], headerBg = bgRows[0] || [], pengIdx = hasPeng ? header.length - 1 : -1;
+    if (LEDGER_SHEETS.has(currentSheet)) {
+      const map = deteksiKolomLedger(rows), isHarTglSheet = LEDGER_HAR_TGL_SHEETS.has(currentSheet), isInfaqSheet = currentSheet === 'PENGELUARAN INFAQ';
+      const cols = [{ key: 'no', label: 'No', cls: 'ctr' }, { key: 'id', label: isHarTglSheet ? 'HarTgl' : 'NIM / Hari', cls: 'ctr' }, { key: 'nama', label: 'Keterangan', cls: 'col-ket' }, { key: 'masuk', label: 'Masuk', cls: 'num' }, { key: 'keluar', label: 'Keluar', cls: 'num' }, { key: 'saldo', label: 'Saldo', cls: 'num' }];
+      let html = '<table class="data-tbl ledger-fit"><thead><tr>' + cols.map(c => `<th class="${c.cls}">${escapeHtml(c.label)}</th>`).join('') + '</tr></thead><tbody>';
+      const startIdx = map.hasSubHeader ? 2 : 1; let lastHarTgl = '', lastNo = '';
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i] || [], bgRow = bgRows[i] || []; if (i === startIdx && isSubHeaderLedger(r)) continue;
+        const ketRaw = String(r[map.nama] ?? '').trim(), isTotalRow = /^(TOTAL|JUMLAH|GRAND TOTAL)\b/i.test(ketRaw);
+        const harTglFormatted = isHarTglSheet ? formatHarTglSingkat(map.hasSplitHarTgl ? `${r[map.har] ?? ''} ${r[map.tgl] ?? ''}`.trim() : String(r[map.id] ?? '').trim()) : String(r[map.id] ?? '').trim();
+        let harTglEff = harTglFormatted; if (isInfaqSheet && !isTotalRow) { if (harTglFormatted) { lastHarTgl = harTglFormatted; harTglEff = harTglFormatted; } else if (lastHarTgl) harTglEff = lastHarTgl; }
+        const noClean = isLabelTahun(String(r[map.no] ?? '').trim()) ? '' : String(r[map.no] ?? '').trim();
+        let noEff = noClean; if (isInfaqSheet && !isTotalRow) { if (harTglFormatted) { noEff = noClean || lastNo; if (noClean) lastNo = noClean; } else if (ketRaw && lastNo && harTglEff) noEff = noClean || lastNo; }
+        html += '<tr>' + cols.map(c => { let val = '', idx = map[c.key]; if (c.key === 'no') val = isInfaqSheet ? noEff : noClean; else if (c.key === 'id') { val = isInfaqSheet ? harTglEff : harTglFormatted; idx = map.har; } else if (['masuk', 'keluar', 'saldo'].includes(c.key)) val = formatSelLedger(r[idx] ?? ''); else val = r[idx] ?? ''; const bg = normalisasiBgHex(bgRow[idx]); return `<td class="${c.cls}"${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''} title="${escapeHtml(val)}">${escapeHtml(val)}</td>`; }).join('') + '</tr>';
+      }
+      container.innerHTML = html + '</tbody></table>'; renderTfBelumDiambilBanner(rows); return;
+    }
+    if (currentSheet === 'REKAP BULANAN') {
+      const colGroup = header.map((_, i) => i === 0 ? '<col style="width:40px;" />' : i === 1 ? '<col style="width:58px;" />' : i === 2 ? '<col style="width:225px;" />' : i === pengIdx ? '<col style="width:124px;" />' : '<col style="width:66px;" />').join('');
+      let html = `<div class="rekap-scroll"><div class="rekap-stage" id="rekapStage"><div class="rekap-sheet" id="rekapSheet"><div class="table-wrap"><table class="rekap-fit-tbl"><colgroup>${colGroup}</colgroup><thead><tr>` + header.map((h, i) => `<th class="${i === 2 ? 'col-nama' : ''}${i === pengIdx ? ' gap-before' : ''}">${escapeHtml(h || '')}</th>`).join('') + '</tr></thead><tbody>';
+      for (let i = 1; i < rows.length; i++) {
+        const bgRow = bgRows[i] || [], isKeluar = cekStatusKeluarRekap(rows[i], bgRow);
+        html += `<tr${isKeluar ? ' class="row-keluar"' : ''}>` + rows[i].map((c, ci) => { const strVal = String(c ?? '').trim(), cellBg = normalisasiBgHex(bgRow[ci]); const styleAttr = !isKeluar ? ((/^\d+$/.test(strVal) && Number(strVal) === 265) ? ' style="background:#ffff00;color:#000;font-weight:900;"' : (cellBg ? ` style="background:${cellBg};color:${warnaTeksKontras(cellBg)};"` : '')) : ''; return `<td class="${ci === 0 ? 'col-no' : ci === 1 ? 'col-nim' : ci === 2 ? 'col-nama' : ci === pengIdx ? 'col-peng' : 'col-bln'}${ci === pengIdx ? ' gap-before' : ''}"${styleAttr}>${escapeHtml(strVal)}</td>`; }).join('') + '</tr>';
+      }
+      container.innerHTML = html + '</tbody></table></div></div></div></div>'; requestAnimationFrame(sesuaikanSkalaRekap); return;
+    }
+    const qActive = Boolean((document.getElementById('sheetSearch')?.value || '').trim()), useMerge = !qActive && ['Sheet4', 'DATA REKAP'].includes(currentSheet) && Array.isArray(currentMerges) && currentMerges.length > 0;
+    const mergeStart = new Map(), mergeSkip = new Set();
+    if (useMerge) currentMerges.forEach(m => { if (!m || m.row < 0 || m.col < 0) return; const rSpan = Math.max(1, Number(m.rowspan || 1)), cSpan = Math.max(1, Number(m.colspan || 1)); mergeStart.set(`${m.row},${m.col}`, { row: m.row, col: m.col, rowspan: rSpan, colspan: cSpan }); for (let rr = m.row; rr < m.row + rSpan; rr++) for (let cc = m.col; cc < m.col + cSpan; cc++) if (rr !== m.row || cc !== m.col) mergeSkip.add(`${rr},${cc}`); });
+    const freezeClass = FREEZE_SHEETS.has(currentSheet) ? ' freeze-cols' : '', mergedClass = useMerge ? ' sheet-merged' : '';
+    let html = `<table class="data-tbl${freezeClass}${mergedClass}"><thead><tr>` + header.map((h, idx) => { if (mergeSkip.has(`0,${idx}`)) return ''; const m = mergeStart.get(`0,${idx}`), spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : ''; return `<th${spanAttr}>${escapeHtml(h || '')}</th>`; }).join('') + '</tr></thead><tbody>';
+    for (let i = 1; i < rows.length; i++) {
+      const bgRow = bgRows[i] || [];
+      html += '<tr>' + Array.from({ length: header.length }, (_, ci) => { if (mergeSkip.has(`${i},${ci}`)) return ''; const m = mergeStart.get(`${i},${ci}`), spanAttr = m ? `${m.rowspan > 1 ? ` rowspan="${m.rowspan}"` : ''}${m.colspan > 1 ? ` colspan="${m.colspan}"` : ''}` : '', bg = normalisasiBgHex(bgRow[ci]); return `<td${spanAttr}${bg ? ` style="background:${bg};color:${warnaTeksKontras(bg)};"` : ''}>${escapeHtml(rows[i][ci] ?? '')}</td>`; }).join('') + '</tr>';
+    }
+    container.innerHTML = html + '</tbody></table>'; renderTfBelumDiambilBanner(rows);
+  }
+
+  function filterTable() {
+    if (currentSheet === 'LAPORAN KONSUMSI') { renderLaporanKonsumsitab(currentRows); return; }
+    if (!currentRows.length) return renderTable({ rows: [], bg: [], hasPeng: false });
+    const q = document.getElementById('sheetSearch').value.toLowerCase();
+    let baseRows = currentRows, baseBg = currentBgColors;
+    if (currentSheet === 'REKAP BULANAN') { const cleaned = bersihkanHeaderRekapBulanan(currentRows, currentBgColors); baseRows = cleaned.rows; baseBg = cleaned.bg; }
+    if (q) { const fRows = [baseRows[0]], fBg = [baseBg[0] || []]; for (let i = 1; i < baseRows.length; i++) if (baseRows[i].some(cell => String(cell).toLowerCase().includes(q))) { fRows.push(baseRows[i]); fBg.push(baseBg[i] || []); } baseRows = fRows; baseBg = fBg; }
+    renderTable(getDatasetForGroup(baseRows, baseBg, aktifRekapGroup));
+  }
+
+  async function kirimPayloadKeSheet(payload) { await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); }
+  async function flushPendingQueue(manual = false) {
+    const statusEl = document.getElementById('saveStatus'), queue = getPendingQueue();
+    if (!queue.length) { if (manual) statusEl.textContent = 'Tidak ada antrean offline.'; return; }
+    if (!navigator.onLine) { if (manual) statusEl.textContent = `Masih offline (${queue.length}).`; return; }
+    const sisa = []; for (const item of queue) { try { await kirimPayloadKeSheet(item); } catch { sisa.push(item); } }
+    setPendingQueue(sisa); statusEl.textContent = sisa.length ? `Sisa antrean: ${sisa.length}.` : 'Semua antrean terkirim.';
+  }
+  function simpanKeSheet() {
+    const statusEl = document.getElementById('saveStatus'), { sumK, sumI, sumT, sumRibu } = hitungRekapItems();
+    const payload = { action: 'simpanKwitansi', data: { tanggal: document.getElementById('pvTgl').textContent, metode: document.getElementById('inpMetode').value, nama: document.getElementById('pvNama').textContent, nim: document.getElementById('pvNim').textContent, total: sumRibu, bulan: itemsBulan.map(x => getItemBulanLabel(x)).join(' + '), konsumsi: sumK, infaq: sumI, tabungan: sumT, bangunan: 0, pengembangan: 0 } };
+    if (!navigator.onLine) { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); statusEl.textContent = `Offline: antrean (${q.length}).`; return; }
+    statusEl.textContent = 'Menyimpan...';
+    kirimPayloadKeSheet(payload).then(() => { statusEl.textContent = 'Terkirim.'; setTimeout(() => { if (currentSheet === 'DATA REKAP') loadSheet('DATA REKAP', true); }, 1500); }).catch(() => { const q = getPendingQueue(); q.push(payload); setPendingQueue(q); });
+  }
+  function kirimWA() {
+    const { totalRp } = hitungRekapItems(), rincian = itemsBulan.map((it, i) => `${i + 1}. ${getItemBulanLabel(it)}: Rp ${formatAngka(getItemNominalRb(it) * 1000)}`).join('%0A');
+    window.open(`https://wa.me/?text=${encodeURIComponent(`Assalamu'alaikum. Bukti Syahriyah Darul Falah\nNama: ${document.getElementById('pvNama').textContent}\nNIM: ${document.getElementById('pvNim').textContent}\nTotal: Rp ${formatAngka(totalRp)}`) + '%0A' + rincian}`, '_blank');
+  }
+
+  window.addEventListener('online', () => { updateNetBadge(); flushPendingQueue(false); loadSantri(); });
+  window.addEventListener('offline', updateNetBadge);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+
+  updateNetBadge();
+  setPendingQueue(getPendingQueue());
+  renderItemsForm();
+  updatePreview();
+  toggleClearBtn('inpCariSantri', 'btnClearSantri');
+  toggleClearBtn('inpKartuSantri', 'btnClearKartu');
+  loadSantri();
+</script>
+</body>
+</html>
