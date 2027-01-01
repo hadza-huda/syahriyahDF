@@ -619,6 +619,52 @@
 
     .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
+/* Rapatkan bagian bawah kwitansi agar sejajar dengan info WA/transfer */
+.kw-footer,
+.kw-bottom,
+.kw-ttd-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 4px !important;
+  line-height: 1.28;
+}
+
+.kw-ttd-grid,
+.kw-ttd-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  text-align: center;
+}
+
+.kw-ttd-col,
+.kw-ttd-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 54px;
+}
+
+.kw-ttd-col img,
+.kw-ttd-box img {
+  max-height: 40px;
+  width: auto;
+  margin: -4px 0 -8px;
+  object-fit: contain;
+}
+
+.kw-ttd-line,
+.kw-ttd-name {
+  margin-top: auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
   </style>
 </head>
 <body>
@@ -809,52 +855,6 @@
               <span class="lbl">TERBILANG:</span>
               <span class="val" id="pvTerbilang">enam ratus tujuh puluh lima ribu rupiah</span>
             </div>
-            /* Rapatkan bagian bawah kwitansi agar sejajar dengan info WA/transfer */
-.kw-footer,
-.kw-bottom,
-.kw-ttd-wrap {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 4px !important;
-  line-height: 1.28;
-}
-
-.kw-ttd-grid,
-.kw-ttd-row {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-  text-align: center;
-}
-
-.kw-ttd-col,
-.kw-ttd-box {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 54px; /* cukup untuk stempel/TTD tanpa bikin tinggi */
-}
-
-.kw-ttd-col img,
-.kw-ttd-box img {
-  max-height: 40px;
-  width: auto;
-  margin: -4px 0 -8px;
-  object-fit: contain;
-}
-
-.kw-ttd-line,
-.kw-ttd-name {
-  margin-top: auto;
-  font-size: 11px;
-  white-space: nowrap;
-}
                 </div>
               </div>
             </div>
