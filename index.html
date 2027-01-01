@@ -665,15 +665,17 @@
   font-size: 11px;
   white-space: nowrap;
 }
-/* Samakan gaya terbilang dengan baris TRANSFER */
+/* Terbilang ala referensi: kotak menyatu penuh, label kiri + teks italic kanan */
 .kw-terbilang,
 .terbilang-box,
 .terbilang-row {
   display: flex !important;
-  align-items: baseline !important;
-  justify-content: flex-start !important;
-  gap: 6px !important;
-  color: #065f46 !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 5px !important;
+  border: 1px solid #16a34a !important;
+  background: #eaf6ee !important;
   font-size: 12px !important;
   line-height: 1.35 !important;
 }
@@ -683,13 +685,15 @@
 .terbilang-box strong,
 .terbilang-box .terbilang-label {
   flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 4px 10px !important;
+  background: #ffffff !important;
+  border-right: 1px solid #16a34a !important;
   color: #065f46 !important;
-  font-style: italic !important;
+  font-style: normal !important;
   font-weight: 700 !important;
-  font-size: 12px !important;
-  border-right: none !important;
-  padding-right: 0 !important;
-  margin-right: 0 !important;
+  font-size: 11.5px !important;
   white-space: nowrap !important;
 }
 
@@ -697,12 +701,16 @@
 .kw-terbilang .terbilang-text,
 .terbilang-box span,
 .terbilang-box .terbilang-text {
-  flex: 0 1 auto !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 4px 12px !important;
+  background: #eaf6ee !important;
   color: #065f46 !important;
   font-style: italic !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   font-size: 12px !important;
-  margin-left: 0 !important;
+  min-width: 0 !important;
 }
 </style>
 </head>
